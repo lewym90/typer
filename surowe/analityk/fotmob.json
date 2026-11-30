@@ -2,1105 +2,48 @@
  "zrodlo": "FotMob",
  "proby": [
   {
-   "url": "https://www.fotmob.com/api/data/matches?date=20261129&timezone=Europe%2FWarsaw&ccode3=POL",
+   "url": "https://www.fotmob.com/api/data/matches?date=20261130&timezone=Europe%2FWarsaw&ccode3=POL",
    "kod": 200,
    "typ": "application/json; charset=utf-8",
-   "rozmiar": 183386,
-   "ms": 301,
-   "mecze": 362
+   "rozmiar": 51713,
+   "ms": 200,
+   "mecze": 99
   },
   {
-   "url": "https://www.fotmob.com/api/matches?date=20261129&timezone=Europe%2FWarsaw&ccode3=POL",
+   "url": "https://www.fotmob.com/api/matches?date=20261130&timezone=Europe%2FWarsaw&ccode3=POL",
    "kod": 404,
    "typ": "",
    "rozmiar": 0,
-   "ms": 10,
+   "ms": 11,
    "poczatek": ""
   },
   {
-   "url": "https://www.fotmob.com/api/data/matches?date=20261129",
+   "url": "https://www.fotmob.com/api/data/matches?date=20261130",
    "kod": 200,
    "typ": "application/json; charset=utf-8",
-   "rozmiar": 180217,
-   "ms": 35,
-   "mecze": 373
+   "rozmiar": 44297,
+   "ms": 72,
+   "mecze": 100
   }
  ],
  "dopasowane": [
   {
-   "nasz": "FC Machida Zelvia – Tokyo Verdy",
-   "event_id": "ed8d8a36e0aa7792f9fd2b41b40ba6c6",
-   "start": "2026-11-29 08:00",
-   "fotmob_id": "5803679",
-   "fotmob": "Machida Zelvia – Tokyo Verdy",
+   "nasz": "Goztepe – Trabzonspor",
+   "event_id": "61e4741f21230122441a7a07f53f4341",
+   "start": "2026-11-30 17:00",
+   "fotmob_id": "5904816",
+   "fotmob": "Göztepe – Trabzonspor",
    "zgodnosc": 1.0,
    "odwrocone": false,
    "url": null,
    "szczegoly": {
     "requests": [
      {
-      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5803679",
+      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5904816",
       "kod": 200,
       "typ": "application/json; charset=utf-8",
-      "rozmiar": 192414,
-      "ms": 34
-     }
-    ],
-    "dane": {
-     "lineup_klucze": [
-      "matchId",
-      "lineupType",
-      "source",
-      "availableFilters",
-      "homeTeam",
-      "awayTeam"
-     ],
-     "lineup_typ": "standard",
-     "homeTeam": {
-      "formacja": "3-4-2-1",
-      "ocena": 7.3,
-      "klucze": [
-       "id",
-       "name",
-       "rating",
-       "formation",
-       "starters",
-       "coach",
-       "subs",
-       "averageStarterAge",
-       "totalStarterMarketValue"
-      ],
-      "wyjsciowi": [
-       {
-        "id": 878285,
-        "age": 26,
-        "name": "Kosei Tani",
-        "positionId": 11,
-        "usualPlayingPositionId": 0,
-        "shirtNumber": "1",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.1,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.1,
-         "height": 0.192,
-         "width": 1
-        },
-        "marketValue": 1198404,
-        "performance": {
-         "rating": 6.5
-        },
-        "firstName": "Kosei",
-        "lastName": "Tani",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1134846,
-        "age": 29,
-        "name": "Daihachi Okamura",
-        "positionId": 33,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "50",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.292,
-         "y": 0.79,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.21,
-         "y": 0.292,
-         "height": 0.192,
-         "width": 0.29
-        },
-        "marketValue": 524934,
-        "performance": {
-         "rating": 7.3
-        },
-        "firstName": "Daihachi",
-        "lastName": "Okamura",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 621294,
-        "age": 33,
-        "name": "Min-Tae Kim",
-        "positionId": 35,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "24",
-        "countryName": "South Korea",
-        "countryCode": "KOR",
-        "horizontalLayout": {
-         "x": 0.292,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.292,
-         "height": 0.192,
-         "width": 0.29
-        },
-        "marketValue": 141489,
-        "performance": {
-         "rating": 7.4
-        },
-        "firstName": "Min-Tae",
-        "lastName": "Kim",
-        "nationalTeamId": 7804,
-        "rankings": null
-       },
-       {
-        "id": 258431,
-        "age": 33,
-        "name": "Gen Shōji",
-        "positionId": 37,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "3",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.292,
-         "y": 0.21,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.79,
-         "y": 0.292,
-         "height": 0.192,
-         "width": 0.29
-        },
-        "marketValue": 233795,
-        "performance": {
-         "rating": 7.3
-        },
-        "firstName": "Gen",
-        "lastName": "Shōji",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1611204,
-        "age": 25,
-        "name": "Henry Mochizuki",
-        "positionId": 62,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "6",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.875,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.125,
-         "y": 0.485,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "marketValue": 865230,
-        "performance": {
-         "rating": 8.7,
-         "events": [
-          {
-           "type": "<str>"
-          },
-          {
-           "type": "<str>"
-          }
-         ],
-         "seasonAssists": 2
-        },
-        "firstName": "Henry",
-        "lastName": "Mochizuki",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 645880,
-        "age": 31,
-        "name": "Hiroyuki Mae",
-        "positionId": 64,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "16",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.625,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.375,
-         "y": 0.485,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "marketValue": 402795,
-        "performance": {
-         "rating": 6.9
-        },
-        "firstName": "Hiroyuki",
-        "lastName": "Mae",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 731955,
-        "age": 30,
-        "name": "Neta Lavi",
-        "positionId": 66,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "31",
-        "countryName": "Israel",
-        "countryCode": "ISR",
-        "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.375,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.625,
-         "y": 0.485,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "marketValue": 364140,
-        "performance": {
-         "rating": 7
-        },
-        "firstName": "Neta",
-        "lastName": "Lavi",
-        "nationalTeamId": 8567,
-        "rankings": null
-       },
-       {
-        "id": 955320,
-        "age": 29,
-        "name": "Yuki Soma",
-        "positionId": 68,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "7",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.125,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.875,
-         "y": 0.485,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "marketValue": 1110972,
-        "performance": {
-         "rating": 7.2
-        },
-        "firstName": "Yuki",
-        "lastName": "Soma",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 245633,
-        "age": 35,
-        "name": "Mitchell Duke",
-        "positionId": 84,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "15",
-        "countryName": "Australia",
-        "countryCode": "AUS",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.7,
-         "height": 0.25,
-         "width": 0.193
-        },
-        "verticalLayout": {
-         "x": 0.3,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.4
-        },
-        "marketValue": 239318,
-        "performance": {
-         "rating": 8,
-         "events": [
-          {
-           "type": "<str>"
-          }
-         ],
-         "seasonGoals": 1
-        },
-        "firstName": "Mitchell",
-        "lastName": "Duke",
-        "nationalTeamId": 6716,
-        "rankings": null
-       },
-       {
-        "id": 621295,
-        "age": 30,
-        "name": "Takuma Nishimura",
-        "positionId": 86,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "20",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.3,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.7,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.4
-        },
-        "marketValue": 371005,
-        "performance": {
-         "rating": 7.7,
-         "events": [
-          {
-           "type": "<str>"
-          }
-         ],
-         "seasonGoals": 1
-        },
-        "firstName": "Takuma",
-        "lastName": "Nishimura",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1220549,
-        "age": 26,
-        "name": "Tete Yengi",
-        "positionId": 105,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "99",
-        "countryName": "Australia",
-        "countryCode": "AUS",
-        "horizontalLayout": {
-         "x": 0.87,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.87,
-         "height": 0.192,
-         "width": 1
-        },
-        "marketValue": 354526,
-        "performance": {
-         "rating": 6.6
-        },
-        "firstName": "Tete",
-        "lastName": "Yengi",
-        "nationalTeamId": 6716,
-        "rankings": null
-       }
-      ],
-      "lawka_ile": 6,
-      "nieobecni": null,
-      "trener": {
-       "id": 1441854,
-       "age": 56,
-       "name": "Go Kuroda",
-       "countryName": "Japan",
-       "countryCode": "JPN",
-       "firstName": "Go",
-       "lastName": "Kuroda",
-       "nationalTeamId": 6715,
-       "primaryTeamId": 194011,
-       "primaryTeamName": "Machida Zelvia",
-       "usualPlayingPositionId": null,
-       "isCoach": true
-      }
-     },
-     "awayTeam": {
-      "formacja": "4-4-2",
-      "ocena": 5.9,
-      "klucze": [
-       "id",
-       "name",
-       "rating",
-       "formation",
-       "starters",
-       "coach",
-       "subs",
-       "averageStarterAge",
-       "totalStarterMarketValue"
-      ],
-      "wyjsciowi": [
-       {
-        "id": 320549,
-        "age": 33,
-        "name": "Matheus Vidotto",
-        "positionId": 11,
-        "usualPlayingPositionId": 0,
-        "shirtNumber": "1",
-        "countryName": "Brazil",
-        "countryCode": "BRA",
-        "horizontalLayout": {
-         "x": 0.1,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.2
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.1,
-         "height": 0.2,
-         "width": 1
-        },
-        "marketValue": 167992,
-        "performance": {
-         "rating": 5.5
-        },
-        "firstName": "Matheus",
-        "lastName": "Vidotto",
-        "nationalTeamId": 8256,
-        "rankings": null
-       },
-       {
-        "id": 1735105,
-        "age": 24,
-        "name": "Yosuke Uchida",
-        "positionId": 32,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "22",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.357,
-         "y": 0.875,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.125,
-         "y": 0.357,
-         "height": 0.2,
-         "width": 0.25
-        },
-        "marketValue": 262023,
-        "performance": {
-         "rating": 5.9
-        },
-        "firstName": "Yosuke",
-        "lastName": "Uchida",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1232144,
-        "age": 28,
-        "name": "Naoki Hayashi",
-        "positionId": 34,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "4",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.357,
-         "y": 0.625,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.375,
-         "y": 0.357,
-         "height": 0.2,
-         "width": 0.25
-        },
-        "marketValue": 297478,
-        "performance": {
-         "rating": 6
-        },
-        "firstName": "Naoki",
-        "lastName": "Hayashi",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1297846,
-        "age": 23,
-        "name": "Maaya Sako",
-        "positionId": 36,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "29",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.357,
-         "y": 0.375,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.625,
-         "y": 0.357,
-         "height": 0.2,
-         "width": 0.25
-        },
-        "marketValue": 200631,
-        "performance": {
-         "rating": 5.4
-        },
-        "firstName": "Maaya",
-        "lastName": "Sako",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1336927,
-        "age": 22,
-        "name": "Shuhei Mizoguchi",
-        "positionId": 38,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "18",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.357,
-         "y": 0.125,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.875,
-         "y": 0.357,
-         "height": 0.2,
-         "width": 0.25
-        },
-        "marketValue": 273911,
-        "performance": {
-         "rating": 6.5
-        },
-        "firstName": "Shuhei",
-        "lastName": "Mizoguchi",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1134749,
-        "age": 25,
-        "name": "Yuan Matsuhashi",
-        "positionId": 72,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "7",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.613,
-         "y": 0.875,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.125,
-         "y": 0.613,
-         "height": 0.2,
-         "width": 0.25
-        },
-        "marketValue": 257022,
-        "performance": {
-         "rating": 5.8
-        },
-        "firstName": "Yuan",
-        "lastName": "Matsuhashi",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 899472,
-        "age": 26,
-        "name": "Rei Hirakawa",
-        "positionId": 74,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "16",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.613,
-         "y": 0.625,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.375,
-         "y": 0.613,
-         "height": 0.2,
-         "width": 0.25
-        },
-        "marketValue": 323123,
-        "performance": {
-         "rating": 5.7
-        },
-        "firstName": "Rei",
-        "lastName": "Hirakawa",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1029685,
-        "age": 26,
-        "name": "Koki Morita",
-        "positionId": 76,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "10",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.613,
-         "y": 0.375,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.625,
-         "y": 0.613,
-         "height": 0.2,
-         "width": 0.25
-        },
-        "marketValue": 630165,
-        "performance": {
-         "rating": 6.5
-        },
-        "firstName": "Koki",
-        "lastName": "Morita",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 922820,
-        "age": 27,
-        "name": "Yuya Fukuda",
-        "positionId": 78,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "14",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.613,
-         "y": 0.125,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.875,
-         "y": 0.613,
-         "height": 0.2,
-         "width": 0.25
-        },
-        "marketValue": 183518,
-        "performance": {
-         "rating": 5.8
-        },
-        "firstName": "Yuya",
-        "lastName": "Fukuda",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 1134525,
-        "age": 25,
-        "name": "Itsuki Someno",
-        "positionId": 104,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "9",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.87,
-         "y": 0.7,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.3,
-         "y": 0.87,
-         "height": 0.2,
-         "width": 0.4
-        },
-        "marketValue": 473334,
-        "performance": {
-         "rating": 5.9
-        },
-        "firstName": "Itsuki",
-        "lastName": "Someno",
-        "nationalTeamId": 6715,
-        "rankings": null
-       },
-       {
-        "id": 727607,
-        "age": 29,
-        "name": "Kazunari Ichimi",
-        "positionId": 106,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "33",
-        "countryName": "Japan",
-        "countryCode": "JPN",
-        "horizontalLayout": {
-         "x": 0.87,
-         "y": 0.3,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.7,
-         "y": 0.87,
-         "height": 0.2,
-         "width": 0.4
-        },
-        "marketValue": 232083,
-        "performance": {
-         "rating": 5.9
-        },
-        "firstName": "Kazunari",
-        "lastName": "Ichimi",
-        "nationalTeamId": 6715,
-        "rankings": null
-       }
-      ],
-      "lawka_ile": 9,
-      "nieobecni": null,
-      "trener": {
-       "id": 20280,
-       "age": 55,
-       "name": "Naoki Soma",
-       "countryName": "Japan",
-       "countryCode": "JPN",
-       "firstName": "Naoki",
-       "lastName": "Soma",
-       "nationalTeamId": 6715,
-       "primaryTeamId": 6223,
-       "primaryTeamName": "Tokyo Verdy",
-       "usualPlayingPositionId": null,
-       "isCoach": true
-      }
-     },
-     "matchFacts_klucze": [
-      "matchId",
-      "highlights",
-      "playerOfTheMatch",
-      "events",
-      "infoBox",
-      "teamForm",
-      "poll",
-      "topPlayers",
-      "insights",
-      "topScorers",
-      "momentum",
-      "countryCode",
-      "QAData"
-     ],
-     "infoBox": {
-      "legInfo": null,
-      "Match Date": {
-       "utcTime": "2026-11-29T07:00:00.000Z",
-       "isDateCorrect": true
-      },
-      "Tournament": {
-       "id": 937875,
-       "parentLeagueId": 223,
-       "link": "/leagues/223/overview/j-league",
-       "leagueName": "J. League",
-       "roundName": "17",
-       "round": "17"
-      },
-      "Stadium": {
-       "name": "Machida Gion Stadium",
-       "city": "Tokyo",
-       "country": "Japan",
-       "lat": 35.592617674,
-       "long": 139.438868165,
-       "capacity": 15489,
-       "surface": "grass"
-      },
-      "Referee": {
-       "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/jpn.png",
-       "text": "Koichiro Fukushima",
-       "countryCode": "JPN",
-       "country": "Japan",
-       "id": 1001071171,
-       "leagueId": 223,
-       "leagueName": "J. League",
-       "stats": [
-        {
-         "type": "matches",
-         "value": 29,
-         "valueType": "total"
-        },
-        {
-         "type": "yellowCards",
-         "value": 1.83,
-         "valueType": "perMatch",
-         "average": 2.54,
-         "total": 53,
-         "averageType": "below",
-         "fillPercentage": 26.85,
-         "averagePercentage": 50
-        },
-        {
-         "type": "redCards",
-         "value": 2,
-         "valueType": "total"
-        },
-        {
-         "type": "unknown",
-         "value": 0,
-         "valueType": "total"
-        },
-        {
-         "type": "penalties",
-         "value": 4,
-         "valueType": "total"
-        },
-        {
-         "type": "fouls",
-         "value": 22.11,
-         "valueType": "perMatch",
-         "average": 22.03,
-         "total": 619,
-         "averageType": "average",
-         "fillPercentage": 50.49,
-         "averagePercentage": 50
-        }
-       ]
-      },
-      "Attendance": null
-     },
-     "content_klucze": [
-      "matchFacts",
-      "liveticker",
-      "superlive",
-      "buzz",
-      "stats",
-      "playerStats",
-      "shotmap",
-      "weather",
-      "lineup",
-      "hasPlayoff",
-      "table",
-      "h2h",
-      "momentum",
-      "attackingZones",
-      "heatmapUrl",
-      "hasPassNetwork"
-     ],
-     "general": {
-      "matchId": "5803679",
-      "matchName": "Machida Zelvia-vs-Tokyo Verdy_Sun, Nov 29, 2026, 07:00 UTC",
-      "matchRound": "17",
-      "teamColors": {
-       "darkMode": {
-        "home": "#0057a3",
-        "away": "#006836"
-       },
-       "lightMode": {
-        "home": "#083080",
-        "away": "#006836"
-       },
-       "fontDarkMode": {
-        "home": "rgba(255, 255, 255, 1.0)",
-        "away": "rgba(255, 255, 255, 1.0)"
-       },
-       "fontLightMode": {
-        "home": "rgba(255, 255, 255, 1.0)",
-        "away": "rgba(255, 255, 255, 1.0)"
-       }
-      },
-      "leagueId": 937875,
-      "leagueName": "J. League",
-      "leagueRoundName": "17",
-      "parentLeagueId": 223,
-      "countryCode": "JPN",
-      "homeTeam": {
-       "name": "Machida Zelvia",
-       "id": 194011
-      },
-      "awayTeam": {
-       "name": "Tokyo Verdy",
-       "id": 6223
-      },
-      "coverageLevel": "xG",
-      "matchTimeUTC": "Sun, Nov 29, 2026, 07:00 UTC",
-      "matchTimeUTCDate": "2026-11-29T07:00:00.000Z",
-      "started": true,
-      "finished": false,
-      "gender": "male"
-     },
-     "header": {
-      "teams": [
-       {
-        "name": "Machida Zelvia",
-        "id": 194011,
-        "score": 2,
-        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/194011_small.png",
-        "pageUrl": "/teams/194011/overview/machida-zelvia"
-       },
-       {
-        "name": "Tokyo Verdy",
-        "id": 6223,
-        "score": 0,
-        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/6223_small.png",
-        "pageUrl": "/teams/6223/overview/tokyo-verdy"
-       }
-      ],
-      "status": {
-       "utcTime": "2026-11-29T07:00:00.000Z",
-       "numberOfHomeRedCards": 0,
-       "numberOfAwayRedCards": 0,
-       "halfs": {
-        "firstHalfStarted": "29.11.2026 08:03:35",
-        "firstHalfEnded": "29.11.2026 08:50:11",
-        "secondHalfStarted": "",
-        "secondHalfEnded": "",
-        "firstExtraHalfStarted": "",
-        "secondExtraHalfStarted": "",
-        "gameEnded": ""
-       },
-       "finished": false,
-       "started": true,
-       "cancelled": false,
-       "ongoing": true,
-       "scoreStr": "2 - 0",
-       "liveTime": {
-        "short": "HT",
-        "shortKey": "halftime_short",
-        "long": "Half-Time",
-        "longKey": "pause_match",
-        "maxTime": 45,
-        "basePeriod": 45,
-        "penalties": null,
-        "addedTime": 0
-       }
-      },
-      "events": {
-       "homeTeamGoals": {
-        "Nishimura": [
-         {
-          "reactKey": "<str>",
-          "timeStr": "<int>",
-          "type": "<str>",
-          "time": "<int>",
-          "overloadTime": "<NoneType>",
-          "eventId": "<int>",
-          "player": "<dict>",
-          "homeScore": "<int>",
-          "awayScore": "<int>",
-          "profileUrl": "<str>",
-          "overloadTimeStr": "<bool>",
-          "isHome": "<bool>",
-          "ownGoal": "<NoneType>",
-          "goalDescription": "<NoneType>",
-          "goalDescriptionKey": "<NoneType>",
-          "suffix": "<NoneType>",
-          "suffixKey": "<NoneType>",
-          "isPenaltyShootoutEvent": "<bool>",
-          "nameStr": "<str>",
-          "firstName": "<str>",
-          "lastName": "<str>",
-          "fullName": "<str>",
-          "playerId": "<int>",
-          "newScore": "<list>",
-          "penShootoutScore": "<NoneType>",
-          "shotmapEvent": "<dict>",
-          "assistStr": "<str>",
-          "assistProfileUrl": "<str>",
-          "assistPlayerId": "<int>",
-          "assistKey": "<str>",
-          "assistInput": "<str>"
-         }
-        ],
-        "Duke": [
-         {
-          "reactKey": "<str>",
-          "timeStr": "<int>",
-          "type": "<str>",
-          "time": "<int>",
-          "overloadTime": "<NoneType>",
-          "eventId": "<int>",
-          "player": "<dict>",
-          "homeScore": "<int>",
-          "awayScore": "<int>",
-          "profileUrl": "<str>",
-          "overloadTimeStr": "<bool>",
-          "isHome": "<bool>",
-          "ownGoal": "<NoneType>",
-          "goalDescription": "<NoneType>",
-          "goalDescriptionKey": "<NoneType>",
-          "suffix": "<NoneType>",
-          "suffixKey": "<NoneType>",
-          "isPenaltyShootoutEvent": "<bool>",
-          "nameStr": "<str>",
-          "firstName": "<str>",
-          "lastName": "<str>",
-          "fullName": "<str>",
-          "playerId": "<int>",
-          "newScore": "<list>",
-          "penShootoutScore": "<NoneType>",
-          "shotmapEvent": "<dict>",
-          "assistStr": "<str>",
-          "assistProfileUrl": "<str>",
-          "assistPlayerId": "<int>",
-          "assistKey": "<str>",
-          "assistInput": "<str>"
-         }
-        ]
-       },
-       "awayTeamGoals": {},
-       "homeTeamRedCards": {},
-       "awayTeamRedCards": {}
-      }
-     },
-     "tabela_jest": true,
-     "h2h_jest": true
-    },
-    "skad": "requests"
-   }
-  },
-  {
-   "nasz": "Çorum FK – Kocaelispor",
-   "event_id": "3e9a89fc7f5bd95d70e6fd3faaccf5d2",
-   "start": "2026-11-29 11:30",
-   "fotmob_id": "5904817",
-   "fotmob": "Çorum FK – Kocaelispor",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null,
-   "szczegoly": {
-    "requests": [
-     {
-      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5904817",
-      "kod": 200,
-      "typ": "application/json; charset=utf-8",
-      "rozmiar": 34752,
-      "ms": 35
+      "rozmiar": 42563,
+      "ms": 69
      }
     ],
     "dane": {
@@ -1114,7 +57,7 @@
      ],
      "lineup_typ": "lastStarting11",
      "homeTeam": {
-      "formacja": "4-2-3-1",
+      "formacja": "3-4-1-2",
       "ocena": null,
       "klucze": [
        "id",
@@ -1130,13 +73,13 @@
       ],
       "wyjsciowi": [
        {
-        "id": 687115,
-        "age": 31,
-        "optaId": "459390",
-        "name": "Erhan Erentürk",
+        "id": 1004963,
+        "age": 24,
+        "optaId": "244859",
+        "name": "Arda Özçimen",
         "positionId": 11,
         "usualPlayingPositionId": 0,
-        "shirtNumber": "18",
+        "shirtNumber": "1",
         "countryName": "Türkiye",
         "countryCode": "TUR",
         "horizontalLayout": {
@@ -1151,341 +94,441 @@
          "height": 0.192,
          "width": 1
         },
-        "marketValue": 401591,
-        "firstName": "Erhan",
-        "lastName": "Erentürk",
+        "marketValue": 434025,
+        "performance": {
+         "seasonRating": 7.29
+        },
+        "firstName": "Arda",
+        "lastName": "Özçimen",
         "nationalTeamId": 6595,
         "rankings": null
        },
        {
-        "id": 1186780,
-        "age": 25,
-        "optaId": "465987",
-        "name": "Alexandre Penetra",
-        "positionId": 32,
+        "id": 1315351,
+        "age": 23,
+        "optaId": "530382",
+        "name": "Taha Altıkardeş",
+        "positionId": 33,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "5",
-        "countryName": "Portugal",
-        "countryCode": "POR",
-        "horizontalLayout": {
-         "x": 0.292,
-         "y": 0.875,
-         "height": 0.25,
-         "width": 0.385
-        },
-        "verticalLayout": {
-         "x": 0.125,
-         "y": 0.292,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "marketValue": 8951545,
-        "firstName": "Alexandre",
-        "lastName": "Penetra",
-        "nationalTeamId": 8361,
-        "rankings": null
-       },
-       {
-        "id": 602261,
-        "age": 30,
-        "optaId": "218031",
-        "name": "Çağlar Söyüncü",
-        "positionId": 34,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "2",
-        "isCaptain": true,
+        "shirtNumber": "4",
         "countryName": "Türkiye",
         "countryCode": "TUR",
         "horizontalLayout": {
          "x": 0.292,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 4024027,
+        "performance": {
+         "seasonRating": 6.8
+        },
+        "firstName": "Taha",
+        "lastName": "Altıkardeş",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 469201,
+        "age": 30,
+        "optaId": "168316",
+        "name": "Noah Sonko Sundberg",
+        "positionId": 35,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "19",
+        "countryName": "Gambia",
+        "countryCode": "GAM",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 763035,
+        "performance": {
+         "seasonRating": 7.06
+        },
+        "firstName": "Noah Sonko",
+        "lastName": "Sundberg",
+        "nationalTeamId": 5979,
+        "rankings": null
+       },
+       {
+        "id": 1258137,
+        "age": 26,
+        "optaId": "539228",
+        "name": "Malcom Bokélé",
+        "positionId": 37,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "26",
+        "isCaptain": true,
+        "countryName": "Cameroon",
+        "countryCode": "CMR",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.21,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.79,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 2175905,
+        "performance": {
+         "seasonRating": 6.85
+        },
+        "firstName": "Malcom",
+        "lastName": "Bokélé",
+        "nationalTeamId": 6629,
+        "rankings": null
+       },
+       {
+        "id": 1301081,
+        "age": 24,
+        "optaId": "547753",
+        "name": "Arda Kurtulan",
+        "positionId": 62,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "2",
+        "countryName": "Türkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.875,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.125,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 9997853,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 7.48
+        },
+        "firstName": "Arda",
+        "lastName": "Kurtulan",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 1185467,
+        "age": 28,
+        "optaId": "504314",
+        "name": "Rhaldney",
+        "positionId": 64,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "5",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "horizontalLayout": {
+         "x": 0.485,
          "y": 0.625,
          "height": 0.25,
          "width": 0.192
         },
         "verticalLayout": {
          "x": 0.375,
-         "y": 0.292,
+         "y": 0.485,
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 1611711,
-        "firstName": "Çağlar",
-        "lastName": "Söyüncü",
-        "nationalTeamId": 6595,
+        "marketValue": 911323,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 7.12
+        },
+        "firstName": "",
+        "lastName": "Rhaldney",
+        "nationalTeamId": 8256,
         "rankings": null
        },
        {
-        "id": 1077685,
-        "age": 26,
-        "optaId": "487576",
-        "name": "Hrvoje Smolčić",
-        "positionId": 36,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "6",
-        "countryName": "Croatia",
-        "countryCode": "CRO",
+        "id": 1284559,
+        "age": 24,
+        "optaId": "531382",
+        "name": "Novatus Miroshi",
+        "positionId": 66,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "20",
+        "countryName": "Tanzania",
+        "countryCode": "TAN",
         "horizontalLayout": {
-         "x": 0.292,
+         "x": 0.485,
          "y": 0.375,
          "height": 0.25,
          "width": 0.192
         },
         "verticalLayout": {
          "x": 0.625,
-         "y": 0.292,
+         "y": 0.485,
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 1586391,
-        "firstName": "Hrvoje",
-        "lastName": "Smolčić",
-        "nationalTeamId": 10155,
+        "marketValue": 5088157,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonRating": 7.04
+        },
+        "firstName": "Novatus",
+        "lastName": "Miroshi",
+        "nationalTeamId": 7941,
         "rankings": null
        },
        {
-        "id": 1336714,
-        "age": 21,
-        "optaId": "550135",
-        "name": "Andrei Borza",
-        "positionId": 38,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "24",
-        "countryName": "Romania",
-        "countryCode": "ROU",
+        "id": 1427366,
+        "age": 22,
+        "optaId": "605193",
+        "name": "Richard Akonnor",
+        "positionId": 68,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "12",
+        "countryName": "United Arab Emirates",
+        "countryCode": "UAE",
         "horizontalLayout": {
-         "x": 0.292,
+         "x": 0.485,
          "y": 0.125,
          "height": 0.25,
          "width": 0.192
         },
         "verticalLayout": {
          "x": 0.875,
-         "y": 0.292,
+         "y": 0.485,
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 3926697,
-        "firstName": "Andrei",
-        "lastName": "Borza",
-        "nationalTeamId": 9730,
+        "marketValue": 1192751,
+        "performance": {
+         "seasonRating": 6.98
+        },
+        "firstName": "Richard",
+        "lastName": "Akonnor",
+        "nationalTeamId": 5789,
         "rankings": null
        },
        {
-        "id": 762028,
-        "age": 30,
-        "optaId": "227386",
-        "name": "Ylber Ramadani",
-        "positionId": 64,
+        "id": 864556,
+        "age": 26,
+        "optaId": "465428",
+        "name": "Alexis Antunes",
+        "positionId": 85,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "20",
-        "countryName": "Albania",
-        "countryCode": "ALB",
+        "shirtNumber": "8",
+        "countryName": "Switzerland",
+        "countryCode": "SUI",
         "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.7,
+         "x": 0.678,
+         "y": 0.5,
          "height": 0.25,
          "width": 0.192
         },
         "verticalLayout": {
-         "x": 0.3,
-         "y": 0.485,
+         "x": 0.5,
+         "y": 0.678,
          "height": 0.192,
-         "width": 0.4
+         "width": 1
         },
-        "marketValue": 1336976,
-        "firstName": "Ylber",
-        "lastName": "Ramadani",
-        "nationalTeamId": 10024,
+        "marketValue": 1251666,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 2,
+         "seasonRating": 7.23
+        },
+        "firstName": "Alexis",
+        "lastName": "Antunes",
+        "nationalTeamId": 6717,
         "rankings": null
        },
        {
-        "id": 1064272,
-        "age": 25,
-        "optaId": "504586",
-        "name": "Mohamed Diomandé",
-        "positionId": 66,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "10",
-        "countryName": "Côte d'Ivoire",
-        "countryCode": "CIV",
+        "id": 1459652,
+        "age": 24,
+        "optaId": "617756",
+        "name": "André",
+        "positionId": 104,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "7",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
         "horizontalLayout": {
-         "x": 0.485,
+         "x": 0.87,
+         "y": 0.7,
+         "height": 0.25,
+         "width": 0.26
+        },
+        "verticalLayout": {
+         "x": 0.3,
+         "y": 0.87,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "performance": {
+         "seasonGoals": 4,
+         "seasonAssists": 1,
+         "seasonRating": 6.8
+        },
+        "firstName": "",
+        "lastName": "André",
+        "nationalTeamId": 8256,
+        "rankings": null
+       },
+       {
+        "id": 1118178,
+        "age": 24,
+        "optaId": "479681",
+        "name": "Juan",
+        "positionId": 106,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "9",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "horizontalLayout": {
+         "x": 0.87,
          "y": 0.3,
          "height": 0.25,
          "width": 0.192
         },
         "verticalLayout": {
          "x": 0.7,
-         "y": 0.485,
+         "y": 0.87,
          "height": 0.192,
          "width": 0.4
         },
-        "marketValue": 6959099,
-        "firstName": "Mohamed",
-        "lastName": "Diomandé",
-        "nationalTeamId": 6709,
-        "rankings": null
-       },
-       {
-        "id": 1183141,
-        "age": 23,
-        "optaId": "475161",
-        "name": "Göktan Gürpüz",
-        "positionId": 83,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "21",
-        "countryName": "Türkiye",
-        "countryCode": "TUR",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.837,
-         "height": 0.25,
-         "width": 0.385
+        "marketValue": 13954592,
+        "performance": {
+         "seasonGoals": 7,
+         "seasonAssists": 2,
+         "seasonRating": 7.44
         },
-        "verticalLayout": {
-         "x": 0.162,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.325
-        },
-        "marketValue": 1794832,
-        "firstName": "Göktan",
-        "lastName": "Gürpüz",
-        "nationalTeamId": 6595,
-        "rankings": null
-       },
-       {
-        "id": 842682,
-        "age": 26,
-        "optaId": "429452",
-        "name": "Markus Seehusen Karlsbakk",
-        "positionId": 85,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "8",
-        "countryName": "Norway",
-        "countryCode": "NOR",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.337
-        },
-        "marketValue": 1309344,
-        "firstName": "Markus Seehusen",
-        "lastName": "Karlsbakk",
-        "nationalTeamId": 8492,
-        "rankings": null
-       },
-       {
-        "id": 1106569,
-        "age": 26,
-        "optaId": "496249",
-        "name": "Alexandros Kyziridis",
-        "positionId": 87,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "89",
-        "countryName": "Greece",
-        "countryCode": "GRE",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.163,
-         "height": 0.25,
-         "width": 0.193
-        },
-        "verticalLayout": {
-         "x": 0.837,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.325
-        },
-        "marketValue": 2150658,
-        "firstName": "Alexandros",
-        "lastName": "Kyziridis",
-        "nationalTeamId": 6383,
-        "rankings": null
-       },
-       {
-        "id": 1075457,
-        "age": 28,
-        "optaId": "246719",
-        "name": "Jesús Ramírez",
-        "positionId": 115,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "19",
-        "countryName": "Venezuela",
-        "countryCode": "VEN",
-        "horizontalLayout": {
-         "x": 0.87,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.87,
-         "height": 0.192,
-         "width": 1
-        },
-        "marketValue": 5614556,
-        "firstName": "Jesús",
-        "lastName": "Ramírez",
-        "nationalTeamId": 5800,
+        "firstName": "",
+        "lastName": "Juan",
+        "nationalTeamId": 8256,
         "rankings": null
        }
       ],
       "lawka_ile": 10,
       "nieobecni": [
        {
-        "id": 602095,
-        "age": 32,
-        "name": "Gökhan Sazdagi",
+        "id": 1301081,
+        "age": 24,
+        "name": "Arda Kurtulan",
+        "countryName": "Albania",
+        "countryCode": "ALB",
+        "marketValue": 9997853,
+        "unavailability": {
+         "type": "suspension",
+         "expectedReturn": "Late November 2026",
+         "expectedReturnDate": "2026-11-30T17:00:00Z"
+        },
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 7.48
+        },
+        "firstName": "Arda",
+        "lastName": "Kurtulan",
+        "nationalTeamId": 10024
+       },
+       {
+        "id": 1459652,
+        "age": 24,
+        "name": "André",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "unavailability": {
+         "injuryId": 87,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
+        "performance": {
+         "seasonGoals": 4,
+         "seasonAssists": 1,
+         "seasonRating": 6.8
+        },
+        "firstName": "",
+        "lastName": "André",
+        "nationalTeamId": 8256
+       },
+       {
+        "id": 890155,
+        "age": 28,
+        "name": "Ogün Bayrak",
         "countryName": "Turkiye",
         "countryCode": "TUR",
-        "marketValue": 661865,
+        "marketValue": 538418,
         "unavailability": {
-         "injuryId": 121,
+         "injuryId": 87,
          "type": "injury",
          "expectedReturn": "Doubtful"
         },
-        "firstName": "Gökhan",
-        "lastName": "Sazdagi",
+        "performance": {
+         "seasonRating": 5.68
+        },
+        "firstName": "Ogün",
+        "lastName": "Bayrak",
         "nationalTeamId": 6595
        },
        {
-        "id": 955596,
-        "age": 28,
-        "name": "Berat Özdemir",
+        "id": 891651,
+        "age": 26,
+        "name": "Furkan Bayır",
         "countryName": "Turkiye",
         "countryCode": "TUR",
-        "marketValue": 1422451,
+        "marketValue": 821361,
         "unavailability": {
-         "injuryId": 69,
+         "injuryId": 87,
          "type": "injury",
-         "expectedReturn": "Late December 2026"
+         "expectedReturn": "Doubtful"
         },
-        "firstName": "Berat",
-        "lastName": "Özdemir",
+        "firstName": "Furkan",
+        "lastName": "Bayır",
         "nationalTeamId": 6595
+       },
+       {
+        "id": 1642791,
+        "age": 20,
+        "name": "Ibrahim Sabra",
+        "countryName": "Jordan",
+        "countryCode": "JOR",
+        "marketValue": 785518,
+        "unavailability": {
+         "injuryId": 30,
+         "type": "injury",
+         "expectedReturn": "Back in training"
+        },
+        "firstName": "Ibrahim",
+        "lastName": "Sabra",
+        "nationalTeamId": 5816
        }
       ],
       "trener": {
-       "id": 42211,
-       "age": 41,
-       "optaId": "25",
-       "name": "Burak Yılmaz",
-       "countryName": "Türkiye",
-       "countryCode": "TUR",
-       "firstName": "Burak",
-       "lastName": "Yılmaz",
-       "nationalTeamId": 6595,
-       "primaryTeamId": 357274,
-       "primaryTeamName": "Çorum FK",
+       "id": 78706,
+       "age": 59,
+       "optaId": "12",
+       "name": "Stanimir Stoilov",
+       "countryName": "Bulgaria",
+       "countryCode": "BUL",
+       "firstName": "Stanimir",
+       "lastName": "Stoilov",
+       "nationalTeamId": 10150,
+       "primaryTeamId": 1925,
+       "primaryTeamName": "Göztepe",
        "usualPlayingPositionId": null,
        "isCoach": true
       }
@@ -1507,15 +550,14 @@
       ],
       "wyjsciowi": [
        {
-        "id": 1787611,
-        "age": 21,
-        "optaId": "531237",
-        "name": "Serhat Öztaşdelen",
+        "id": 611491,
+        "age": 30,
+        "name": "André Onana",
         "positionId": 11,
         "usualPlayingPositionId": 0,
-        "shirtNumber": "83",
-        "countryName": "Türkiye",
-        "countryCode": "TUR",
+        "shirtNumber": "24",
+        "countryName": "Cameroon",
+        "countryCode": "CMR",
         "horizontalLayout": {
          "x": 0.1,
          "y": 0.5,
@@ -1528,22 +570,24 @@
          "height": 0.2,
          "width": 1
         },
-        "marketValue": 1290436,
-        "firstName": "Serhat",
-        "lastName": "Öztaşdelen",
-        "nationalTeamId": 6595,
+        "marketValue": 5475958,
+        "performance": {
+         "seasonRating": 7.81
+        },
+        "firstName": "André",
+        "lastName": "Onana",
+        "nationalTeamId": 6629,
         "rankings": null
        },
        {
-        "id": 1210041,
+        "id": 1460591,
         "age": 24,
-        "optaId": "492325",
-        "name": "Uğur Yıldız",
+        "name": "Wagner Pina",
         "positionId": 32,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "22",
-        "countryName": "Türkiye",
-        "countryCode": "TUR",
+        "shirtNumber": "20",
+        "countryName": "Cape Verde",
+        "countryCode": "CPV",
         "horizontalLayout": {
          "x": 0.357,
          "y": 0.875,
@@ -1556,22 +600,26 @@
          "height": 0.2,
          "width": 0.25
         },
-        "marketValue": 582820,
-        "firstName": "Uğur",
-        "lastName": "Yıldız",
-        "nationalTeamId": 6595,
+        "marketValue": 15320527,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 2,
+         "seasonRating": 7.48
+        },
+        "firstName": "Wagner",
+        "lastName": "Pina",
+        "nationalTeamId": 5888,
         "rankings": null
        },
        {
-        "id": 1283022,
-        "age": 28,
-        "optaId": "546197",
-        "name": "Matej Maglica",
+        "id": 1435397,
+        "age": 23,
+        "name": "Chibuike Nwaiwu",
         "positionId": 34,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "6",
-        "countryName": "Croatia",
-        "countryCode": "CRO",
+        "shirtNumber": "27",
+        "countryName": "Nigeria",
+        "countryCode": "NGA",
         "horizontalLayout": {
          "x": 0.357,
          "y": 0.625,
@@ -1584,23 +632,26 @@
          "height": 0.2,
          "width": 0.25
         },
-        "marketValue": 868834,
-        "firstName": "Matej",
-        "lastName": "Maglica",
-        "nationalTeamId": 10155,
+        "marketValue": 8707427,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 7.52
+        },
+        "firstName": "Chibuike",
+        "lastName": "Nwaiwu",
+        "nationalTeamId": 6346,
         "rankings": null
        },
        {
-        "id": 798661,
-        "age": 30,
-        "optaId": "221512",
-        "name": "Anfernee Dijksteel",
+        "id": 1107951,
+        "age": 26,
+        "name": "Cenk Özkacar",
         "positionId": 36,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "2",
-        "isCaptain": true,
-        "countryName": "Suriname",
-        "countryCode": "SUR",
+        "shirtNumber": "39",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
         "horizontalLayout": {
          "x": 0.357,
          "y": 0.375,
@@ -1613,22 +664,24 @@
          "height": 0.2,
          "width": 0.25
         },
-        "marketValue": 771505,
-        "firstName": "Anfernee",
-        "lastName": "Dijksteel",
-        "nationalTeamId": 127411,
+        "marketValue": 2382991,
+        "performance": {
+         "seasonRating": 6.8
+        },
+        "firstName": "Cenk",
+        "lastName": "Özkacar",
+        "nationalTeamId": 6595,
         "rankings": null
        },
        {
-        "id": 850311,
-        "age": 28,
-        "optaId": "424811",
-        "name": "Rigoberto Rivas",
+        "id": 1441786,
+        "age": 24,
+        "name": "Sidny Lopes Cabral",
         "positionId": 38,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "99",
-        "countryName": "Honduras",
-        "countryCode": "HON",
+        "shirtNumber": "55",
+        "countryName": "Cape Verde",
+        "countryCode": "CPV",
         "horizontalLayout": {
          "x": 0.357,
          "y": 0.125,
@@ -1641,22 +694,24 @@
          "height": 0.2,
          "width": 0.25
         },
-        "marketValue": 636335,
-        "firstName": "Rigoberto",
-        "lastName": "Rivas",
-        "nationalTeamId": 5808,
+        "marketValue": 12542516,
+        "performance": {
+         "seasonRating": 6.79
+        },
+        "firstName": "Sidny Lopes",
+        "lastName": "Cabral",
+        "nationalTeamId": 5888,
         "rankings": null
        },
        {
-        "id": 364204,
-        "age": 33,
-        "optaId": "126451",
-        "name": "Tayfur Bingöl",
+        "id": 1078729,
+        "age": 26,
+        "name": "Batista Mendy",
         "positionId": 73,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "75",
-        "countryName": "Türkiye",
-        "countryCode": "TUR",
+        "shirtNumber": "3",
+        "countryName": "France",
+        "countryCode": "FRA",
         "horizontalLayout": {
          "x": 0.613,
          "y": 0.79,
@@ -1669,22 +724,21 @@
          "height": 0.2,
          "width": 0.29
         },
-        "marketValue": 255050,
-        "firstName": "Tayfur",
-        "lastName": "Bingöl",
-        "nationalTeamId": 6595,
+        "marketValue": 2256497,
+        "firstName": "Batista",
+        "lastName": "Mendy",
+        "nationalTeamId": 6723,
         "rankings": null
        },
        {
-        "id": 1162410,
-        "age": 28,
-        "optaId": "490771",
-        "name": "Berkan Kutlu",
+        "id": 1174002,
+        "age": 25,
+        "name": "Benjamin Bouchouari",
         "positionId": 75,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "10",
-        "countryName": "Türkiye",
-        "countryCode": "TUR",
+        "shirtNumber": "8",
+        "countryName": "Morocco",
+        "countryCode": "MAR",
         "horizontalLayout": {
          "x": 0.613,
          "y": 0.5,
@@ -1697,22 +751,24 @@
          "height": 0.2,
          "width": 0.29
         },
-        "marketValue": 1437266,
-        "firstName": "Berkan",
-        "lastName": "Kutlu",
-        "nationalTeamId": 6595,
+        "marketValue": 2477003,
+        "performance": {
+         "seasonRating": 7.42
+        },
+        "firstName": "Benjamin",
+        "lastName": "Bouchouari",
+        "nationalTeamId": 6262,
         "rankings": null
        },
        {
-        "id": 1333449,
-        "age": 21,
-        "optaId": "496283",
-        "name": "Mahamadou Susoho",
+        "id": 718867,
+        "age": 30,
+        "name": "Melih Kabasakal",
         "positionId": 77,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "20",
-        "countryName": "Spain",
-        "countryCode": "ESP",
+        "shirtNumber": "57",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
         "horizontalLayout": {
          "x": 0.613,
          "y": 0.21,
@@ -1725,79 +781,91 @@
          "height": 0.2,
          "width": 0.29
         },
-        "marketValue": 1414275,
-        "firstName": "Mahamadou",
-        "lastName": "Susoho",
-        "nationalTeamId": 6720,
+        "marketValue": 842140,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.61
+        },
+        "firstName": "Melih",
+        "lastName": "Kabasakal",
+        "nationalTeamId": 6595,
         "rankings": null
        },
        {
-        "id": 1481576,
-        "age": 20,
-        "optaId": "606777",
-        "name": "Gonçalo Sousa",
+        "id": 292462,
+        "age": 34,
+        "name": "Mohamed Salah",
         "positionId": 103,
         "usualPlayingPositionId": 3,
-        "shirtNumber": "11",
+        "shirtNumber": "10",
+        "countryName": "Egypt",
+        "countryCode": "EGY",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 10518825,
+        "performance": {
+         "seasonGoals": 9,
+         "seasonAssists": 3,
+         "seasonRating": 8
+        },
+        "firstName": "Mohamed",
+        "lastName": "Salah",
+        "nationalTeamId": 10255,
+        "rankings": null
+       },
+       {
+        "id": 412357,
+        "age": 32,
+        "name": "Paul Onuachu",
+        "positionId": 105,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "30",
+        "countryName": "Nigeria",
+        "countryCode": "NGA",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 4161886,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 1,
+         "seasonRating": 6.75
+        },
+        "firstName": "Paul",
+        "lastName": "Onuachu",
+        "nationalTeamId": 6346,
+        "rankings": null
+       },
+       {
+        "id": 1793475,
+        "age": 22,
+        "name": "Noah Saviolo",
+        "positionId": 107,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "70",
         "countryName": "Portugal",
         "countryCode": "POR",
         "horizontalLayout": {
          "x": 0.87,
-         "y": 0.79,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.21,
-         "y": 0.87,
-         "height": 0.2,
-         "width": 0.29
-        },
-        "firstName": "Gonçalo",
-        "lastName": "Sousa",
-        "nationalTeamId": 8361,
-        "rankings": null
-       },
-       {
-        "id": 627223,
-        "age": 29,
-        "optaId": "207725",
-        "name": "Daniel Agyei",
-        "positionId": 105,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "7",
-        "countryName": "Ghana",
-        "countryCode": "GHA",
-        "horizontalLayout": {
-         "x": 0.87,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.257
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.87,
-         "height": 0.2,
-         "width": 0.29
-        },
-        "marketValue": 628439,
-        "firstName": "Daniel",
-        "lastName": "Agyei",
-        "nationalTeamId": 6714,
-        "rankings": null
-       },
-       {
-        "id": 862718,
-        "age": 28,
-        "optaId": "428627",
-        "name": "Makana Baku",
-        "positionId": 107,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "32",
-        "countryName": "Germany",
-        "countryCode": "GER",
-        "horizontalLayout": {
-         "x": 0.87,
          "y": 0.21,
          "height": 0.25,
          "width": 0.257
@@ -1808,92 +876,146 @@
          "height": 0.2,
          "width": 0.29
         },
-        "marketValue": 703137,
-        "firstName": "Makana",
-        "lastName": "Baku",
-        "nationalTeamId": 8570,
+        "marketValue": 13942639,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 1,
+         "seasonRating": 7.09
+        },
+        "firstName": "Noah",
+        "lastName": "Saviolo",
+        "nationalTeamId": 8361,
         "rankings": null
        }
       ],
-      "lawka_ile": 10,
+      "lawka_ile": 9,
       "nieobecni": [
        {
-        "id": 859042,
-        "age": 27,
-        "name": "Show",
-        "countryName": "Angola",
-        "countryCode": "ANG",
-        "marketValue": 1186173,
+        "id": 1121511,
+        "age": 25,
+        "name": "Ernest Muçi",
+        "countryName": "Albania",
+        "countryCode": "ALB",
+        "marketValue": 11056501,
+        "unavailability": {
+         "injuryId": 121,
+         "type": "injury",
+         "expectedReturn": "Doubtful"
+        },
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 6,
+         "seasonRating": 7.85
+        },
+        "firstName": "Ernest",
+        "lastName": "Muçi",
+        "nationalTeamId": 10024
+       },
+       {
+        "id": 1244808,
+        "age": 26,
+        "name": "Tim Jabol-Folcarelli",
+        "countryName": "France",
+        "countryCode": "FRA",
+        "marketValue": 6417107,
         "unavailability": {
          "injuryId": 87,
          "type": "injury",
-         "expectedReturn": "Early December 2026"
+         "expectedReturn": "Doubtful"
         },
-        "firstName": "",
-        "lastName": "Show",
-        "nationalTeamId": 6712
-       },
-       {
-        "id": 1285495,
-        "age": 23,
-        "name": "Tanguy Zoukrou",
-        "countryName": "France",
-        "countryCode": "FRA",
-        "marketValue": 1153932,
-        "unavailability": {
-         "injuryId": 42,
-         "type": "injury",
-         "expectedReturn": "Early December 2026"
+        "performance": {
+         "seasonRating": 6.67
         },
-        "firstName": "Tanguy",
-        "lastName": "Zoukrou",
+        "firstName": "Tim",
+        "lastName": "Jabol-Folcarelli",
         "nationalTeamId": 6723
        },
        {
-        "id": 240236,
-        "age": 33,
-        "name": "Massadio Haïdara",
-        "countryName": "Mali",
-        "countryCode": "MLI",
-        "marketValue": 434430,
-        "unavailability": {
-         "injuryId": 69,
-         "type": "injury",
-         "expectedReturn": "Early December 2026"
-        },
-        "firstName": "Massadio",
-        "lastName": "Haïdara",
-        "nationalTeamId": 5815
-       },
-       {
-        "id": 424875,
-        "age": 32,
-        "name": "Bruno Petković",
-        "countryName": "Croatia",
-        "countryCode": "CRO",
-        "marketValue": 698014,
+        "id": 1126769,
+        "age": 24,
+        "name": "Aral Şimşir",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "marketValue": 17503789,
         "unavailability": {
          "injuryId": 87,
          "type": "injury",
-         "expectedReturn": "Unknown"
+         "expectedReturn": "Mid December 2026"
         },
-        "firstName": "Bruno",
-        "lastName": "Petković",
-        "nationalTeamId": 10155
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 7.34
+        },
+        "firstName": "Aral",
+        "lastName": "Şimşir",
+        "nationalTeamId": 6595
+       },
+       {
+        "id": 1374500,
+        "age": 22,
+        "name": "Franculino",
+        "countryName": "Guinea-Bissau",
+        "countryCode": "GNB",
+        "marketValue": 24108157,
+        "unavailability": {
+         "injuryId": 69,
+         "type": "injury",
+         "expectedReturn": "Back in training"
+        },
+        "performance": {
+         "seasonGoals": 4,
+         "seasonAssists": 2,
+         "seasonRating": 7.66
+        },
+        "firstName": "",
+        "lastName": "Franculino",
+        "nationalTeamId": 230700
+       },
+       {
+        "id": 1037491,
+        "age": 24,
+        "name": "Arseniy Batagov",
+        "countryName": "Ukraine",
+        "countryCode": "UKR",
+        "marketValue": 10929542,
+        "unavailability": {
+         "injuryId": 42,
+         "type": "injury",
+         "expectedReturn": "Back in training"
+        },
+        "firstName": "Arseniy",
+        "lastName": "Batagov",
+        "nationalTeamId": 6718
+       },
+       {
+        "id": 214339,
+        "age": 32,
+        "name": "Okay Yokuşlu",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "marketValue": 333575,
+        "unavailability": {
+         "injuryId": 140,
+         "type": "injury",
+         "expectedReturn": "Late December 2026"
+        },
+        "firstName": "Okay",
+        "lastName": "Yokuşlu",
+        "nationalTeamId": 6595
        }
       ],
       "trener": {
-       "id": 96171,
-       "age": 41,
-       "optaId": "3",
-       "name": "Selçuk İnan",
-       "countryName": "Türkiye",
-       "countryCode": "TUR",
-       "firstName": "Selçuk",
-       "lastName": "İnan",
-       "nationalTeamId": 6595,
-       "primaryTeamId": 1569,
-       "primaryTeamName": "Kocaelispor",
+       "id": 5343,
+       "age": 53,
+       "name": "Thomas Reis",
+       "countryName": "Germany",
+       "countryCode": "GER",
+       "firstName": "Thomas",
+       "lastName": "Reis",
+       "nationalTeamId": 8570,
+       "primaryTeamId": 9752,
+       "primaryTeamName": "Trabzonspor",
        "usualPlayingPositionId": null,
        "isCoach": true
       }
@@ -1913,7 +1035,7 @@
      "infoBox": {
       "legInfo": null,
       "Match Date": {
-       "utcTime": "2026-11-29T10:30:00.000Z",
+       "utcTime": "2026-11-30T16:00:00.000Z",
        "isDateCorrect": true
       },
       "Tournament": {
@@ -1925,41 +1047,41 @@
        "round": "13"
       },
       "Stadium": {
-       "name": "Çorum Şehir Stadyumu",
-       "city": "Çorum",
+       "name": "ISONEM Park Gürsel Aksel Stadyumu",
+       "city": "İzmir",
        "country": "Türkiye",
-       "lat": 40.534607,
-       "long": 34.922865,
-       "capacity": 15000,
+       "lat": 38.397034,
+       "long": 27.075879,
+       "capacity": 30035,
        "surface": "grass"
       },
       "Referee": {
        "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/tur.png",
-       "text": "Erdem Mertoğlu",
+       "text": "Cihan Aydın",
        "countryCode": "TUR",
        "country": "Türkiye",
-       "id": 1001079441,
-       "leagueId": 165,
-       "leagueName": "1. Lig",
+       "id": 1001069324,
+       "leagueId": 71,
+       "leagueName": "Süper Lig",
        "stats": [
         {
          "type": "matches",
-         "value": 27,
+         "value": 39,
          "valueType": "total"
         },
         {
          "type": "yellowCards",
-         "value": 4.19,
+         "value": 4.46,
          "valueType": "perMatch",
-         "average": 4.5,
-         "total": 113,
+         "average": 4.62,
+         "total": 174,
          "averageType": "average",
-         "fillPercentage": 43.7,
+         "fillPercentage": 47.04,
          "averagePercentage": 50
         },
         {
          "type": "redCards",
-         "value": 3,
+         "value": 4,
          "valueType": "total"
         },
         {
@@ -1969,17 +1091,17 @@
         },
         {
          "type": "penalties",
-         "value": 7,
+         "value": 16,
          "valueType": "total"
         },
         {
          "type": "fouls",
-         "value": 21.31,
+         "value": 27.64,
          "valueType": "perMatch",
-         "average": 24.64,
-         "total": 554,
-         "averageType": "below",
-         "fillPercentage": 36.81,
+         "average": 26.19,
+         "total": 1078,
+         "averageType": "above",
+         "fillPercentage": 57.48,
          "averagePercentage": 50
         }
        ]
@@ -2003,17 +1125,17 @@
       "hasPassNetwork"
      ],
      "general": {
-      "matchId": "5904817",
-      "matchName": "Çorum FK-vs-Kocaelispor_Sun, Nov 29, 2026, 10:30 UTC",
+      "matchId": "5904816",
+      "matchName": "Göztepe-vs-Trabzonspor_Mon, Nov 30, 2026, 16:00 UTC",
       "matchRound": "13",
       "teamColors": {
        "darkMode": {
-        "home": "#b20021",
-        "away": "#005E2A"
+        "home": "#C80000",
+        "away": "#6bace3"
        },
        "lightMode": {
-        "home": "#b20021",
-        "away": "#005E2A"
+        "home": "#C80000",
+        "away": "#6e2330"
        },
        "fontDarkMode": {
         "home": "rgba(255, 255, 255, 1.0)",
@@ -2030,16 +1152,16 @@
       "parentLeagueId": 71,
       "countryCode": "TUR",
       "homeTeam": {
-       "name": "Çorum FK",
-       "id": 357274
+       "name": "Göztepe",
+       "id": 1925
       },
       "awayTeam": {
-       "name": "Kocaelispor",
-       "id": 1569
+       "name": "Trabzonspor",
+       "id": 9752
       },
       "coverageLevel": "lower",
-      "matchTimeUTC": "Sun, Nov 29, 2026, 10:30 UTC",
-      "matchTimeUTCDate": "2026-11-29T10:30:00.000Z",
+      "matchTimeUTC": "Mon, Nov 30, 2026, 16:00 UTC",
+      "matchTimeUTCDate": "2026-11-30T16:00:00.000Z",
       "started": false,
       "finished": false,
       "gender": "male"
@@ -2047,22 +1169,22 @@
      "header": {
       "teams": [
        {
-        "name": "Çorum FK",
-        "id": 357274,
+        "name": "Göztepe",
+        "id": 1925,
         "score": 0,
-        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/357274_small.png",
-        "pageUrl": "/teams/357274/overview/corum-fk"
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/1925_small.png",
+        "pageUrl": "/teams/1925/overview/goztepe"
        },
        {
-        "name": "Kocaelispor",
-        "id": 1569,
+        "name": "Trabzonspor",
+        "id": 9752,
         "score": 0,
-        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/1569_small.png",
-        "pageUrl": "/teams/1569/overview/kocaelispor"
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/9752_small.png",
+        "pageUrl": "/teams/9752/overview/trabzonspor"
        }
       ],
       "status": {
-       "utcTime": "2026-11-29T10:30:00.000Z",
+       "utcTime": "2026-11-30T16:00:00.000Z",
        "numberOfHomeRedCards": 0,
        "numberOfAwayRedCards": 0,
        "halfs": {},
@@ -2079,22 +1201,22 @@
    }
   },
   {
-   "nasz": "ADO Den Haag – FC Utrecht",
-   "event_id": "d77c244bd9dd91534c40b863e44cf905",
-   "start": "2026-11-29 12:15",
-   "fotmob_id": "5781821",
-   "fotmob": "ADO Den Haag – FC Utrecht",
-   "zgodnosc": 1.0,
+   "nasz": "Lecce – Atalanta BC",
+   "event_id": "f1d2a6064d1452074570bbc656d36a20",
+   "start": "2026-11-30 18:30",
+   "fotmob_id": "5749765",
+   "fotmob": "Lecce – Atalanta",
+   "zgodnosc": 0.984,
    "odwrocone": false,
    "url": null,
    "szczegoly": {
     "requests": [
      {
-      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5781821",
+      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5749765",
       "kod": 200,
       "typ": "application/json; charset=utf-8",
-      "rozmiar": 42595,
-      "ms": 34
+      "rozmiar": 36802,
+      "ms": 33
      }
     ],
     "dane": {
@@ -2108,7 +1230,7 @@
      ],
      "lineup_typ": "predicted",
      "homeTeam": {
-      "formacja": "4-2-3-1",
+      "formacja": "4-3-3",
       "ocena": null,
       "klucze": [
        "id",
@@ -2122,400 +1244,416 @@
       ],
       "wyjsciowi": [
        {
-        "id": 1313190,
-        "age": 23,
-        "name": "Kilian Nikièma",
+        "id": 362200,
+        "age": 31,
+        "name": "Wladimiro Falcone",
         "positionId": 11,
         "usualPlayingPositionId": 0,
-        "shirtNumber": "1",
-        "countryName": "Burkina Faso",
-        "countryCode": "BFA",
+        "shirtNumber": "30",
+        "countryName": "Italy",
+        "countryCode": "ITA",
         "horizontalLayout": {
          "x": 0.1,
          "y": 0.5,
          "height": 0.25,
-         "width": 0.192
+         "width": 0.2
         },
         "verticalLayout": {
          "x": 0.5,
          "y": 0.1,
-         "height": 0.192,
+         "height": 0.2,
          "width": 1
         },
-        "marketValue": 1493382,
+        "marketValue": 2757223,
         "performance": {
-         "seasonRating": 6.65
+         "seasonRating": 6.62
         },
-        "firstName": "Kilian",
-        "lastName": "Nikièma",
-        "nationalTeamId": 6323,
+        "firstName": "Wladimiro",
+        "lastName": "Falcone",
+        "nationalTeamId": 8204,
         "rankings": null
        },
        {
-        "id": 1444577,
-        "age": 20,
-        "name": "Othniël Raterink",
+        "id": 1306664,
+        "age": 24,
+        "name": "Danilo Veiga",
         "positionId": 32,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "2",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "shirtNumber": "17",
+        "countryName": "Portugal",
+        "countryCode": "POR",
         "horizontalLayout": {
-         "x": 0.292,
+         "x": 0.357,
          "y": 0.875,
          "height": 0.25,
-         "width": 0.385
+         "width": 0.257
         },
         "verticalLayout": {
          "x": 0.125,
-         "y": 0.292,
-         "height": 0.192,
+         "y": 0.357,
+         "height": 0.2,
          "width": 0.25
         },
-        "marketValue": 1529952,
+        "marketValue": 2028621,
         "performance": {
-         "seasonRating": 6.36
+         "seasonAssists": 2,
+         "seasonRating": 6.81
         },
-        "firstName": "Othniël",
-        "lastName": "Raterink",
-        "nationalTeamId": 6708,
+        "firstName": "Danilo",
+        "lastName": "Veiga",
+        "nationalTeamId": 8361,
         "rankings": null
        },
        {
-        "id": 1426063,
-        "age": 23,
-        "name": "Lasse Wilhelm",
+        "id": 1185260,
+        "age": 24,
+        "name": "Jamil Siebert",
         "positionId": 34,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "22",
+        "shirtNumber": "5",
         "countryName": "Germany",
         "countryCode": "GER",
         "horizontalLayout": {
-         "x": 0.292,
+         "x": 0.357,
          "y": 0.625,
          "height": 0.25,
-         "width": 0.192
+         "width": 0.257
         },
         "verticalLayout": {
          "x": 0.375,
-         "y": 0.292,
-         "height": 0.192,
+         "y": 0.357,
+         "height": 0.2,
          "width": 0.25
         },
-        "marketValue": 527896,
+        "marketValue": 4183266,
         "performance": {
-         "seasonRating": 6.37
+         "seasonGoals": 1,
+         "seasonRating": 6.32
         },
-        "firstName": "Lasse",
-        "lastName": "Wilhelm",
+        "firstName": "Jamil",
+        "lastName": "Siebert",
         "nationalTeamId": 8570,
         "rankings": null
        },
        {
-        "id": 1585703,
-        "age": 27,
-        "name": "Pascal Mulder",
+        "id": 1574492,
+        "age": 21,
+        "name": "Tiago Gabriel",
         "positionId": 36,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "3",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "shirtNumber": "44",
+        "countryName": "Portugal",
+        "countryCode": "POR",
         "horizontalLayout": {
-         "x": 0.292,
+         "x": 0.357,
          "y": 0.375,
          "height": 0.25,
-         "width": 0.192
+         "width": 0.257
         },
         "verticalLayout": {
          "x": 0.625,
-         "y": 0.292,
-         "height": 0.192,
+         "y": 0.357,
+         "height": 0.2,
          "width": 0.25
         },
-        "marketValue": 519119,
+        "marketValue": 19313871,
         "performance": {
-         "seasonRating": 6.6
+         "seasonGoals": 2,
+         "seasonAssists": 1,
+         "seasonRating": 6.94
         },
-        "firstName": "Pascal",
-        "lastName": "Mulder",
-        "nationalTeamId": 6708,
+        "firstName": "Tiago",
+        "lastName": "Gabriel",
+        "nationalTeamId": 8361,
         "rankings": null
        },
        {
-        "id": 1553389,
-        "age": 23,
-        "name": "Milan Hokke",
+        "id": 879065,
+        "age": 26,
+        "name": "Antonino Gallo",
         "positionId": 38,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "15",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "shirtNumber": "25",
+        "countryName": "Italy",
+        "countryCode": "ITA",
         "horizontalLayout": {
-         "x": 0.292,
+         "x": 0.357,
          "y": 0.125,
          "height": 0.25,
-         "width": 0.192
+         "width": 0.257
         },
         "verticalLayout": {
          "x": 0.875,
-         "y": 0.292,
-         "height": 0.192,
+         "y": 0.357,
+         "height": 0.2,
          "width": 0.25
         },
-        "marketValue": 1156651,
+        "marketValue": 2994878,
         "performance": {
          "seasonAssists": 1,
-         "seasonRating": 6.52
+         "seasonRating": 6.91
         },
-        "firstName": "Milan",
-        "lastName": "Hokke",
-        "nationalTeamId": 6708,
+        "firstName": "Antonino",
+        "lastName": "Gallo",
+        "nationalTeamId": 8204,
         "rankings": null
        },
        {
-        "id": 1300344,
-        "age": 24,
-        "name": "Juho Kilo",
-        "positionId": 64,
+        "id": 664587,
+        "age": 30,
+        "name": "Lassana Coulibaly",
+        "positionId": 73,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "25",
-        "countryName": "Finland",
-        "countryCode": "FIN",
+        "shirtNumber": "29",
+        "countryName": "Mali",
+        "countryCode": "MLI",
         "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.7,
+         "x": 0.613,
+         "y": 0.79,
          "height": 0.25,
-         "width": 0.192
+         "width": 0.257
         },
         "verticalLayout": {
-         "x": 0.3,
-         "y": 0.485,
-         "height": 0.192,
-         "width": 0.4
+         "x": 0.21,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.29
         },
-        "marketValue": 1162158,
+        "marketValue": 1414149,
         "performance": {
          "seasonGoals": 2,
          "seasonAssists": 1,
-         "seasonRating": 7.23
+         "seasonRating": 6.89
         },
-        "firstName": "Juho",
-        "lastName": "Kilo",
-        "nationalTeamId": 7871,
+        "firstName": "Lassana",
+        "lastName": "Coulibaly",
+        "nationalTeamId": 5815,
         "rankings": null
        },
        {
-        "id": 1243243,
+        "id": 1285732,
         "age": 23,
-        "name": "Mylian Jiménez",
-        "positionId": 66,
+        "name": "Sadik Fofana",
+        "positionId": 75,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "14",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "shirtNumber": "8",
+        "countryName": "Togo",
+        "countryCode": "TOG",
         "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.3,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.7,
-         "y": 0.485,
-         "height": 0.192,
-         "width": 0.4
-        },
-        "marketValue": 537997,
-        "performance": {
-         "seasonRating": 6.52
-        },
-        "firstName": "Mylian",
-        "lastName": "Jiménez",
-        "nationalTeamId": 6708,
-        "rankings": null
-       },
-       {
-        "id": 277609,
-        "age": 36,
-        "name": "Daryl van Mieghem",
-        "positionId": 83,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "7",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.837,
-         "height": 0.25,
-         "width": 0.385
-        },
-        "verticalLayout": {
-         "x": 0.162,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.325
-        },
-        "marketValue": 285608,
-        "performance": {
-         "seasonGoals": 1,
-         "seasonRating": 6.46
-        },
-        "firstName": "Daryl",
-        "lastName": "van Mieghem",
-        "nationalTeamId": 6708,
-        "rankings": null
-       },
-       {
-        "id": 1183486,
-        "age": 24,
-        "name": "Evan Rottier",
-        "positionId": 85,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "11",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
-        "horizontalLayout": {
-         "x": 0.678,
+         "x": 0.613,
          "y": 0.5,
          "height": 0.25,
-         "width": 0.192
+         "width": 0.257
         },
         "verticalLayout": {
          "x": 0.5,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.337
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.29
         },
-        "marketValue": 648622,
-        "performance": {
-         "seasonGoals": 2,
-         "seasonAssists": 4,
-         "seasonRating": 6.85
-        },
-        "firstName": "Evan",
-        "lastName": "Rottier",
-        "nationalTeamId": 6708,
+        "marketValue": 1005080,
+        "firstName": "Sadik",
+        "lastName": "Fofana",
+        "nationalTeamId": 7740,
         "rankings": null
        },
        {
-        "id": 1012783,
-        "age": 25,
-        "name": "Nigel Thomas",
-        "positionId": 87,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "27",
-        "countryName": "Curacao",
-        "countryCode": "CUW",
+        "id": 789243,
+        "age": 28,
+        "name": "Youssef Maleh",
+        "positionId": 77,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "14",
+        "countryName": "Morocco",
+        "countryCode": "MAR",
         "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.163,
+         "x": 0.613,
+         "y": 0.21,
          "height": 0.25,
-         "width": 0.193
+         "width": 0.257
         },
         "verticalLayout": {
-         "x": 0.837,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.325
+         "x": 0.79,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.29
         },
-        "marketValue": 357159,
+        "marketValue": 951204,
         "performance": {
-         "seasonGoals": 4,
-         "seasonAssists": 1,
-         "seasonRating": 6.96
+         "seasonGoals": 1,
+         "seasonRating": 6.7
         },
-        "firstName": "Nigel",
-        "lastName": "Thomas",
-        "nationalTeamId": 287981,
+        "firstName": "Youssef",
+        "lastName": "Maleh",
+        "nationalTeamId": 6262,
         "rankings": null
        },
        {
-        "id": 1554760,
-        "age": 20,
-        "name": "Yannick Eduardo",
-        "positionId": 115,
+        "id": 1027594,
+        "age": 26,
+        "name": "Konan N’Dri",
+        "positionId": 103,
         "usualPlayingPositionId": 3,
-        "shirtNumber": "46",
-        "countryName": "Czechia",
-        "countryCode": "CZE",
+        "shirtNumber": "11",
+        "countryName": "Niger",
+        "countryCode": "NIG",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 975888,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.66
+        },
+        "firstName": "Konan",
+        "lastName": "N’Dri",
+        "nationalTeamId": 121281,
+        "rankings": null
+       },
+       {
+        "id": 883824,
+        "age": 25,
+        "name": "Willem Geubbels",
+        "positionId": 105,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "69",
+        "countryName": "France",
+        "countryCode": "FRA",
         "horizontalLayout": {
          "x": 0.87,
          "y": 0.5,
          "height": 0.25,
-         "width": 0.192
+         "width": 0.257
         },
         "verticalLayout": {
          "x": 0.5,
          "y": 0.87,
-         "height": 0.192,
-         "width": 1
+         "height": 0.2,
+         "width": 0.29
         },
-        "marketValue": 1974816,
+        "marketValue": 6456005,
         "performance": {
-         "seasonGoals": 3,
-         "seasonAssists": 2,
-         "seasonRating": 6.61
+         "seasonRating": 6.11
         },
-        "firstName": "Yannick",
-        "lastName": "Eduardo",
-        "nationalTeamId": 8496,
+        "firstName": "Willem",
+        "lastName": "Geubbels",
+        "nationalTeamId": 6723,
+        "rankings": null
+       },
+       {
+        "id": 1311977,
+        "age": 22,
+        "name": "Amar Fatah",
+        "positionId": 107,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "7",
+        "countryName": "Sweden",
+        "countryCode": "SWE",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.21,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.79,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.53
+        },
+        "firstName": "Amar",
+        "lastName": "Fatah",
+        "nationalTeamId": 8520,
         "rankings": null
        }
       ],
       "lawka_ile": 0,
       "nieobecni": [
        {
-        "id": 1182584,
-        "age": 26,
-        "name": "Matteo Waem",
-        "positionId": 1100,
-        "countryName": "Belgium",
-        "countryCode": "BEL",
-        "marketValue": 757002,
+        "id": 1036182,
+        "age": 25,
+        "name": "Ivan Ilić",
+        "countryName": "Serbia",
+        "countryCode": "SRB",
+        "marketValue": 6871942,
         "unavailability": {
-         "type": "suspension",
-         "expectedReturn": "Late November 2026",
-         "expectedReturnDate": "2026-11-29T12:15:00Z"
+         "injuryId": 69,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
         },
         "performance": {
-         "seasonRating": 6.46
+         "seasonAssists": 2,
+         "seasonRating": 6.61
         },
-        "firstName": "Matteo",
-        "lastName": "Waem",
-        "nationalTeamId": 8263
+        "firstName": "Ivan",
+        "lastName": "Ilić",
+        "nationalTeamId": 8205
        },
        {
-        "id": 1189519,
-        "age": 22,
-        "name": "Luka Reischl",
+        "id": 1299869,
+        "age": 25,
+        "name": "Mohamed Kaba",
         "positionId": 1000,
-        "countryName": "Austria",
-        "countryCode": "AUT",
-        "marketValue": 894710,
+        "countryName": "France",
+        "countryCode": "FRA",
+        "marketValue": 1702697,
         "unavailability": {
-         "injuryId": 47,
+         "injuryId": 69,
          "type": "injury",
-         "expectedReturn": "Day to day"
+         "expectedReturn": "Mid December 2026"
         },
         "performance": {
-         "seasonRating": 6.23
+         "seasonRating": 6.28
         },
-        "firstName": "Luka",
-        "lastName": "Reischl",
-        "nationalTeamId": 8255
+        "firstName": "Mohamed",
+        "lastName": "Kaba",
+        "nationalTeamId": 6723
+       },
+       {
+        "id": 1039403,
+        "age": 25,
+        "name": "Santiago Pierotti",
+        "positionId": 1000,
+        "countryName": "Argentina",
+        "countryCode": "ARG",
+        "marketValue": 2385289,
+        "unavailability": {
+         "injuryId": 30,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
+        "performance": {
+         "seasonRating": 6.56
+        },
+        "firstName": "Santiago",
+        "lastName": "Pierotti",
+        "nationalTeamId": 6706
        }
       ],
       "trener": {
-       "id": 45497,
-       "age": 40,
-       "name": "Levi Schwiebbe",
-       "countryName": "Netherlands",
-       "countryCode": "NED",
-       "firstName": "Levi",
-       "lastName": "Schwiebbe",
-       "nationalTeamId": 6708,
-       "primaryTeamId": 10217,
-       "primaryTeamName": "ADO Den Haag",
+       "id": 5615,
+       "age": 57,
+       "name": "Eusebio Di Francesco",
+       "countryName": "Italy",
+       "countryCode": "ITA",
+       "firstName": "Eusebio",
+       "lastName": "Di Francesco",
+       "nationalTeamId": 8204,
+       "primaryTeamId": 9888,
+       "primaryTeamName": "Lecce",
        "usualPlayingPositionId": null,
        "isCoach": true
       }
@@ -2535,14 +1673,14 @@
       ],
       "wyjsciowi": [
        {
-        "id": 480788,
-        "age": 32,
-        "name": "Vasilios Barkas",
+        "id": 212630,
+        "age": 34,
+        "name": "Marco Sportiello",
         "positionId": 11,
         "usualPlayingPositionId": 0,
-        "shirtNumber": "1",
-        "countryName": "Greece",
-        "countryCode": "GRE",
+        "shirtNumber": "57",
+        "countryName": "Italy",
+        "countryCode": "ITA",
         "horizontalLayout": {
          "x": 0.1,
          "y": 0.5,
@@ -2555,24 +1693,24 @@
          "height": 0.192,
          "width": 1
         },
-        "marketValue": 1403173,
+        "marketValue": 669361,
         "performance": {
-         "seasonRating": 5.71
+         "seasonRating": 5.99
         },
-        "firstName": "Vasilios",
-        "lastName": "Barkas",
-        "nationalTeamId": 6383,
+        "firstName": "Marco",
+        "lastName": "Sportiello",
+        "nationalTeamId": 8204,
         "rankings": null
        },
        {
-        "id": 770402,
-        "age": 28,
-        "name": "Siebe Horemans",
+        "id": 902651,
+        "age": 26,
+        "name": "Raoul Bellanova",
         "positionId": 32,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "2",
-        "countryName": "Belgium",
-        "countryCode": "BEL",
+        "shirtNumber": "16",
+        "countryName": "Italy",
+        "countryCode": "ITA",
         "horizontalLayout": {
          "x": 0.292,
          "y": 0.875,
@@ -2585,24 +1723,25 @@
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 1593401,
+        "marketValue": 16775464,
         "performance": {
-         "seasonRating": 6.34
+         "seasonAssists": 1,
+         "seasonRating": 6.77
         },
-        "firstName": "Siebe",
-        "lastName": "Horemans",
-        "nationalTeamId": 8263,
+        "firstName": "Raoul",
+        "lastName": "Bellanova",
+        "nationalTeamId": 8204,
         "rankings": null
        },
        {
-        "id": 1236045,
-        "age": 25,
-        "name": "Matisse Didden",
+        "id": 1202358,
+        "age": 22,
+        "name": "Giorgio Scalvini",
         "positionId": 34,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "3",
-        "countryName": "Belgium",
-        "countryCode": "BEL",
+        "shirtNumber": "42",
+        "countryName": "Italy",
+        "countryCode": "ITA",
         "horizontalLayout": {
          "x": 0.292,
          "y": 0.625,
@@ -2615,25 +1754,24 @@
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 2197145,
+        "marketValue": 48310406,
         "performance": {
-         "seasonGoals": 2,
-         "seasonRating": 6.81
+         "seasonRating": 6.76
         },
-        "firstName": "Matisse",
-        "lastName": "Didden",
-        "nationalTeamId": 8263,
+        "firstName": "Giorgio",
+        "lastName": "Scalvini",
+        "nationalTeamId": 8204,
         "rankings": null
        },
        {
-        "id": 988798,
-        "age": 26,
-        "name": "Nikolas Panayiotou",
+        "id": 304345,
+        "age": 33,
+        "name": "Sead Kolašinac",
         "positionId": 36,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "5",
-        "countryName": "Cyprus",
-        "countryCode": "CYP",
+        "shirtNumber": "23",
+        "countryName": "Bosnia and Herzegovina",
+        "countryCode": "BIH",
         "horizontalLayout": {
          "x": 0.292,
          "y": 0.375,
@@ -2646,24 +1784,24 @@
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 951421,
+        "marketValue": 2068083,
         "performance": {
-         "seasonRating": 6.31
+         "seasonRating": 6.47
         },
-        "firstName": "Nikolas",
-        "lastName": "Panayiotou",
-        "nationalTeamId": 5793,
+        "firstName": "Sead",
+        "lastName": "Kolašinac",
+        "nationalTeamId": 10106,
         "rankings": null
        },
        {
-        "id": 1522707,
-        "age": 21,
-        "name": "Per Kloosterboer",
+        "id": 244811,
+        "age": 34,
+        "name": "Davide Zappacosta",
         "positionId": 38,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "32",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "77",
+        "countryName": "Italy",
+        "countryCode": "ITA",
         "horizontalLayout": {
          "x": 0.292,
          "y": 0.125,
@@ -2676,24 +1814,25 @@
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 429073,
+        "marketValue": 2750988,
         "performance": {
-         "seasonRating": 6.15
+         "seasonAssists": 1,
+         "seasonRating": 6.53
         },
-        "firstName": "Per",
-        "lastName": "Kloosterboer",
-        "nationalTeamId": 6708,
+        "firstName": "Davide",
+        "lastName": "Zappacosta",
+        "nationalTeamId": 8204,
         "rankings": null
        },
        {
-        "id": 422121,
-        "age": 32,
-        "name": "Joris van Overeem",
+        "id": 579747,
+        "age": 29,
+        "name": "Franck Kessié",
         "positionId": 64,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "8",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "shirtNumber": "19",
+        "countryName": "Ivory Coast",
+        "countryCode": "CIV",
         "horizontalLayout": {
          "x": 0.485,
          "y": 0.7,
@@ -2706,25 +1845,25 @@
          "height": 0.192,
          "width": 0.4
         },
-        "marketValue": 844410,
+        "marketValue": 12672710,
         "performance": {
-         "seasonAssists": 2,
-         "seasonRating": 7.42
+         "seasonGoals": 2,
+         "seasonRating": 7.37
         },
-        "firstName": "Joris",
-        "lastName": "van Overeem",
-        "nationalTeamId": 6708,
+        "firstName": "Franck",
+        "lastName": "Kessié",
+        "nationalTeamId": 6709,
         "rankings": null
        },
        {
-        "id": 1426165,
-        "age": 21,
-        "name": "Oualid Agougil",
+        "id": 957203,
+        "age": 27,
+        "name": "Éderson",
         "positionId": 66,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "38",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "shirtNumber": "13",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
         "horizontalLayout": {
          "x": 0.485,
          "y": 0.3,
@@ -2737,25 +1876,25 @@
          "height": 0.192,
          "width": 0.4
         },
-        "marketValue": 606074,
+        "marketValue": 39418197,
         "performance": {
-         "seasonAssists": 1,
-         "seasonRating": 6.85
+         "seasonGoals": 2,
+         "seasonRating": 6.82
         },
-        "firstName": "Oualid",
-        "lastName": "Agougil",
-        "nationalTeamId": 6708,
+        "firstName": "",
+        "lastName": "Éderson",
+        "nationalTeamId": 8256,
         "rankings": null
        },
        {
-        "id": 1276934,
-        "age": 21,
-        "name": "Marius Broholm",
+        "id": 741049,
+        "age": 27,
+        "name": "Eljif Elmas",
         "positionId": 83,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "80",
-        "countryName": "Norway",
-        "countryCode": "NOR",
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "99",
+        "countryName": "North Macedonia",
+        "countryCode": "MKD",
         "horizontalLayout": {
          "x": 0.678,
          "y": 0.837,
@@ -2768,25 +1907,26 @@
          "height": 0.192,
          "width": 0.325
         },
-        "marketValue": 6197199,
+        "marketValue": 12983608,
         "performance": {
+         "seasonGoals": 2,
          "seasonAssists": 1,
-         "seasonRating": 6.6
+         "seasonRating": 7.19
         },
-        "firstName": "Marius",
-        "lastName": "Broholm",
-        "nationalTeamId": 8492,
+        "firstName": "Eljif",
+        "lastName": "Elmas",
+        "nationalTeamId": 8260,
         "rankings": null
        },
        {
-        "id": 813428,
-        "age": 28,
-        "name": "Dani de Wit",
+        "id": 1095432,
+        "age": 25,
+        "name": "Charles De Ketelaere",
         "positionId": 85,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "20",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "shirtNumber": "17",
+        "countryName": "Belgium",
+        "countryCode": "BEL",
         "horizontalLayout": {
          "x": 0.678,
          "y": 0.5,
@@ -2799,26 +1939,26 @@
          "height": 0.192,
          "width": 0.337
         },
-        "marketValue": 2293520,
+        "marketValue": 37378004,
         "performance": {
          "seasonGoals": 3,
-         "seasonAssists": 1,
-         "seasonRating": 6.92
+         "seasonAssists": 3,
+         "seasonRating": 7.49
         },
-        "firstName": "Dani",
-        "lastName": "de Wit",
-        "nationalTeamId": 6708,
+        "firstName": "Charles",
+        "lastName": "De Ketelaere",
+        "nationalTeamId": 8263,
         "rankings": null
        },
        {
-        "id": 1234634,
+        "id": 1053714,
         "age": 24,
-        "name": "Yoann Cathline",
+        "name": "Nicola Zalewski",
         "positionId": 87,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "10",
-        "countryName": "France",
-        "countryCode": "FRA",
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "59",
+        "countryName": "Poland",
+        "countryCode": "POL",
         "horizontalLayout": {
          "x": 0.678,
          "y": 0.163,
@@ -2831,26 +1971,26 @@
          "height": 0.192,
          "width": 0.325
         },
-        "marketValue": 4534991,
+        "marketValue": 22995753,
         "performance": {
-         "seasonGoals": 4,
-         "seasonAssists": 2,
-         "seasonRating": 7.19
+         "seasonGoals": 1,
+         "seasonAssists": 5,
+         "seasonRating": 7.21
         },
-        "firstName": "Yoann",
-        "lastName": "Cathline",
-        "nationalTeamId": 6723,
+        "firstName": "Nicola",
+        "lastName": "Zalewski",
+        "nationalTeamId": 8568,
         "rankings": null
        },
        {
-        "id": 1684420,
-        "age": 19,
-        "name": "Artem Stepanov",
+        "id": 833638,
+        "age": 26,
+        "name": "Nikola Krstović",
         "positionId": 115,
         "usualPlayingPositionId": 3,
-        "shirtNumber": "9",
-        "countryName": "Ukraine",
-        "countryCode": "UKR",
+        "shirtNumber": "90",
+        "countryName": "Montenegro",
+        "countryCode": "MNE",
         "horizontalLayout": {
          "x": 0.87,
          "y": 0.5,
@@ -2863,118 +2003,126 @@
          "height": 0.192,
          "width": 1
         },
-        "marketValue": 12821129,
+        "marketValue": 31561529,
         "performance": {
-         "seasonGoals": 6,
-         "seasonRating": 6.94
+         "seasonGoals": 7,
+         "seasonAssists": 2,
+         "seasonRating": 7.06
         },
-        "firstName": "Artem",
-        "lastName": "Stepanov",
-        "nationalTeamId": 6718,
+        "firstName": "Nikola",
+        "lastName": "Krstović",
+        "nationalTeamId": 49437,
         "rankings": null
        }
       ],
       "lawka_ile": 0,
       "nieobecni": [
        {
-        "id": 1665129,
-        "age": 23,
-        "name": "Alonzo Engwanda",
-        "countryName": "Belgium",
-        "countryCode": "BEL",
-        "marketValue": 10047549,
+        "id": 951743,
+        "age": 26,
+        "name": "Giacomo Raspadori",
+        "countryName": "Italy",
+        "countryCode": "ITA",
+        "marketValue": 22295051,
+        "unavailability": {
+         "injuryId": 87,
+         "type": "injury",
+         "expectedReturn": "About 1-2 weeks"
+        },
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.73
+        },
+        "firstName": "Giacomo",
+        "lastName": "Raspadori",
+        "nationalTeamId": 8204
+       },
+       {
+        "id": 1013021,
+        "age": 26,
+        "name": "Marco Carnesecchi",
+        "positionId": 1000,
+        "countryName": "Italy",
+        "countryCode": "ITA",
+        "marketValue": 29600433,
+        "unavailability": {
+         "injuryId": 70,
+         "type": "injury",
+         "expectedReturn": "Late January 2027"
+        },
+        "performance": {
+         "seasonRating": 7.15
+        },
+        "firstName": "Marco",
+        "lastName": "Carnesecchi",
+        "nationalTeamId": 8204
+       },
+       {
+        "id": 2189043,
+        "age": 20,
+        "name": "Thomas Pompei",
+        "positionId": 1000,
+        "countryName": "Italy",
+        "countryCode": "ITA",
+        "marketValue": 781429,
+        "unavailability": {
+         "injuryId": 16,
+         "type": "injury",
+         "expectedReturn": "Back in training"
+        },
+        "firstName": "Thomas",
+        "lastName": "Pompei",
+        "nationalTeamId": 8204
+       },
+       {
+        "id": 939780,
+        "age": 27,
+        "name": "Isak Hien",
+        "positionId": 1000,
+        "countryName": "Sweden",
+        "countryCode": "SWE",
+        "marketValue": 17486961,
         "unavailability": {
          "injuryId": 42,
          "type": "injury",
-         "expectedReturn": "Day to day"
+         "expectedReturn": "Doubtful"
         },
-        "firstName": "Alonzo",
-        "lastName": "Engwanda",
-        "nationalTeamId": 8263
+        "firstName": "Isak",
+        "lastName": "Hien",
+        "nationalTeamId": 8520
        },
        {
-        "id": 1136099,
-        "age": 23,
-        "name": "Kevin Paredes",
+        "id": 1014496,
+        "age": 25,
+        "name": "Odilon Kossounou",
         "positionId": 1000,
-        "countryName": "USA",
-        "countryCode": "USA",
-        "marketValue": 1540012,
+        "countryName": "Ivory Coast",
+        "countryCode": "CIV",
+        "marketValue": 17524973,
         "unavailability": {
-         "injuryId": 14,
+         "injuryId": 69,
          "type": "injury",
-         "expectedReturn": "Day to day"
+         "expectedReturn": "Doubtful"
         },
         "performance": {
-         "seasonRating": 6.35
+         "seasonRating": 6.5
         },
-        "firstName": "Kevin",
-        "lastName": "Paredes",
-        "nationalTeamId": 6713
-       },
-       {
-        "id": 915331,
-        "age": 26,
-        "name": "Victor Jensen",
-        "positionId": 1000,
-        "countryName": "Denmark",
-        "countryCode": "DEN",
-        "marketValue": 1457525,
-        "unavailability": {
-         "injuryId": 14,
-         "type": "injury",
-         "expectedReturn": "Day to day"
-        },
-        "firstName": "Victor",
-        "lastName": "Jensen",
-        "nationalTeamId": 8238
-       },
-       {
-        "id": 1359577,
-        "age": 22,
-        "name": "Miliano Jonathans",
-        "positionId": 1000,
-        "countryName": "Indonesia",
-        "countryCode": "IDN",
-        "marketValue": 913219,
-        "unavailability": {
-         "injuryId": 14,
-         "type": "injury",
-         "expectedReturn": "Day to day"
-        },
-        "firstName": "Miliano",
-        "lastName": "Jonathans",
-        "nationalTeamId": 6324
-       },
-       {
-        "id": 1224719,
-        "age": 23,
-        "name": "Noah Ohio",
-        "positionId": 1000,
-        "countryName": "Netherlands",
-        "countryCode": "NED",
-        "marketValue": 631080,
-        "unavailability": {
-         "injuryId": 76,
-         "type": "injury",
-         "expectedReturn": "Early January 2027"
-        },
-        "firstName": "Noah",
-        "lastName": "Ohio",
-        "nationalTeamId": 6708
+        "firstName": "Odilon",
+        "lastName": "Kossounou",
+        "nationalTeamId": 6709
        }
       ],
       "trener": {
-       "id": 45931,
-       "age": 44,
-       "name": "Anthony Correia",
-       "countryName": "Netherlands",
-       "countryCode": "NED",
-       "firstName": "Anthony",
-       "lastName": "Correia",
-       "nationalTeamId": 6708,
-       "primaryTeamId": 9908,
-       "primaryTeamName": "FC Utrecht",
+       "id": 557567,
+       "age": 67,
+       "name": "Maurizio Sarri",
+       "countryName": "Italy",
+       "countryCode": "ITA",
+       "firstName": "Maurizio",
+       "lastName": "Sarri",
+       "nationalTeamId": 8204,
+       "primaryTeamId": 8524,
+       "primaryTeamName": "Atalanta",
        "usualPlayingPositionId": null,
        "isCoach": true
       }
@@ -2991,78 +2139,79 @@
       "insights",
       "topScorers",
       "countryCode",
-      "QAData"
+      "QAData",
+      "matchInsightsConfig"
      ],
      "infoBox": {
       "legInfo": null,
       "Match Date": {
-       "utcTime": "2026-11-29T11:15:00.000Z",
+       "utcTime": "2026-11-30T17:30:00.000Z",
        "isDateCorrect": true
       },
       "Tournament": {
-       "id": 937276,
-       "parentLeagueId": 57,
-       "link": "/leagues/57/overview/eredivisie",
-       "leagueName": "Eredivisie",
-       "roundName": "14",
-       "round": "14"
+       "id": 55,
+       "parentLeagueId": 55,
+       "link": "/leagues/55/overview/serie",
+       "leagueName": "Serie A",
+       "roundName": "13",
+       "round": "13"
       },
       "Stadium": {
-       "name": "WerkTalent Stadion",
-       "city": "Den Haag (‘s-Gravenhage)",
-       "country": "Netherlands",
-       "lat": 52.062804606,
-       "long": 4.383126497,
-       "capacity": 15000,
+       "name": "Stadio Ettore Giardiniero - Via del Mare",
+       "city": "Lecce",
+       "country": "Italy",
+       "lat": 40.365103138,
+       "long": 18.208851814,
+       "capacity": 33876,
        "surface": "grass"
       },
       "Referee": {
-       "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/ned.png",
-       "text": "Serdar Gözübüyük",
-       "countryCode": "NED",
-       "country": "Netherlands",
-       "id": 1001071535,
-       "leagueId": 57,
-       "leagueName": "Eredivisie",
+       "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/ita.png",
+       "text": "Mattia Drigo",
+       "countryCode": "ITA",
+       "country": "Italy",
+       "id": 1001074884,
+       "leagueId": 86,
+       "leagueName": "Serie B",
        "stats": [
         {
          "type": "matches",
-         "value": 57,
+         "value": 6,
          "valueType": "total"
         },
         {
          "type": "yellowCards",
-         "value": 3.47,
+         "value": 3,
          "valueType": "perMatch",
-         "average": 3.13,
-         "total": 198,
-         "averageType": "above",
-         "fillPercentage": 68.59,
+         "average": 4.55,
+         "total": 18,
+         "averageType": "below",
+         "fillPercentage": 8.86,
          "averagePercentage": 50
         },
         {
          "type": "redCards",
-         "value": 5,
+         "value": 0,
          "valueType": "total"
         },
         {
          "type": "unknown",
-         "value": 2,
+         "value": 0,
          "valueType": "total"
         },
         {
          "type": "penalties",
-         "value": 11,
+         "value": 1,
          "valueType": "total"
         },
         {
          "type": "fouls",
-         "value": 21.5,
+         "value": 27.33,
          "valueType": "perMatch",
-         "average": 21.37,
-         "total": 1204,
-         "averageType": "average",
-         "fillPercentage": 50.98,
+         "average": 29.5,
+         "total": 164,
+         "averageType": "below",
+         "fillPercentage": 34.76,
          "averagePercentage": 50
         }
        ]
@@ -3086,17 +2235,17 @@
       "hasPassNetwork"
      ],
      "general": {
-      "matchId": "5781821",
-      "matchName": "ADO Den Haag-vs-FC Utrecht_Sun, Nov 29, 2026, 11:15 UTC",
-      "matchRound": "14",
+      "matchId": "5749765",
+      "matchName": "Lecce-vs-Atalanta_Mon, Nov 30, 2026, 17:30 UTC",
+      "matchRound": "13",
       "teamColors": {
        "darkMode": {
-        "home": "#008135",
-        "away": "#E40521"
+        "home": "#e12300",
+        "away": "#0D68B1"
        },
        "lightMode": {
-        "home": "#008135",
-        "away": "#E40521"
+        "home": "#e12300",
+        "away": "#004ca6"
        },
        "fontDarkMode": {
         "home": "rgba(255, 255, 255, 1.0)",
@@ -3107,22 +2256,22 @@
         "away": "rgba(255, 255, 255, 1.0)"
        }
       },
-      "leagueId": 937276,
-      "leagueName": "Eredivisie",
-      "leagueRoundName": "14",
-      "parentLeagueId": 57,
-      "countryCode": "NED",
+      "leagueId": 55,
+      "leagueName": "Serie A",
+      "leagueRoundName": "13",
+      "parentLeagueId": 55,
+      "countryCode": "ITA",
       "homeTeam": {
-       "name": "ADO Den Haag",
-       "id": 10217
+       "name": "Lecce",
+       "id": 9888
       },
       "awayTeam": {
-       "name": "FC Utrecht",
-       "id": 9908
+       "name": "Atalanta",
+       "id": 8524
       },
       "coverageLevel": "lower",
-      "matchTimeUTC": "Sun, Nov 29, 2026, 11:15 UTC",
-      "matchTimeUTCDate": "2026-11-29T11:15:00.000Z",
+      "matchTimeUTC": "Mon, Nov 30, 2026, 17:30 UTC",
+      "matchTimeUTCDate": "2026-11-30T17:30:00.000Z",
       "started": false,
       "finished": false,
       "gender": "male"
@@ -3130,22 +2279,22 @@
      "header": {
       "teams": [
        {
-        "name": "ADO Den Haag",
-        "id": 10217,
+        "name": "Lecce",
+        "id": 9888,
         "score": 0,
-        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/10217_small.png",
-        "pageUrl": "/teams/10217/overview/ado-den-haag"
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/9888_small.png",
+        "pageUrl": "/teams/9888/overview/lecce"
        },
        {
-        "name": "FC Utrecht",
-        "id": 9908,
+        "name": "Atalanta",
+        "id": 8524,
         "score": 0,
-        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/9908_small.png",
-        "pageUrl": "/teams/9908/overview/fc-utrecht"
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/8524_small.png",
+        "pageUrl": "/teams/8524/overview/atalanta"
        }
       ],
       "status": {
-       "utcTime": "2026-11-29T11:15:00.000Z",
+       "utcTime": "2026-11-30T17:30:00.000Z",
        "numberOfHomeRedCards": 0,
        "numberOfAwayRedCards": 0,
        "halfs": {},
@@ -3162,382 +2311,1143 @@
    }
   },
   {
-   "nasz": "Udinese – Fiorentina",
-   "event_id": "d3d47b94324eb7cde85bd93993437d1c",
-   "start": "2026-11-29 12:30",
-   "fotmob_id": "5749768",
-   "fotmob": "Udinese – Fiorentina",
+   "nasz": "Besiktas JK – Galatasaray",
+   "event_id": "4106cffbfdc215fb99e5a2e60a1f9f80",
+   "start": "2026-11-30 19:00",
+   "fotmob_id": "5904819",
+   "fotmob": "Beşiktaş – Galatasaray",
+   "zgodnosc": 0.984,
+   "odwrocone": false,
+   "url": null,
+   "szczegoly": {
+    "requests": [
+     {
+      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5904819",
+      "kod": 200,
+      "typ": "application/json; charset=utf-8",
+      "rozmiar": 53363,
+      "ms": 35
+     }
+    ],
+    "dane": {
+     "lineup_klucze": [
+      "matchId",
+      "lineupType",
+      "source",
+      "availableFilters",
+      "homeTeam",
+      "awayTeam"
+     ],
+     "lineup_typ": "lastStarting11",
+     "homeTeam": {
+      "formacja": "4-3-3",
+      "ocena": null,
+      "klucze": [
+       "id",
+       "name",
+       "formation",
+       "starters",
+       "coach",
+       "subs",
+       "unavailable",
+       "averageStarterAge",
+       "totalStarterMarketValue",
+       "lastMatch"
+      ],
+      "wyjsciowi": [
+       {
+        "id": 958273,
+        "age": 24,
+        "name": "Doğan Alemdar",
+        "positionId": 11,
+        "usualPlayingPositionId": 0,
+        "shirtNumber": "80",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.1,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.2
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.1,
+         "height": 0.2,
+         "width": 1
+        },
+        "marketValue": 1909585,
+        "firstName": "Doğan",
+        "lastName": "Alemdar",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 1487872,
+        "age": 20,
+        "name": "Taylan Bulut",
+        "positionId": 32,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "22",
+        "countryName": "Germany",
+        "countryCode": "GER",
+        "horizontalLayout": {
+         "x": 0.357,
+         "y": 0.875,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.125,
+         "y": 0.357,
+         "height": 0.2,
+         "width": 0.25
+        },
+        "marketValue": 6211571,
+        "performance": {
+         "seasonRating": 6.67
+        },
+        "firstName": "Taylan",
+        "lastName": "Bulut",
+        "nationalTeamId": 8570,
+        "rankings": null
+       },
+       {
+        "id": 866358,
+        "age": 26,
+        "name": "Tiago Djaló",
+        "positionId": 34,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "35",
+        "countryName": "Portugal",
+        "countryCode": "POR",
+        "horizontalLayout": {
+         "x": 0.357,
+         "y": 0.625,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.375,
+         "y": 0.357,
+         "height": 0.2,
+         "width": 0.25
+        },
+        "marketValue": 7472049,
+        "performance": {
+         "seasonRating": 7.08
+        },
+        "firstName": "Tiago",
+        "lastName": "Djaló",
+        "nationalTeamId": 8361,
+        "rankings": null
+       },
+       {
+        "id": 873855,
+        "age": 26,
+        "name": "Emirhan Topçu",
+        "positionId": 36,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "53",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.357,
+         "y": 0.375,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.625,
+         "y": 0.357,
+         "height": 0.2,
+         "width": 0.25
+        },
+        "marketValue": 9637020,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 7.28
+        },
+        "firstName": "Emirhan",
+        "lastName": "Topçu",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 1387194,
+        "age": 22,
+        "name": "Kassoum Ouattara",
+        "positionId": 38,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "11",
+        "countryName": "Ivory Coast",
+        "countryCode": "CIV",
+        "horizontalLayout": {
+         "x": 0.357,
+         "y": 0.125,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.875,
+         "y": 0.357,
+         "height": 0.2,
+         "width": 0.25
+        },
+        "marketValue": 15444255,
+        "performance": {
+         "seasonRating": 6.65
+        },
+        "firstName": "Kassoum",
+        "lastName": "Ouattara",
+        "nationalTeamId": 6709,
+        "rankings": null
+       },
+       {
+        "id": 533228,
+        "age": 29,
+        "name": "Wilfred Ndidi",
+        "positionId": 73,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "4",
+        "countryName": "Nigeria",
+        "countryCode": "NGA",
+        "horizontalLayout": {
+         "x": 0.613,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 4216964,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 7
+        },
+        "firstName": "Wilfred",
+        "lastName": "Ndidi",
+        "nationalTeamId": 6346,
+        "rankings": null
+       },
+       {
+        "id": 738064,
+        "age": 28,
+        "name": "Salih Özcan",
+        "positionId": 75,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "6",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.613,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 4653094,
+        "performance": {
+         "seasonRating": 7.16
+        },
+        "firstName": "Salih",
+        "lastName": "Özcan",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 935409,
+        "age": 25,
+        "name": "Orkun Kökçü",
+        "positionId": 77,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "10",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.613,
+         "y": 0.21,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.79,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 31698185,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 2,
+         "seasonRating": 7.59
+        },
+        "firstName": "Orkun",
+        "lastName": "Kökçü",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 623540,
+        "age": 29,
+        "name": "Václav Černý",
+        "positionId": 103,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "18",
+        "countryName": "Czechia",
+        "countryCode": "CZE",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 5467517,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 1,
+         "seasonRating": 6.98
+        },
+        "firstName": "Václav",
+        "lastName": "Černý",
+        "nationalTeamId": 8496,
+        "rankings": null
+       },
+       {
+        "id": 1044299,
+        "age": 25,
+        "name": "Hyeon-Gyu Oh",
+        "positionId": 105,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "9",
+        "countryName": "South Korea",
+        "countryCode": "KOR",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 16629530,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 6.68
+        },
+        "firstName": "Hyeon-Gyu",
+        "lastName": "Oh",
+        "nationalTeamId": 7804,
+        "rankings": null
+       },
+       {
+        "id": 1642084,
+        "age": 20,
+        "name": "İlhan Fakılı",
+        "positionId": 107,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "29",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.21,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.79,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 1642100,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 6.64
+        },
+        "firstName": "İlhan",
+        "lastName": "Fakılı",
+        "nationalTeamId": 6595,
+        "rankings": null
+       }
+      ],
+      "lawka_ile": 12,
+      "nieobecni": [
+       {
+        "id": 1114979,
+        "age": 29,
+        "name": "Emmanuel Agbadou",
+        "countryName": "Ivory Coast",
+        "countryCode": "CIV",
+        "marketValue": 14852166,
+        "unavailability": {
+         "injuryId": 87,
+         "type": "injury",
+         "expectedReturn": "About 1-2 weeks"
+        },
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 7.23
+        },
+        "firstName": "Emmanuel",
+        "lastName": "Agbadou",
+        "nationalTeamId": 6709
+       }
+      ],
+      "trener": {
+       "id": 42581,
+       "age": 48,
+       "name": "Vincenzo Italiano",
+       "countryName": "Italy",
+       "countryCode": "ITA",
+       "firstName": "Vincenzo",
+       "lastName": "Italiano",
+       "nationalTeamId": 8204,
+       "primaryTeamId": 10188,
+       "primaryTeamName": "Beşiktaş",
+       "usualPlayingPositionId": null,
+       "isCoach": true
+      }
+     },
+     "awayTeam": {
+      "formacja": "4-2-3-1",
+      "ocena": null,
+      "klucze": [
+       "id",
+       "name",
+       "formation",
+       "starters",
+       "coach",
+       "subs",
+       "unavailable",
+       "averageStarterAge",
+       "totalStarterMarketValue",
+       "lastMatch"
+      ],
+      "wyjsciowi": [
+       {
+        "id": 603669,
+        "age": 30,
+        "name": "Uğurcan Çakır",
+        "positionId": 11,
+        "usualPlayingPositionId": 0,
+        "shirtNumber": "1",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.1,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.1,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 15043572,
+        "performance": {
+         "seasonRating": 7.03
+        },
+        "firstName": "Uğurcan",
+        "lastName": "Çakır",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 1027472,
+        "age": 25,
+        "name": "Wilfried Singo",
+        "positionId": 32,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "90",
+        "countryName": "Ivory Coast",
+        "countryCode": "CIV",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.875,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.125,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 22600176,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 7.1
+        },
+        "firstName": "Wilfried",
+        "lastName": "Singo",
+        "nationalTeamId": 6709,
+        "rankings": null
+       },
+       {
+        "id": 643533,
+        "age": 30,
+        "name": "Davinson Sánchez",
+        "positionId": 34,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "6",
+        "countryName": "Colombia",
+        "countryCode": "COL",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.625,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.375,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 15613124,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 7.09
+        },
+        "firstName": "Davinson",
+        "lastName": "Sánchez",
+        "nationalTeamId": 8258,
+        "rankings": null
+       },
+       {
+        "id": 291399,
+        "age": 32,
+        "name": "Abdülkerim Bardakci",
+        "positionId": 36,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "42",
+        "isCaptain": true,
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.375,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.625,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 3110021,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonRating": 6.97
+        },
+        "firstName": "Abdülkerim",
+        "lastName": "Bardakci",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 906945,
+        "age": 27,
+        "name": "Ismail Jakobs",
+        "positionId": 38,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "4",
+        "countryName": "Senegal",
+        "countryCode": "SEN",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.125,
+         "height": 0.25,
+         "width": 0.385
+        },
+        "verticalLayout": {
+         "x": 0.875,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 4824349,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 6.91
+        },
+        "firstName": "Ismail",
+        "lastName": "Jakobs",
+        "nationalTeamId": 6395,
+        "rankings": null
+       },
+       {
+        "id": 421786,
+        "age": 33,
+        "name": "Mario Lemina",
+        "positionId": 64,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "99",
+        "countryName": "Gabon",
+        "countryCode": "GAB",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.7,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.3,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 2086935,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.98
+        },
+        "firstName": "Mario",
+        "lastName": "Lemina",
+        "nationalTeamId": 5889,
+        "rankings": null
+       },
+       {
+        "id": 592909,
+        "age": 30,
+        "name": "Lucas Torreira",
+        "positionId": 66,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "34",
+        "countryName": "Uruguay",
+        "countryCode": "URU",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.3,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.7,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 6295248,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 3,
+         "seasonRating": 7.49
+        },
+        "firstName": "Lucas",
+        "lastName": "Torreira",
+        "nationalTeamId": 5796,
+        "rankings": null
+       },
+       {
+        "id": 845991,
+        "age": 26,
+        "name": "Yunus Akgün",
+        "positionId": 83,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "11",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.837,
+         "height": 0.25,
+         "width": 0.193
+        },
+        "verticalLayout": {
+         "x": 0.162,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.325
+        },
+        "marketValue": 19148055,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonRating": 7.59
+        },
+        "firstName": "Yunus",
+        "lastName": "Akgün",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 1504343,
+        "age": 21,
+        "name": "Aleksey Batrakov",
+        "positionId": 85,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "83",
+        "countryName": "Russia",
+        "countryCode": "RUS",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.337
+        },
+        "marketValue": 34750313,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 3,
+         "seasonRating": 7.4
+        },
+        "firstName": "Aleksey",
+        "lastName": "Batrakov",
+        "nationalTeamId": 8713,
+        "rankings": null
+       },
+       {
+        "id": 1041660,
+        "age": 26,
+        "name": "Eren Elmalı",
+        "positionId": 87,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "17",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.163,
+         "height": 0.25,
+         "width": 0.385
+        },
+        "verticalLayout": {
+         "x": 0.837,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.325
+        },
+        "marketValue": 4182902,
+        "performance": {
+         "seasonRating": 6.87
+        },
+        "firstName": "Eren",
+        "lastName": "Elmalı",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 890232,
+        "age": 26,
+        "name": "Barış Alper Yılmaz",
+        "positionId": 115,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "53",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.87,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 28995795,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 1,
+         "seasonRating": 7.1
+        },
+        "firstName": "Barış Alper",
+        "lastName": "Yılmaz",
+        "nationalTeamId": 6595,
+        "rankings": null
+       }
+      ],
+      "lawka_ile": 10,
+      "nieobecni": [
+       {
+        "id": 1406300,
+        "age": 22,
+        "name": "Deniz Gül",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "marketValue": 12551043,
+        "unavailability": {
+         "injuryId": 12,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
+        "performance": {
+         "seasonRating": 6.45
+        },
+        "firstName": "Deniz",
+        "lastName": "Gül",
+        "nationalTeamId": 6595
+       },
+       {
+        "id": 592909,
+        "age": 30,
+        "name": "Lucas Torreira",
+        "countryName": "Uruguay",
+        "countryCode": "URU",
+        "marketValue": 6295248,
+        "unavailability": {
+         "injuryId": 87,
+         "type": "injury",
+         "expectedReturn": "About 1-2 weeks"
+        },
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 3,
+         "seasonRating": 7.49
+        },
+        "firstName": "Lucas",
+        "lastName": "Torreira",
+        "nationalTeamId": 5796
+       },
+       {
+        "id": 583601,
+        "age": 29,
+        "name": "Roland Sallai",
+        "positionId": 1000,
+        "countryName": "Hungary",
+        "countryCode": "HUN",
+        "marketValue": 11436478,
+        "unavailability": {
+         "injuryId": 69,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 7.37
+        },
+        "firstName": "Roland",
+        "lastName": "Sallai",
+        "nationalTeamId": 8565
+       },
+       {
+        "id": 848844,
+        "age": 27,
+        "name": "Rafael Leão",
+        "positionId": 1000,
+        "countryName": "Portugal",
+        "countryCode": "POR",
+        "marketValue": 39164315,
+        "unavailability": {
+         "injuryId": 42,
+         "type": "injury",
+         "expectedReturn": "Late December 2026"
+        },
+        "performance": {
+         "seasonGoals": 2,
+         "seasonRating": 7.34
+        },
+        "firstName": "Rafael",
+        "lastName": "Leão",
+        "nationalTeamId": 8361
+       },
+       {
+        "id": 687681,
+        "age": 27,
+        "name": "Victor Osimhen",
+        "positionId": 1000,
+        "countryName": "Nigeria",
+        "countryCode": "NGA",
+        "marketValue": 66738294,
+        "unavailability": {
+         "injuryId": 14,
+         "type": "injury",
+         "expectedReturn": "Back in training"
+        },
+        "performance": {
+         "seasonGoals": 9,
+         "seasonAssists": 3,
+         "seasonRating": 8.26
+        },
+        "firstName": "Victor",
+        "lastName": "Osimhen",
+        "nationalTeamId": 6346
+       }
+      ],
+      "trener": {
+       "id": 39781,
+       "age": 53,
+       "name": "Okan Buruk",
+       "countryName": "Turkiye",
+       "countryCode": "TUR",
+       "firstName": "Okan",
+       "lastName": "Buruk",
+       "nationalTeamId": 6595,
+       "primaryTeamId": 8637,
+       "primaryTeamName": "Galatasaray",
+       "usualPlayingPositionId": null,
+       "isCoach": true
+      }
+     },
+     "matchFacts_klucze": [
+      "matchId",
+      "highlights",
+      "playerOfTheMatch",
+      "events",
+      "infoBox",
+      "teamForm",
+      "poll",
+      "topPlayers",
+      "countryCode",
+      "QAData"
+     ],
+     "infoBox": {
+      "legInfo": null,
+      "Match Date": {
+       "utcTime": "2026-11-30T18:00:00.000Z",
+       "isDateCorrect": true
+      },
+      "Tournament": {
+       "id": 71,
+       "parentLeagueId": 71,
+       "link": "/leagues/71/overview/super-lig",
+       "leagueName": "Süper Lig",
+       "roundName": "13",
+       "round": "13"
+      },
+      "Stadium": {
+       "name": "Tüpraş Stadyumu",
+       "city": "İstanbul",
+       "country": "Türkiye",
+       "lat": 41.039423708,
+       "long": 28.994443888,
+       "capacity": 43500,
+       "surface": "grass"
+      },
+      "Referee": {
+       "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/tur.png",
+       "text": "Oğuzhan Çakir",
+       "countryCode": "TUR",
+       "country": "Türkiye",
+       "id": 1001075178,
+       "leagueId": 71,
+       "leagueName": "Süper Lig",
+       "stats": [
+        {
+         "type": "matches",
+         "value": 38,
+         "valueType": "total"
+        },
+        {
+         "type": "yellowCards",
+         "value": 4.16,
+         "valueType": "perMatch",
+         "average": 4.62,
+         "total": 158,
+         "averageType": "average",
+         "fillPercentage": 41.24,
+         "averagePercentage": 50
+        },
+        {
+         "type": "redCards",
+         "value": 3,
+         "valueType": "total"
+        },
+        {
+         "type": "unknown",
+         "value": 4,
+         "valueType": "total"
+        },
+        {
+         "type": "penalties",
+         "value": 16,
+         "valueType": "total"
+        },
+        {
+         "type": "fouls",
+         "value": 27.46,
+         "valueType": "perMatch",
+         "average": 26.19,
+         "total": 1016,
+         "averageType": "above",
+         "fillPercentage": 56.54,
+         "averagePercentage": 50
+        }
+       ]
+      },
+      "Attendance": null
+     },
+     "content_klucze": [
+      "matchFacts",
+      "liveticker",
+      "superlive",
+      "buzz",
+      "stats",
+      "playerStats",
+      "shotmap",
+      "weather",
+      "lineup",
+      "hasPlayoff",
+      "table",
+      "h2h",
+      "momentum",
+      "hasPassNetwork"
+     ],
+     "general": {
+      "matchId": "5904819",
+      "matchName": "Beşiktaş-vs-Galatasaray_Mon, Nov 30, 2026, 18:00 UTC",
+      "matchRound": "13",
+      "teamColors": {
+       "darkMode": {
+        "home": "#ffffff",
+        "away": "#a11d40"
+       },
+       "lightMode": {
+        "home": "#000000",
+        "away": "#8D072A"
+       },
+       "fontDarkMode": {
+        "home": "rgba(29, 29, 29, 1.0)",
+        "away": "rgba(255, 255, 255, 1.0)"
+       },
+       "fontLightMode": {
+        "home": "rgba(255, 255, 255, 1.0)",
+        "away": "rgba(255, 255, 255, 1.0)"
+       }
+      },
+      "leagueId": 71,
+      "leagueName": "Süper Lig",
+      "leagueRoundName": "13",
+      "parentLeagueId": 71,
+      "countryCode": "TUR",
+      "homeTeam": {
+       "name": "Beşiktaş",
+       "id": 10188
+      },
+      "awayTeam": {
+       "name": "Galatasaray",
+       "id": 8637
+      },
+      "coverageLevel": "lower",
+      "matchTimeUTC": "Mon, Nov 30, 2026, 18:00 UTC",
+      "matchTimeUTCDate": "2026-11-30T18:00:00.000Z",
+      "started": false,
+      "finished": false,
+      "gender": "male"
+     },
+     "header": {
+      "teams": [
+       {
+        "name": "Beşiktaş",
+        "id": 10188,
+        "score": 0,
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/10188_small.png",
+        "pageUrl": "/teams/10188/overview/besiktas"
+       },
+       {
+        "name": "Galatasaray",
+        "id": 8637,
+        "score": 0,
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/8637_small.png",
+        "pageUrl": "/teams/8637/overview/galatasaray"
+       }
+      ],
+      "status": {
+       "utcTime": "2026-11-30T18:00:00.000Z",
+       "numberOfHomeRedCards": 0,
+       "numberOfAwayRedCards": 0,
+       "halfs": {},
+       "started": false,
+       "cancelled": false,
+       "finished": false
+      },
+      "events": null
+     },
+     "tabela_jest": true,
+     "h2h_jest": true
+    },
+    "skad": "requests"
+   }
+  },
+  {
+   "nasz": "Korona Kielce – Cracovia Kraków",
+   "event_id": "12b99e3d2adfbb089bbdf8ba34eee9df",
+   "start": "2026-11-30 19:00",
+   "fotmob_id": "5804051",
+   "fotmob": "Korona Kielce – Cracovia",
+   "zgodnosc": 0.97,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Cagliari – AC Milan",
+   "event_id": "3d57da6bdb20b65145bc2479ee5f2ae7",
+   "start": "2026-11-30 20:45",
+   "fotmob_id": "5749761",
+   "fotmob": "Cagliari – Milan",
    "zgodnosc": 1.0,
    "odwrocone": false,
    "url": null
   },
   {
-   "nasz": "Everton – Liverpool",
-   "event_id": "f45e9062c2f755b977c98d496c22697b",
-   "start": "2026-11-29 13:00",
-   "fotmob_id": "5795528",
-   "fotmob": "Everton – Liverpool",
+   "nasz": "Espanyol – Getafe",
+   "event_id": "b648a7246af1d3a839b0fcd212849a7c",
+   "start": "2026-11-30 21:00",
+   "fotmob_id": "5868145",
+   "fotmob": "Espanyol – Getafe",
    "zgodnosc": 1.0,
    "odwrocone": false,
    "url": null
   },
   {
-   "nasz": "Swansea City – Cardiff City",
-   "event_id": "bcf1bfc44adf70bf134bd132c4a5ba87",
-   "start": "2026-11-29 13:00",
-   "fotmob_id": "5836966",
-   "fotmob": "Swansea City – Cardiff City",
+   "nasz": "Casa Pia – Braga",
+   "event_id": "61b7d270b965f9804d2d2ed500f41214",
+   "start": "2026-11-30 21:15",
+   "fotmob_id": "5887683",
+   "fotmob": "Casa Pia AC – Braga",
    "zgodnosc": 1.0,
    "odwrocone": false,
    "url": null
   },
   {
-   "nasz": "1. FC Magdeburg – FC Energie Cottbus",
-   "event_id": "d6d944f72908fb252105090628bd6cda",
-   "start": "2026-11-29 13:30",
-   "fotmob_id": "5881741",
-   "fotmob": "Magdeburg – Energie Cottbus",
-   "zgodnosc": 0.99,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Greuther Fürth – Arminia Bielefeld",
-   "event_id": "3c54622721e80cdfbb954b810a125a04",
-   "start": "2026-11-29 13:30",
-   "fotmob_id": "5881737",
-   "fotmob": "Greuther Fürth – Arminia Bielefeld",
+   "nasz": "Benfica – Famalicão",
+   "event_id": "cbe76870424e24c03bf811910914148f",
+   "start": "2026-11-30 21:15",
+   "fotmob_id": "5887688",
+   "fotmob": "Benfica – Famalicão",
    "zgodnosc": 1.0,
    "odwrocone": false,
    "url": null
-  },
-  {
-   "nasz": "Eintracht Braunschweig – VfL Wolfsburg",
-   "event_id": "77a14b15bb6d77f84e906042de068a70",
-   "start": "2026-11-29 13:30",
-   "fotmob_id": "5881736",
-   "fotmob": "Eintracht Braunschweig – Wolfsburg",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Sint Truiden – Genk",
-   "event_id": "4e79ee7c444dbd58fe111d8f1f69b775",
-   "start": "2026-11-29 13:30",
-   "fotmob_id": "5811825",
-   "fotmob": "St.Truiden – Genk",
-   "zgodnosc": 0.909,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Valencia – CA Osasuna",
-   "event_id": "1ab9541320cecbe9f043565fd4a141e0",
-   "start": "2026-11-29 14:00",
-   "fotmob_id": "5868150",
-   "fotmob": "Valencia – Osasuna",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Eyüpspor – Basaksehir",
-   "event_id": "c93dfa2135f55e761dc577ae61eca31f",
-   "start": "2026-11-29 14:00",
-   "fotmob_id": "5904813",
-   "fotmob": "Eyüpspor – Başakşehir",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Feyenoord – Ajax",
-   "event_id": "a846e6934bbb0f1a707bae28d3c52e9b",
-   "start": "2026-11-29 14:30",
-   "fotmob_id": "5781817",
-   "fotmob": "Feyenoord – Ajax",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Fortuna Sittard – Heerenveen",
-   "event_id": "2bebeea09c64f8187e5b44dd6ab27b53",
-   "start": "2026-11-29 14:30",
-   "fotmob_id": "5781814",
-   "fotmob": "Fortuna Sittard – SC Heerenveen",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Lech Poznań – Pogoń Szczecin",
-   "event_id": "30f4f3f21a6b7f9fb2e03b55a9685991",
-   "start": "2026-11-29 14:45",
-   "fotmob_id": "5804052",
-   "fotmob": "Lech Poznań – Pogoń Szczecin",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Sassuolo – Napoli",
-   "event_id": "dc63586a1b1d938a461d71bf5b36d982",
-   "start": "2026-11-29 15:00",
-   "fotmob_id": "5749766",
-   "fotmob": "Sassuolo – Napoli",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Auxerre – Marseille",
-   "event_id": "a370db12aaff183a94f8e9a6acb6d4c9",
-   "start": "2026-11-29 15:00",
-   "fotmob_id": "5803001",
-   "fotmob": "Auxerre – Marseille",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Crystal Palace – Hull City",
-   "event_id": "e12585885a7f135127f276b7f1ecdf89",
-   "start": "2026-11-29 15:05",
-   "fotmob_id": "5795527",
-   "fotmob": "Crystal Palace – Hull City",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Fulham – Bournemouth",
-   "event_id": "56ea91809ff11d3a67557a21b3371cb9",
-   "start": "2026-11-29 15:05",
-   "fotmob_id": "5795529",
-   "fotmob": "Fulham – AFC Bournemouth",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Brighton and Hove Albion – Newcastle United",
-   "event_id": "e9c2b74ecaafd494e3b2d8521b52216a",
-   "start": "2026-11-29 15:05",
-   "fotmob_id": "5795526",
-   "fotmob": "Brighton & Hove Albion – Newcastle United",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Sunderland – Tottenham Hotspur",
-   "event_id": "09bb0ba9a9025d64fed410375c0c8f80",
-   "start": "2026-11-29 15:05",
-   "fotmob_id": "5795534",
-   "fotmob": "Sunderland – Tottenham Hotspur",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "SC Freiburg – RB Leipzig",
-   "event_id": "2aa9aa95157eb36fed45135c995cdd80",
-   "start": "2026-11-29 15:30",
-   "fotmob_id": "5881235",
-   "fotmob": "Freiburg – RB Leipzig",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Royal Antwerp – Anderlecht",
-   "event_id": "f07207aafb2fb29c4a9f5ae9fc52ccd4",
-   "start": "2026-11-29 16:00",
-   "fotmob_id": "5811818",
-   "fotmob": "Royal Antwerp – Anderlecht",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Hearts – Celtic",
-   "event_id": "f4e0fc8915fb4247dc56532193923553",
-   "start": "2026-11-29 16:00",
-   "fotmob_id": "5793984",
-   "fotmob": "Heart of Midlothian – Celtic",
-   "zgodnosc": 0.945,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Deportivo La Coruña – Barcelona",
-   "event_id": "69fc06d019491be2aa1bf69b8f8041e3",
-   "start": "2026-11-29 16:15",
-   "fotmob_id": "5868143",
-   "fotmob": "Deportivo A Coruña – Barcelona",
-   "zgodnosc": 0.991,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "FC Zwolle – AZ Alkmaar",
-   "event_id": "523fa336e1cf685100957e5e6359fc4c",
-   "start": "2026-11-29 16:45",
-   "fotmob_id": "5781813",
-   "fotmob": "PEC Zwolle – AZ Alkmaar",
-   "zgodnosc": 0.975,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Fenerbahce – Erzurum BB",
-   "event_id": "84823d7f9d7deb307b17327b31aefa51",
-   "start": "2026-11-29 17:00",
-   "fotmob_id": "5904818",
-   "fotmob": "Fenerbahçe – Erzurumspor FK",
-   "zgodnosc": 0.967,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Toulouse – Rennes",
-   "event_id": "71c08940a73e9f42d503449f052a1bdf",
-   "start": "2026-11-29 17:15",
-   "fotmob_id": "5803008",
-   "fotmob": "Toulouse – Rennes",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Arsenal – Manchester City",
-   "event_id": "d20ede55e54ed7b55fdc36ca373727c0",
-   "start": "2026-11-29 17:30",
-   "fotmob_id": "5795525",
-   "fotmob": "Arsenal – Manchester City",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Legia Warszawa – Wieczysta Kraków",
-   "event_id": "4b623fadbd8c38eae1a896ac4cb0d59f",
-   "start": "2026-11-29 17:30",
-   "fotmob_id": "5804053",
-   "fotmob": "Legia Warszawa – Wieczysta Kraków",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "TSG Hoffenheim – Augsburg",
-   "event_id": "98dc79e39433bb4c59bf9753e35a5cdf",
-   "start": "2026-11-29 17:30",
-   "fotmob_id": "5881237",
-   "fotmob": "Hoffenheim – Augsburg",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "AS Roma – Monza",
-   "event_id": "c979bd4559d2d81a8e2fe8f2d4aec376",
-   "start": "2026-11-29 18:00",
-   "fotmob_id": "5749760",
-   "fotmob": "Roma – Monza",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Celta Vigo – Villarreal",
-   "event_id": "20c78c2ef75c4a6d7f4af81dd32e97cd",
-   "start": "2026-11-29 18:30",
-   "fotmob_id": "5868142",
-   "fotmob": "Celta Vigo – Villarreal",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Standard Liege – Club Brugge",
-   "event_id": "630736ab8e87597d5ac6e58133d7f7d0",
-   "start": "2026-11-29 18:30",
-   "fotmob_id": "5811824",
-   "fotmob": "Standard Liège – Club Brugge",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Gil Vicente – Estoril",
-   "event_id": "588984eaf08b356b49055b534cef52e6",
-   "start": "2026-11-29 19:00",
-   "fotmob_id": "5887684",
-   "fotmob": "Gil Vicente – Estoril",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Union Saint-Gilloise – Gent",
-   "event_id": "adf2cdd99a32b11949f854bb84271604",
-   "start": "2026-11-29 19:15",
-   "fotmob_id": "5811823",
-   "fotmob": "Union St.Gilloise – Gent",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Borussia Dortmund – Bayer Leverkusen",
-   "event_id": "98415e21c147d701bd81e70b1af0f3a7",
-   "start": "2026-11-29 19:30",
-   "fotmob_id": "5881233",
-   "fotmob": "Borussia Dortmund – Bayer Leverkusen",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "NEC Nijmegen – FC Twente Enschede",
-   "event_id": "8b09095f4f6b0fe4d90d591fa38daa61",
-   "start": "2026-11-29 20:00",
-   "fotmob_id": "5781818",
-   "fotmob": "NEC Nijmegen – FC Twente",
-   "zgodnosc": 0.957,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Coritiba – Flamengo",
-   "event_id": "d0b3104f6b235f9a40a98879fffefb93",
-   "start": "2026-11-29 20:00",
-   "fotmob_id": "5103731",
-   "fotmob": "Coritiba – Flamengo",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  {
-   "nasz": "Vitoria – Santos",
-   "event_id": "195e2c2a346ef3e4fd8abf18706fb982",
-   "start": "2026-11-29 20:00",
-   "fotmob_id": "5103732",
-   "fotmob": "Vitória – Santos",
-   "zgodnosc": 1.0,
-   "odwrocone": false,
-   "url": null
-  },
-  "… (+10)"
+  }
  ],
- "niedopasowane": [
-  "Guadalajara – Pachuca 2026-11-30 02:07",
-  "Cruz Azul – León 2026-11-30 04:00"
- ],
+ "niedopasowane": [],
  "requests_dziala": true,
- "meczow": 373,
- "sekund": 1
+ "meczow": 100,
+ "sekund": 0
 }
