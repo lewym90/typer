@@ -2,50 +2,218 @@
  "zrodlo": "FotMob",
  "proby": [
   {
-   "url": "https://www.fotmob.com/api/data/matches?date=20261201&timezone=Europe%2FWarsaw&ccode3=POL",
-   "kod": 200,
-   "typ": "application/json; charset=utf-8",
-   "rozmiar": 64982,
-   "ms": 274,
-   "mecze": 138
-  },
-  {
-   "url": "https://www.fotmob.com/api/matches?date=20261201&timezone=Europe%2FWarsaw&ccode3=POL",
-   "kod": 404,
-   "typ": "",
+   "url": "https://www.fotmob.com/api/data/matches?date=20261202&timezone=Europe%2FWarsaw&ccode3=POL",
+   "kod": 401,
+   "typ": "application/json",
    "rozmiar": 0,
-   "ms": 12,
+   "ms": 151,
    "poczatek": ""
   },
   {
-   "url": "https://www.fotmob.com/api/data/matches?date=20261201",
-   "kod": 200,
-   "typ": "application/json; charset=utf-8",
-   "rozmiar": 65295,
-   "ms": 35,
-   "mecze": 140
+   "url": "https://www.fotmob.com/api/matches?date=20261202&timezone=Europe%2FWarsaw&ccode3=POL",
+   "kod": 404,
+   "typ": "",
+   "rozmiar": 0,
+   "ms": 10,
+   "poczatek": ""
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/matches?date=20261202",
+   "kod": 401,
+   "typ": "application/json",
+   "rozmiar": 0,
+   "ms": 62,
+   "poczatek": ""
   }
  ],
  "dopasowane": [
   {
-   "nasz": "Coventry City – Ipswich Town",
-   "event_id": "c7aff6bfea3ca1c4b177694977831b85",
-   "start": "2026-12-01 21:00",
-   "fotmob_id": "5795539",
-   "fotmob": "Coventry City – Ipswich Town",
+   "nasz": "Real Sociedad – Real Madrid",
+   "event_id": "dc10f5ff4125d724e0fbfe7efe6d86aa",
+   "start": "2026-12-02 19:00",
+   "fotmob_id": "5868239",
+   "fotmob": "Real Sociedad – Real Madrid",
    "zgodnosc": 1.0,
    "odwrocone": false,
    "url": null,
    "szczegoly": {
     "requests": [
      {
-      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795539",
-      "kod": 200,
-      "typ": "application/json; charset=utf-8",
-      "rozmiar": 43782,
-      "ms": 34
+      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5868239",
+      "kod": 401,
+      "typ": "application/json",
+      "rozmiar": 0,
+      "ms": 130
+     },
+     {
+      "url": "https://www.fotmob.com/api/matchDetails?matchId=5868239",
+      "kod": 404,
+      "typ": "",
+      "rozmiar": 0,
+      "ms": 11
      }
     ],
+    "przegladarka": {
+     "url": "https://www.fotmob.com/match/5868239",
+     "kod": 200,
+     "adres_koncowy": "https://www.fotmob.com/pl/match/5868239",
+     "tytul": "Real Sociedad vs Real Madrid - na żywo, przewidywane ustawienie i statystyki H2H",
+     "naglowki_zapytan": [
+      {
+       "url": "https://www.fotmob.com/api/data/tvlisting?matchId=5868239&countryCode=PL&ids=",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5868239",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS90dmxpc3Rpbmc/bWF0Y2hJZD01ODY4MjM5JmNvdW50cnlD",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/vote?matchId=5868239",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5868239",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS92b3RlP21hdGNoSWQ9NTg2ODIzOSIsImNvZGUiOjE3OTYx",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5868239&ccode3=POL",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5868239",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaE9kZHM/bWF0Y2hJZD01ODY4MjM5JmNjb2RlMz1Q",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5868239&language=en&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F87%2F5868239%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5868239",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvbWF0Y2hJbnNpZ2h0cz9tYXRjaElkPTU4NjgyMzkmbGFuZ3VhZ2U9",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5868239&ccode3=POL&lang=en",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5868239",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaE5ld3M/aWQ9NTg2ODIzOSZjY29kZTM9UE9MJmxh",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5868239",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5868239",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaERldGFpbHM/bWF0Y2hJZD01ODY4MjM5IiwiY29k",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      }
+     ],
+     "odpowiedzi": [
+      {
+       "url": "https://www.fotmob.com/api/data/tvlisting?matchId=5868239&countryCode=PL&ids=",
+       "kod": 200,
+       "rozmiar": 157
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/vote?matchId=5868239",
+       "kod": 200,
+       "rozmiar": 184
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5868239&language=en&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F87%2F5868239%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "kod": 200,
+       "rozmiar": 804
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5868239",
+       "kod": 200,
+       "rozmiar": 56981
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/leagueDataForMatch?matchId=5868239&leagueId=87",
+       "kod": 200,
+       "rozmiar": 4229
+      },
+      {
+       "url": "https://www.fotmob.com/api/translationmapping?locale=pl",
+       "kod": 200,
+       "rozmiar": 60374
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5868239&ccode3=POL",
+       "kod": 307,
+       "rozmiar": 0
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5868239&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 140
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5868239&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 140
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5868239&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 140
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5868239&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 140
+      },
+      {
+       "url": "https://www.fotmob.com/api/translationFile?locale=pl",
+       "kod": 200,
+       "rozmiar": 91802
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5868239&ccode3=POL&lang=en",
+       "kod": 200,
+       "rozmiar": 1608
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5868239&ccode3=POL&bettingProvider=SuperBet_Poland",
+       "kod": 200,
+       "rozmiar": 3027
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/table?url=https%3A%2F%2Fdata.fotmob.com%2Ftables.ext.87.fot.gz&teams=%5B8560%2C8633%5D&parentLeagueId=87&selectedSeason=2026%2F2027&isCurrentSeason=true&includeForm=tru",
+       "kod": 200,
+       "rozmiar": 94757
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5868239&language=pl&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F87%2F5868239%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "kod": 200,
+       "rozmiar": 865
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5868239&ccode3=POL&lang=pl",
+       "kod": 200,
+       "rozmiar": 1608
+      }
+     ]
+    },
     "dane": {
      "lineup_klucze": [
       "matchId",
@@ -71,14 +239,14 @@
       ],
       "wyjsciowi": [
        {
-        "id": 1187236,
-        "age": 25,
-        "name": "Carl Rushworth",
+        "id": 616539,
+        "age": 31,
+        "name": "Alex Remiro",
         "positionId": 11,
         "usualPlayingPositionId": 0,
-        "shirtNumber": "19",
-        "countryName": "England",
-        "countryCode": "ENG",
+        "shirtNumber": "1",
+        "countryName": "Spain",
+        "countryCode": "ESP",
         "horizontalLayout": {
          "x": 0.1,
          "y": 0.5,
@@ -91,25 +259,24 @@
          "height": 0.192,
          "width": 1
         },
-        "marketValue": 19159141,
+        "marketValue": 4278991,
         "performance": {
-         "seasonAssists": 1,
-         "seasonRating": 6.22
+         "seasonRating": 6.71
         },
-        "firstName": "Carl",
-        "lastName": "Rushworth",
-        "nationalTeamId": 8491,
+        "firstName": "Alex",
+        "lastName": "Remiro",
+        "nationalTeamId": 6720,
         "rankings": null
        },
        {
-        "id": 1074750,
-        "age": 26,
-        "name": "Milan van Ewijk",
+        "id": 1490110,
+        "age": 20,
+        "name": "Héctor Fort",
         "positionId": 32,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "27",
-        "countryName": "Netherlands",
-        "countryCode": "NED",
+        "shirtNumber": "22",
+        "countryName": "Spain",
+        "countryCode": "ESP",
         "horizontalLayout": {
          "x": 0.292,
          "y": 0.875,
@@ -122,24 +289,25 @@
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 18568729,
+        "marketValue": 19620229,
         "performance": {
-         "seasonRating": 6.56
+         "seasonAssists": 1,
+         "seasonRating": 6.84
         },
-        "firstName": "Milan",
-        "lastName": "van Ewijk",
-        "nationalTeamId": 6708,
+        "firstName": "Héctor",
+        "lastName": "Fort",
+        "nationalTeamId": 6720,
         "rankings": null
        },
        {
-        "id": 1161885,
-        "age": 25,
-        "name": "Bobby Thomas",
+        "id": 1523234,
+        "age": 20,
+        "name": "Jon Martín",
         "positionId": 34,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "4",
-        "countryName": "England",
-        "countryCode": "ENG",
+        "shirtNumber": "6",
+        "countryName": "Spain",
+        "countryCode": "ESP",
         "horizontalLayout": {
          "x": 0.292,
          "y": 0.625,
@@ -152,24 +320,26 @@
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 24848787,
+        "marketValue": 30075360,
         "performance": {
-         "seasonRating": 6.95
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 7.06
         },
-        "firstName": "Bobby",
-        "lastName": "Thomas",
-        "nationalTeamId": 8491,
+        "firstName": "Jon",
+        "lastName": "Martín",
+        "nationalTeamId": 6720,
         "rankings": null
        },
        {
-        "id": 711357,
-        "age": 33,
-        "name": "Ethan Pinnock",
+        "id": 1426170,
+        "age": 21,
+        "name": "Mamadou Sarr",
         "positionId": 36,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "2",
-        "countryName": "Jamaica",
-        "countryCode": "JAM",
+        "shirtNumber": "19",
+        "countryName": "Senegal",
+        "countryCode": "SEN",
         "horizontalLayout": {
          "x": 0.292,
          "y": 0.375,
@@ -182,24 +352,24 @@
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 1972119,
+        "marketValue": 25563275,
         "performance": {
-         "seasonRating": 6.44
+         "seasonRating": 6.97
         },
-        "firstName": "Ethan",
-        "lastName": "Pinnock",
-        "nationalTeamId": 5806,
+        "firstName": "Mamadou",
+        "lastName": "Sarr",
+        "nationalTeamId": 6395,
         "rankings": null
        },
        {
-        "id": 759814,
-        "age": 28,
-        "name": "Jay Dasilva",
+        "id": 844477,
+        "age": 26,
+        "name": "Sergio Gómez",
         "positionId": 38,
         "usualPlayingPositionId": 1,
-        "shirtNumber": "3",
-        "countryName": "Wales",
-        "countryCode": "WAL",
+        "shirtNumber": "17",
+        "countryName": "Spain",
+        "countryCode": "ESP",
         "horizontalLayout": {
          "x": 0.292,
          "y": 0.125,
@@ -212,26 +382,25 @@
          "height": 0.192,
          "width": 0.25
         },
-        "marketValue": 9611984,
+        "marketValue": 16794245,
         "performance": {
-         "seasonGoals": 1,
          "seasonAssists": 1,
-         "seasonRating": 6.57
+         "seasonRating": 7.1
         },
-        "firstName": "Jay",
-        "lastName": "Dasilva",
-        "nationalTeamId": 5790,
+        "firstName": "Sergio",
+        "lastName": "Gómez",
+        "nationalTeamId": 6720,
         "rankings": null
        },
        {
-        "id": 478357,
-        "age": 31,
-        "name": "Matt Grimes",
+        "id": 708890,
+        "age": 29,
+        "name": "Carlos Soler",
         "positionId": 64,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "6",
-        "countryName": "England",
-        "countryCode": "ENG",
+        "shirtNumber": "18",
+        "countryName": "Spain",
+        "countryCode": "ESP",
         "horizontalLayout": {
          "x": 0.485,
          "y": 0.7,
@@ -244,24 +413,26 @@
          "height": 0.192,
          "width": 0.4
         },
-        "marketValue": 5190713,
+        "marketValue": 5803325,
         "performance": {
-         "seasonRating": 6.57
+         "seasonGoals": 1,
+         "seasonAssists": 3,
+         "seasonRating": 7.36
         },
-        "firstName": "Matt",
-        "lastName": "Grimes",
-        "nationalTeamId": 8491,
+        "firstName": "Carlos",
+        "lastName": "Soler",
+        "nationalTeamId": 6720,
         "rankings": null
        },
        {
-        "id": 845985,
-        "age": 27,
-        "name": "Victor Torp",
+        "id": 1210647,
+        "age": 24,
+        "name": "Beñat Turrientes",
         "positionId": 66,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "29",
-        "countryName": "Denmark",
-        "countryCode": "DEN",
+        "shirtNumber": "8",
+        "countryName": "Spain",
+        "countryCode": "ESP",
         "horizontalLayout": {
          "x": 0.485,
          "y": 0.3,
@@ -274,23 +445,23 @@
          "height": 0.192,
          "width": 0.4
         },
-        "marketValue": 14311258,
+        "marketValue": 11337052,
         "performance": {
-         "seasonAssists": 1,
-         "seasonRating": 6.67
+         "seasonGoals": 1,
+         "seasonRating": 7.04
         },
-        "firstName": "Victor",
-        "lastName": "Torp",
-        "nationalTeamId": 8238,
+        "firstName": "Beñat",
+        "lastName": "Turrientes",
+        "nationalTeamId": 6720,
         "rankings": null
        },
        {
-        "id": 1025603,
-        "age": 30,
-        "name": "Tatsuhiro Sakamoto",
+        "id": 848289,
+        "age": 25,
+        "name": "Takefusa Kubo",
         "positionId": 83,
         "usualPlayingPositionId": 3,
-        "shirtNumber": "7",
+        "shirtNumber": "14",
         "countryName": "Japan",
         "countryCode": "JPN",
         "horizontalLayout": {
@@ -305,25 +476,26 @@
          "height": 0.192,
          "width": 0.325
         },
-        "marketValue": 2411478,
+        "marketValue": 22350133,
         "performance": {
-         "seasonGoals": 2,
-         "seasonRating": 6.94
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 6.71
         },
-        "firstName": "Tatsuhiro",
-        "lastName": "Sakamoto",
+        "firstName": "Takefusa",
+        "lastName": "Kubo",
         "nationalTeamId": 6715,
         "rankings": null
        },
        {
-        "id": 1030830,
-        "age": 25,
-        "name": "Jack Rudoni",
+        "id": 959597,
+        "age": 24,
+        "name": "Luka Sučić",
         "positionId": 85,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "5",
-        "countryName": "England",
-        "countryCode": "ENG",
+        "shirtNumber": "24",
+        "countryName": "Croatia",
+        "countryCode": "CRO",
         "horizontalLayout": {
          "x": 0.678,
          "y": 0.5,
@@ -336,26 +508,25 @@
          "height": 0.192,
          "width": 0.337
         },
-        "marketValue": 21604810,
+        "marketValue": 18887068,
         "performance": {
-         "seasonGoals": 3,
-         "seasonAssists": 2,
-         "seasonRating": 7.23
+         "seasonGoals": 5,
+         "seasonRating": 7.35
         },
-        "firstName": "Jack",
-        "lastName": "Rudoni",
-        "nationalTeamId": 8491,
+        "firstName": "Luka",
+        "lastName": "Sučić",
+        "nationalTeamId": 10155,
         "rankings": null
        },
        {
-        "id": 955411,
-        "age": 25,
-        "name": "Yann Gboho",
+        "id": 536455,
+        "age": 30,
+        "name": "Gonçalo Guedes",
         "positionId": 87,
         "usualPlayingPositionId": 2,
-        "shirtNumber": "34",
-        "countryName": "Ivory Coast",
-        "countryCode": "CIV",
+        "shirtNumber": "11",
+        "countryName": "Portugal",
+        "countryCode": "POR",
         "horizontalLayout": {
          "x": 0.678,
          "y": 0.163,
@@ -368,23 +539,480 @@
          "height": 0.192,
          "width": 0.325
         },
-        "marketValue": 15455401,
+        "marketValue": 4554466,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 1,
+         "seasonRating": 6.97
+        },
+        "firstName": "Gonçalo",
+        "lastName": "Guedes",
+        "nationalTeamId": 8361,
+        "rankings": null
+       },
+       {
+        "id": 678234,
+        "age": 29,
+        "name": "Mikel Oyarzabal",
+        "positionId": 115,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "10",
+        "countryName": "Spain",
+        "countryCode": "ESP",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.87,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 19417455,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 4,
+         "seasonRating": 7.13
+        },
+        "firstName": "Mikel",
+        "lastName": "Oyarzabal",
+        "nationalTeamId": 6720,
+        "rankings": null
+       }
+      ],
+      "lawka_ile": 0,
+      "nieobecni": [
+       {
+        "id": 636570,
+        "age": 30,
+        "name": "Álvaro Odriozola",
+        "positionId": 1000,
+        "countryName": "Spain",
+        "countryCode": "ESP",
+        "marketValue": 717926,
+        "unavailability": {
+         "injuryId": 76,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
+        "firstName": "Álvaro",
+        "lastName": "Odriozola",
+        "nationalTeamId": 6720
+       },
+       {
+        "id": 1249284,
+        "age": 24,
+        "name": "Jon Aramburu",
+        "positionId": 1100,
+        "countryName": "Venezuela",
+        "countryCode": "VEN",
+        "marketValue": 17894256,
+        "unavailability": {
+         "type": "suspension",
+         "expectedReturn": "Early December 2026",
+         "expectedReturnDate": "2026-12-02T19:00:00Z"
+        },
+        "performance": {
+         "seasonRating": 7
+        },
+        "firstName": "Jon",
+        "lastName": "Aramburu",
+        "nationalTeamId": 5800
+       },
+       {
+        "id": 730901,
+        "age": 28,
+        "name": "Yangel Herrera",
+        "positionId": 1000,
+        "countryName": "Venezuela",
+        "countryCode": "VEN",
+        "marketValue": 5054620,
+        "unavailability": {
+         "injuryId": 101,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
         "performance": {
          "seasonGoals": 1,
-         "seasonRating": 6.99
+         "seasonRating": 6.65
         },
-        "firstName": "Yann",
-        "lastName": "Gboho",
+        "firstName": "Yangel",
+        "lastName": "Herrera",
+        "nationalTeamId": 5800
+       },
+       {
+        "id": 1002618,
+        "age": 24,
+        "name": "Ander Barrenetxea",
+        "positionId": 1000,
+        "countryName": "Spain",
+        "countryCode": "ESP",
+        "marketValue": 19266456,
+        "unavailability": {
+         "injuryId": 42,
+         "type": "injury",
+         "expectedReturn": "Out for season"
+        },
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 2,
+         "seasonRating": 6.86
+        },
+        "firstName": "Ander",
+        "lastName": "Barrenetxea",
+        "nationalTeamId": 6720
+       }
+      ],
+      "trener": {
+       "id": 27204,
+       "age": 49,
+       "name": "Pellegrino Matarazzo",
+       "countryName": "USA",
+       "countryCode": "USA",
+       "firstName": "Pellegrino",
+       "lastName": "Matarazzo",
+       "nationalTeamId": 6713,
+       "primaryTeamId": 8560,
+       "primaryTeamName": "Real Sociedad",
+       "usualPlayingPositionId": null,
+       "isCoach": true
+      }
+     },
+     "awayTeam": {
+      "formacja": "4-2-3-1",
+      "ocena": null,
+      "klucze": [
+       "id",
+       "name",
+       "formation",
+       "starters",
+       "coach",
+       "unavailable",
+       "averageStarterAge",
+       "totalStarterMarketValue"
+      ],
+      "wyjsciowi": [
+       {
+        "id": 170323,
+        "age": 34,
+        "name": "Thibaut Courtois",
+        "positionId": 11,
+        "usualPlayingPositionId": 0,
+        "shirtNumber": "1",
+        "countryName": "Belgium",
+        "countryCode": "BEL",
+        "horizontalLayout": {
+         "x": 0.1,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.1,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 12625382,
+        "performance": {
+         "seasonRating": 7.06
+        },
+        "firstName": "Thibaut",
+        "lastName": "Courtois",
+        "nationalTeamId": 8263,
+        "rankings": null
+       },
+       {
+        "id": 743533,
+        "age": 28,
+        "name": "Federico Valverde",
+        "positionId": 32,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "8",
+        "countryName": "Uruguay",
+        "countryCode": "URU",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.875,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.125,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 95581689,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 2,
+         "seasonRating": 7.25
+        },
+        "firstName": "Federico",
+        "lastName": "Valverde",
+        "nationalTeamId": 5796,
+        "rankings": null
+       },
+       {
+        "id": 276738,
+        "age": 33,
+        "name": "Antonio Rüdiger",
+        "positionId": 34,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "22",
+        "countryName": "Germany",
+        "countryCode": "GER",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.625,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.375,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 2120889,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 7.42
+        },
+        "firstName": "Antonio",
+        "lastName": "Rüdiger",
+        "nationalTeamId": 8570,
+        "rankings": null
+       },
+       {
+        "id": 1367619,
+        "age": 21,
+        "name": "Dean Huijsen",
+        "positionId": 36,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "4",
+        "countryName": "Spain",
+        "countryCode": "ESP",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.375,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.625,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 67235486,
+        "performance": {
+         "seasonRating": 7.32
+        },
+        "firstName": "Dean",
+        "lastName": "Huijsen",
+        "nationalTeamId": 6720,
+        "rankings": null
+       },
+       {
+        "id": 873289,
+        "age": 28,
+        "name": "Marc Cucurella",
+        "positionId": 38,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "17",
+        "countryName": "Spain",
+        "countryCode": "ESP",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.125,
+         "height": 0.25,
+         "width": 0.385
+        },
+        "verticalLayout": {
+         "x": 0.875,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 54942172,
+        "performance": {
+         "seasonRating": 7.19
+        },
+        "firstName": "Marc",
+        "lastName": "Cucurella",
+        "nationalTeamId": 6720,
+        "rankings": null
+       },
+       {
+        "id": 488139,
+        "age": 32,
+        "name": "Bernardo Silva",
+        "positionId": 64,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "20",
+        "countryName": "Portugal",
+        "countryCode": "POR",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.7,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.3,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 15335615,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 6.86
+        },
+        "firstName": "Bernardo",
+        "lastName": "Silva",
+        "nationalTeamId": 8361,
+        "rankings": null
+       },
+       {
+        "id": 914458,
+        "age": 26,
+        "name": "Aurélien Tchouaméni",
+        "positionId": 66,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "14",
+        "countryName": "France",
+        "countryCode": "FRA",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.3,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.7,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 65696652,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 7.27
+        },
+        "firstName": "Aurélien",
+        "lastName": "Tchouaméni",
+        "nationalTeamId": 6723,
+        "rankings": null
+       },
+       {
+        "id": 1735453,
+        "age": 20,
+        "name": "Yan Diomande",
+        "positionId": 83,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "25",
+        "countryName": "Ivory Coast",
+        "countryCode": "CIV",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.837,
+         "height": 0.25,
+         "width": 0.193
+        },
+        "verticalLayout": {
+         "x": 0.162,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.325
+        },
+        "marketValue": 108056538,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 2,
+         "seasonRating": 7.52
+        },
+        "firstName": "Yan",
+        "lastName": "Diomande",
         "nationalTeamId": 6709,
         "rankings": null
        },
        {
-        "id": 1524069,
-        "age": 19,
-        "name": "Sidiki Cherif",
+        "id": 1253890,
+        "age": 21,
+        "name": "Arda Güler",
+        "positionId": 85,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "15",
+        "countryName": "Turkiye",
+        "countryCode": "TUR",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.337
+        },
+        "marketValue": 95021143,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 4,
+         "seasonRating": 7.97
+        },
+        "firstName": "Arda",
+        "lastName": "Güler",
+        "nationalTeamId": 6595,
+        "rankings": null
+       },
+       {
+        "id": 846033,
+        "age": 26,
+        "name": "Vinícius Júnior",
+        "positionId": 87,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "7",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.163,
+         "height": 0.25,
+         "width": 0.385
+        },
+        "verticalLayout": {
+         "x": 0.837,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.325
+        },
+        "marketValue": 98872478,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 3,
+         "seasonRating": 7.24
+        },
+        "firstName": "Vinícius",
+        "lastName": "Júnior",
+        "nationalTeamId": 8256,
+        "rankings": null
+       },
+       {
+        "id": 701154,
+        "age": 27,
+        "name": "Kylian Mbappé",
         "positionId": 115,
         "usualPlayingPositionId": 3,
-        "shirtNumber": "49",
+        "shirtNumber": "10",
         "countryName": "France",
         "countryCode": "FRA",
         "horizontalLayout": {
@@ -399,13 +1027,14 @@
          "height": 0.192,
          "width": 1
         },
-        "marketValue": 21898571,
+        "marketValue": 120694930,
         "performance": {
-         "seasonGoals": 1,
-         "seasonRating": 6.24
+         "seasonGoals": 14,
+         "seasonAssists": 3,
+         "seasonRating": 8.29
         },
-        "firstName": "Sidiki",
-        "lastName": "Cherif",
+        "firstName": "Kylian",
+        "lastName": "Mbappé",
         "nationalTeamId": 6723,
         "rankings": null
        }
@@ -413,499 +1042,113 @@
       "lawka_ile": 0,
       "nieobecni": [
        {
-        "id": 1615927,
-        "age": 20,
-        "name": "Caleb Yirenkyi",
-        "countryName": "Ghana",
-        "countryCode": "GHA",
-        "marketValue": 22063914,
-        "unavailability": {
-         "injuryId": 130,
-         "type": "injury",
-         "expectedReturn": "Doubtful"
-        },
-        "performance": {
-         "seasonRating": 6.43
-        },
-        "firstName": "Caleb",
-        "lastName": "Yirenkyi",
-        "nationalTeamId": 6714
-       },
-       {
-        "id": 1257648,
-        "age": 23,
-        "name": "Aurèle Amenda",
+        "id": 820140,
+        "age": 27,
+        "name": "Ibrahima Konaté",
         "positionId": 1000,
-        "countryName": "Switzerland",
-        "countryCode": "SUI",
-        "marketValue": 19964725,
-        "unavailability": {
-         "injuryId": 101,
-         "type": "injury",
-         "expectedReturn": "Early January 2027"
-        },
-        "performance": {
-         "seasonRating": 6.16
-        },
-        "firstName": "Aurèle",
-        "lastName": "Amenda",
-        "nationalTeamId": 6717
-       },
-       {
-        "id": 866688,
-        "age": 28,
-        "name": "Luke Woolfenden",
-        "positionId": 1000,
-        "countryName": "England",
-        "countryCode": "ENG",
-        "marketValue": 1595327,
-        "unavailability": {
-         "injuryId": 14,
-         "type": "injury",
-         "expectedReturn": "Early December 2026"
-        },
-        "firstName": "Luke",
-        "lastName": "Woolfenden",
-        "nationalTeamId": 8491
-       },
-       {
-        "id": 962000,
-        "age": 26,
-        "name": "Josh Eccles",
-        "positionId": 1000,
-        "countryName": "England",
-        "countryCode": "ENG",
-        "marketValue": 11532787,
-        "unavailability": {
-         "injuryId": 130,
-         "type": "injury",
-         "expectedReturn": "Mid December 2026"
-        },
-        "firstName": "Josh",
-        "lastName": "Eccles",
-        "nationalTeamId": 8491
-       },
-       {
-        "id": 848268,
-        "age": 28,
-        "name": "Haji Wright",
-        "positionId": 1000,
-        "countryName": "USA",
-        "countryCode": "USA",
-        "marketValue": 11958088,
+        "countryName": "France",
+        "countryCode": "FRA",
+        "marketValue": 43981756,
         "unavailability": {
          "injuryId": 87,
          "type": "injury",
-         "expectedReturn": "Back in training"
-        },
-        "firstName": "Haji",
-        "lastName": "Wright",
-        "nationalTeamId": 6713
-       },
-       {
-        "id": 643717,
-        "age": 29,
-        "name": "Taiwo Awoniyi",
-        "positionId": 1000,
-        "countryName": "Nigeria",
-        "countryCode": "NGA",
-        "marketValue": 6350702,
-        "unavailability": {
-         "injuryId": 30,
-         "type": "injury",
-         "expectedReturn": "Late December 2026"
+         "expectedReturn": "About 1-2 weeks"
         },
         "performance": {
-         "seasonGoals": 2,
-         "seasonRating": 6.48
-        },
-        "firstName": "Taiwo",
-        "lastName": "Awoniyi",
-        "nationalTeamId": 6346
-       }
-      ],
-      "trener": {
-       "id": 30631,
-       "age": 48,
-       "name": "Frank Lampard",
-       "countryName": "England",
-       "countryCode": "ENG",
-       "firstName": "Frank",
-       "lastName": "Lampard",
-       "nationalTeamId": 8491,
-       "primaryTeamId": 8669,
-       "primaryTeamName": "Coventry City",
-       "usualPlayingPositionId": null,
-       "isCoach": true
-      }
-     },
-     "awayTeam": {
-      "formacja": "4-2-3-1",
-      "ocena": null,
-      "klucze": [
-       "id",
-       "name",
-       "formation",
-       "starters",
-       "coach",
-       "averageStarterAge",
-       "totalStarterMarketValue"
-      ],
-      "wyjsciowi": [
-       {
-        "id": 512013,
-        "age": 31,
-        "name": "Christian Walton",
-        "positionId": 11,
-        "usualPlayingPositionId": 0,
-        "shirtNumber": "28",
-        "countryName": "England",
-        "countryCode": "ENG",
-        "horizontalLayout": {
-         "x": 0.1,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.1,
-         "height": 0.192,
-         "width": 1
-        },
-        "marketValue": 1956748,
-        "performance": {
-         "seasonRating": 6.8
-        },
-        "firstName": "Christian",
-        "lastName": "Walton",
-        "nationalTeamId": 8491,
-        "rankings": null
-       },
-       {
-        "id": 1343053,
-        "age": 21,
-        "name": "Abdoul Ouattara",
-        "positionId": 32,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "42",
-        "countryName": "Ivory Coast",
-        "countryCode": "CIV",
-        "horizontalLayout": {
-         "x": 0.292,
-         "y": 0.875,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.125,
-         "y": 0.292,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "performance": {
-         "seasonGoals": 1,
-         "seasonAssists": 2,
-         "seasonRating": 6.8
-        },
-        "firstName": "Abdoul",
-        "lastName": "Ouattara",
-        "nationalTeamId": 6709,
-        "rankings": null
-       },
-       {
-        "id": 696443,
-        "age": 29,
-        "name": "Issa Diop",
-        "positionId": 34,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "6",
-        "countryName": "Morocco",
-        "countryCode": "MAR",
-        "horizontalLayout": {
-         "x": 0.292,
-         "y": 0.625,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.375,
-         "y": 0.292,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "marketValue": 12230530,
-        "performance": {
-         "seasonRating": 6.66
-        },
-        "firstName": "Issa",
-        "lastName": "Diop",
-        "nationalTeamId": 6262,
-        "rankings": null
-       },
-       {
-        "id": 789578,
-        "age": 27,
-        "name": "Dara O'Shea",
-        "positionId": 36,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "26",
-        "countryName": "Ireland",
-        "countryCode": "IRL",
-        "horizontalLayout": {
-         "x": 0.292,
-         "y": 0.375,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.625,
-         "y": 0.292,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "marketValue": 23852737,
-        "performance": {
-         "seasonGoals": 1,
-         "seasonRating": 6.7
-        },
-        "firstName": "Dara",
-        "lastName": "O'Shea",
-        "nationalTeamId": 5791,
-        "rankings": null
-       },
-       {
-        "id": 980381,
-        "age": 26,
-        "name": "Leif Davis",
-        "positionId": 38,
-        "usualPlayingPositionId": 1,
-        "shirtNumber": "3",
-        "countryName": "England",
-        "countryCode": "ENG",
-        "horizontalLayout": {
-         "x": 0.292,
-         "y": 0.125,
-         "height": 0.25,
-         "width": 0.385
-        },
-        "verticalLayout": {
-         "x": 0.875,
-         "y": 0.292,
-         "height": 0.192,
-         "width": 0.25
-        },
-        "marketValue": 27215772,
-        "performance": {
-         "seasonGoals": 3,
-         "seasonAssists": 1,
-         "seasonRating": 6.77
-        },
-        "firstName": "Leif",
-        "lastName": "Davis",
-        "nationalTeamId": 8491,
-        "rankings": null
-       },
-       {
-        "id": 556972,
-        "age": 30,
-        "name": "Saša Lukić",
-        "positionId": 64,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "23",
-        "countryName": "Serbia",
-        "countryCode": "SRB",
-        "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.7,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.3,
-         "y": 0.485,
-         "height": 0.192,
-         "width": 0.4
-        },
-        "marketValue": 11535141,
-        "performance": {
-         "seasonAssists": 1,
          "seasonRating": 7.05
         },
-        "firstName": "Saša",
-        "lastName": "Lukić",
-        "nationalTeamId": 8205,
-        "rankings": null
+        "firstName": "Ibrahima",
+        "lastName": "Konaté",
+        "nationalTeamId": 6723
        },
        {
-        "id": 693599,
-        "age": 28,
-        "name": "Exequiel Palacios",
-        "positionId": 66,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "25",
-        "countryName": "Argentina",
-        "countryCode": "ARG",
-        "horizontalLayout": {
-         "x": 0.485,
-         "y": 0.3,
-         "height": 0.25,
-         "width": 0.192
+        "id": 1580528,
+        "age": 23,
+        "name": "Raúl Asencio",
+        "positionId": 1000,
+        "countryName": "Spain",
+        "countryCode": "ESP",
+        "marketValue": 21143170,
+        "unavailability": {
+         "injuryId": 74,
+         "type": "injury",
+         "expectedReturn": "Back in training"
         },
-        "verticalLayout": {
-         "x": 0.7,
-         "y": 0.485,
-         "height": 0.192,
-         "width": 0.4
-        },
-        "marketValue": 26335158,
-        "performance": {
-         "seasonRating": 7.01
-        },
-        "firstName": "Exequiel",
-        "lastName": "Palacios",
-        "nationalTeamId": 6706,
-        "rankings": null
+        "firstName": "Raúl",
+        "lastName": "Asencio",
+        "nationalTeamId": 6720
        },
        {
-        "id": 1265626,
-        "age": 22,
-        "name": "Abdul Fatawu",
-        "positionId": 83,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "7",
-        "countryName": "Ghana",
-        "countryCode": "GHA",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.837,
-         "height": 0.25,
-         "width": 0.193
-        },
-        "verticalLayout": {
-         "x": 0.162,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.325
-        },
-        "marketValue": 25924443,
-        "performance": {
-         "seasonAssists": 1,
-         "seasonRating": 6.71
-        },
-        "firstName": "Abdul",
-        "lastName": "Fatawu",
-        "nationalTeamId": 6714,
-        "rankings": null
-       },
-       {
-        "id": 1073742,
-        "age": 22,
-        "name": "Julio Enciso",
-        "positionId": 85,
-        "usualPlayingPositionId": 2,
-        "shirtNumber": "10",
-        "countryName": "Paraguay",
-        "countryCode": "PAR",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.337
-        },
-        "marketValue": 38483445,
-        "performance": {
-         "seasonGoals": 2,
-         "seasonAssists": 3,
-         "seasonRating": 7.19
-        },
-        "firstName": "Julio",
-        "lastName": "Enciso",
-        "nationalTeamId": 6724,
-        "rankings": null
-       },
-       {
-        "id": 1089645,
-        "age": 24,
-        "name": "Jaden Philogene-Bidace",
-        "positionId": 87,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "11",
+        "id": 1077894,
+        "age": 23,
+        "name": "Jude Bellingham",
+        "positionId": 1100,
         "countryName": "England",
         "countryCode": "ENG",
-        "horizontalLayout": {
-         "x": 0.678,
-         "y": 0.163,
-         "height": 0.25,
-         "width": 0.385
+        "marketValue": 147530005,
+        "unavailability": {
+         "type": "suspension",
+         "expectedReturn": "Early December 2026",
+         "expectedReturnDate": "2026-12-02T19:00:00Z"
         },
-        "verticalLayout": {
-         "x": 0.837,
-         "y": 0.678,
-         "height": 0.192,
-         "width": 0.325
-        },
-        "marketValue": 24679582,
         "performance": {
-         "seasonRating": 6.52
+         "seasonGoals": 5,
+         "seasonAssists": 4,
+         "seasonRating": 8.01
         },
-        "firstName": "Jaden",
-        "lastName": "Philogene-Bidace",
-        "nationalTeamId": 8491,
-        "rankings": null
+        "firstName": "Jude",
+        "lastName": "Bellingham",
+        "nationalTeamId": 8491
        },
        {
-        "id": 1320949,
-        "age": 22,
-        "name": "Emersonn",
-        "positionId": 115,
-        "usualPlayingPositionId": 3,
-        "shirtNumber": "19",
+        "id": 895362,
+        "age": 25,
+        "name": "Rodrygo",
+        "positionId": 1000,
         "countryName": "Brazil",
         "countryCode": "BRA",
-        "horizontalLayout": {
-         "x": 0.87,
-         "y": 0.5,
-         "height": 0.25,
-         "width": 0.192
-        },
-        "verticalLayout": {
-         "x": 0.5,
-         "y": 0.87,
-         "height": 0.192,
-         "width": 1
-        },
-        "marketValue": 27574569,
-        "performance": {
-         "seasonGoals": 3,
-         "seasonAssists": 1,
-         "seasonRating": 6.68
+        "marketValue": 40946871,
+        "unavailability": {
+         "injuryId": 76,
+         "type": "injury",
+         "expectedReturn": "Early January 2027"
         },
         "firstName": "",
-        "lastName": "Emersonn",
-        "nationalTeamId": 8256,
-        "rankings": null
+        "lastName": "Rodrygo",
+        "nationalTeamId": 8256
+       },
+       {
+        "id": 1406729,
+        "age": 20,
+        "name": "Endrick",
+        "positionId": 1000,
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "marketValue": 49227558,
+        "unavailability": {
+         "injuryId": 87,
+         "type": "injury",
+         "expectedReturn": "About 1-2 weeks"
+        },
+        "performance": {
+         "seasonRating": 6.58
+        },
+        "firstName": "",
+        "lastName": "Endrick",
+        "nationalTeamId": 8256
        }
       ],
-      "lawka_ile": 0,
-      "nieobecni": null,
       "trener": {
-       "id": 24393,
-       "age": 43,
-       "name": "Gary O'Neil",
-       "countryName": "England",
-       "countryCode": "ENG",
-       "firstName": "Gary",
-       "lastName": "O'Neil",
-       "nationalTeamId": 8491,
-       "primaryTeamId": 9902,
-       "primaryTeamName": "Ipswich Town",
+       "id": 78719,
+       "age": 63,
+       "name": "José Mourinho",
+       "countryName": "Portugal",
+       "countryCode": "POR",
+       "firstName": "José",
+       "lastName": "Mourinho",
+       "nationalTeamId": 8361,
+       "primaryTeamId": 8633,
+       "primaryTeamName": "Real Madrid",
        "usualPlayingPositionId": null,
        "isCoach": true
       }
@@ -929,73 +1172,73 @@
      "infoBox": {
       "legInfo": null,
       "Match Date": {
-       "utcTime": "2026-12-01T20:00:00.000Z",
+       "utcTime": "2026-12-02T18:00:00.000Z",
        "isDateCorrect": true
       },
       "Tournament": {
-       "id": 47,
-       "parentLeagueId": 47,
-       "link": "/leagues/47/overview/premier-league",
-       "leagueName": "Premier League",
-       "roundName": "13",
-       "round": "13"
+       "id": 87,
+       "parentLeagueId": 87,
+       "link": "/leagues/87/overview/laliga",
+       "leagueName": "LaLiga",
+       "roundName": "23",
+       "round": "23"
       },
       "Stadium": {
-       "name": "Coventry Building Society Arena",
-       "city": "Coventry, West Midlands",
-       "country": "England",
-       "lat": 52.448111389,
-       "long": -1.495629251,
-       "capacity": 32609,
+       "name": "Estadio Municipal de Anoeta",
+       "city": "Donostia-San Sebastián",
+       "country": "Spain",
+       "lat": 43.301375816,
+       "long": -1.97360158,
+       "capacity": 40000,
        "surface": "grass"
       },
       "Referee": {
-       "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
-       "text": "Andrew Kitchen",
-       "countryCode": "ENG",
-       "country": "England",
-       "id": 1001071758,
-       "leagueId": 48,
-       "leagueName": "Championship",
+       "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/esp.png",
+       "text": "José María Sánchez Martínez",
+       "countryCode": "ESP",
+       "country": "Spain",
+       "id": 1001075732,
+       "leagueId": 87,
+       "leagueName": "LaLiga",
        "stats": [
         {
          "type": "matches",
-         "value": 51,
+         "value": 33,
          "valueType": "total"
         },
         {
          "type": "yellowCards",
-         "value": 3.02,
+         "value": 4.94,
          "valueType": "perMatch",
-         "average": 3.81,
-         "total": 154,
-         "averageType": "below",
-         "fillPercentage": 28.16,
+         "average": 4.45,
+         "total": 163,
+         "averageType": "above",
+         "fillPercentage": 72.86,
          "averagePercentage": 50
         },
         {
          "type": "redCards",
-         "value": 4,
+         "value": 2,
          "valueType": "total"
         },
         {
          "type": "unknown",
-         "value": 1,
+         "value": 4,
          "valueType": "total"
         },
         {
          "type": "penalties",
-         "value": 8,
+         "value": 11,
          "valueType": "total"
         },
         {
          "type": "fouls",
-         "value": 22.78,
+         "value": 27,
          "valueType": "perMatch",
-         "average": 21.99,
-         "total": 1162,
+         "average": 24.94,
+         "total": 837,
          "averageType": "above",
-         "fillPercentage": 55.64,
+         "fillPercentage": 80.07,
          "averagePercentage": 50
         }
        ]
@@ -1019,17 +1262,2577 @@
       "hasPassNetwork"
      ],
      "general": {
-      "matchId": "5795539",
-      "matchName": "Coventry City-vs-Ipswich Town_Tue, Dec 1, 2026, 20:00 UTC",
+      "matchId": "5868239",
+      "matchName": "Real Sociedad-vs-Real Madrid_Wed, Dec 2, 2026, 18:00 UTC",
+      "matchRound": "23",
+      "teamColors": {
+       "darkMode": {
+        "home": "#0056B3",
+        "away": "#FFFFFF"
+       },
+       "lightMode": {
+        "home": "#0056B3",
+        "away": "#d99f00"
+       },
+       "fontDarkMode": {
+        "home": "rgba(255, 255, 255, 1.0)",
+        "away": "rgba(29, 29, 29, 1.0)"
+       },
+       "fontLightMode": {
+        "home": "rgba(255, 255, 255, 1.0)",
+        "away": "rgba(255, 255, 255, 1.0)"
+       }
+      },
+      "leagueId": 87,
+      "leagueName": "LaLiga",
+      "leagueRoundName": "23",
+      "parentLeagueId": 87,
+      "countryCode": "ESP",
+      "homeTeam": {
+       "name": "Real Sociedad",
+       "id": 8560
+      },
+      "awayTeam": {
+       "name": "Real Madrid",
+       "id": 8633
+      },
+      "coverageLevel": "lower",
+      "matchTimeUTC": "Wed, Dec 2, 2026, 18:00 UTC",
+      "matchTimeUTCDate": "2026-12-02T18:00:00.000Z",
+      "started": false,
+      "finished": false,
+      "gender": "male"
+     },
+     "header": {
+      "teams": [
+       {
+        "name": "Real Sociedad",
+        "id": 8560,
+        "score": 0,
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/8560_small.png",
+        "pageUrl": "/teams/8560/overview/real-sociedad"
+       },
+       {
+        "name": "Real Madrid",
+        "id": 8633,
+        "score": 0,
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/8633_small.png",
+        "pageUrl": "/teams/8633/overview/real-madrid"
+       }
+      ],
+      "status": {
+       "utcTime": "2026-12-02T18:00:00.000Z",
+       "numberOfHomeRedCards": 0,
+       "numberOfAwayRedCards": 0,
+       "halfs": {},
+       "started": false,
+       "cancelled": false,
+       "finished": false
+      },
+      "events": null
+     },
+     "tabela_jest": true,
+     "h2h_jest": true
+    },
+    "skad": "przeglądarka (api)"
+   }
+  },
+  {
+   "nasz": "Chelsea – Crystal Palace",
+   "event_id": "836ad618789e171f7357649ce8e62b49",
+   "start": "2026-12-02 20:30",
+   "fotmob_id": "5795538",
+   "fotmob": "Chelsea – Crystal Palace",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null,
+   "szczegoly": {
+    "requests": [
+     {
+      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795538",
+      "kod": 401,
+      "typ": "application/json",
+      "rozmiar": 0,
+      "ms": 73
+     },
+     {
+      "url": "https://www.fotmob.com/api/matchDetails?matchId=5795538",
+      "kod": 404,
+      "typ": "",
+      "rozmiar": 0,
+      "ms": 10
+     }
+    ],
+    "przegladarka": {
+     "url": "https://www.fotmob.com/match/5795538",
+     "kod": 200,
+     "adres_koncowy": "https://www.fotmob.com/pl/match/5795538",
+     "tytul": "Chelsea vs Crystal Palace - na żywo, przewidywane ustawienie i statystyki H2H",
+     "naglowki_zapytan": [
+      {
+       "url": "https://www.fotmob.com/api/data/tvlisting?matchId=5795538&countryCode=PL&ids=",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795538",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS90dmxpc3Rpbmc/bWF0Y2hJZD01Nzk1NTM4JmNvdW50cnlD",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/vote?matchId=5795538",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795538",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS92b3RlP21hdGNoSWQ9NTc5NTUzOCIsImNvZGUiOjE3OTYx",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5795538&ccode3=POL",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795538",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaE9kZHM/bWF0Y2hJZD01Nzk1NTM4JmNjb2RlMz1Q",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5795538&language=en&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F47%2F5795538%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795538",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvbWF0Y2hJbnNpZ2h0cz9tYXRjaElkPTU3OTU1MzgmbGFuZ3VhZ2U9",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5795538&ccode3=POL&lang=en",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795538",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaE5ld3M/aWQ9NTc5NTUzOCZjY29kZTM9UE9MJmxh",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795538",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795538",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaERldGFpbHM/bWF0Y2hJZD01Nzk1NTM4IiwiY29k",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      }
+     ],
+     "odpowiedzi": [
+      {
+       "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795538",
+       "kod": 200,
+       "rozmiar": 52196
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/vote?matchId=5795538",
+       "kod": 200,
+       "rozmiar": 177
+      },
+      {
+       "url": "https://www.fotmob.com/api/translationmapping?locale=pl",
+       "kod": 200,
+       "rozmiar": 60374
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5795538&language=en&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F47%2F5795538%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "kod": 200,
+       "rozmiar": 873
+      },
+      {
+       "url": "https://www.fotmob.com/api/translationFile?locale=pl",
+       "kod": 200,
+       "rozmiar": 91802
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/leagueDataForMatch?matchId=5795538&leagueId=47",
+       "kod": 200,
+       "rozmiar": 5906
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5795538&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 35
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5795538&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 35
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5795538&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 35
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5795538&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 35
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5795538&ccode3=POL",
+       "kod": 307,
+       "rozmiar": 0
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5795538&ccode3=POL&lang=en",
+       "kod": 200,
+       "rozmiar": 2034
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/tvlisting?matchId=5795538&countryCode=PL&ids=",
+       "kod": 200,
+       "rozmiar": 99
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5795538&ccode3=POL&bettingProvider=SuperBet_Poland",
+       "kod": 200,
+       "rozmiar": 3022
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/table?url=https%3A%2F%2Fdata.fotmob.com%2Ftables.ext.47.fot.gz&teams=%5B8455%2C9826%5D&parentLeagueId=47&selectedSeason=2026%2F2027&isCurrentSeason=true&includeForm=tru",
+       "kod": 200,
+       "rozmiar": 96274
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5795538&language=pl&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F47%2F5795538%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "kod": 200,
+       "rozmiar": 920
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5795538&ccode3=POL&lang=pl",
+       "kod": 200,
+       "rozmiar": 2034
+      }
+     ]
+    },
+    "dane": {
+     "lineup_klucze": [
+      "matchId",
+      "lineupType",
+      "source",
+      "availableFilters",
+      "homeTeam",
+      "awayTeam"
+     ],
+     "lineup_typ": "predicted",
+     "homeTeam": {
+      "formacja": "4-2-3-1",
+      "ocena": null,
+      "klucze": [
+       "id",
+       "name",
+       "formation",
+       "starters",
+       "coach",
+       "unavailable",
+       "averageStarterAge",
+       "totalStarterMarketValue"
+      ],
+      "wyjsciowi": [
+       {
+        "id": 268375,
+        "age": 34,
+        "name": "Emiliano Martínez",
+        "positionId": 11,
+        "usualPlayingPositionId": 0,
+        "shirtNumber": "1",
+        "countryName": "Argentina",
+        "countryCode": "ARG",
+        "horizontalLayout": {
+         "x": 0.1,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.1,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 12565116,
+        "performance": {
+         "seasonRating": 7
+        },
+        "firstName": "Emiliano",
+        "lastName": "Martínez",
+        "nationalTeamId": 6706,
+        "rankings": null
+       },
+       {
+        "id": 1473806,
+        "age": 21,
+        "name": "Marco Palestra",
+        "positionId": 32,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "2",
+        "countryName": "Italy",
+        "countryCode": "ITA",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.875,
+         "height": 0.25,
+         "width": 0.385
+        },
+        "verticalLayout": {
+         "x": 0.125,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 52120296,
+        "performance": {
+         "seasonRating": 6.34
+        },
+        "firstName": "Marco",
+        "lastName": "Palestra",
+        "nationalTeamId": 8204,
+        "rankings": null
+       },
+       {
+        "id": 1096400,
+        "age": 23,
+        "name": "Levi Colwill",
+        "positionId": 34,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "6",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.625,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.375,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 61424175,
+        "performance": {
+         "seasonRating": 6.72
+        },
+        "firstName": "Levi",
+        "lastName": "Colwill",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 1137668,
+        "age": 25,
+        "name": "Moisés Caicedo",
+        "positionId": 36,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "25",
+        "countryName": "Ecuador",
+        "countryCode": "ECU",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.375,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.625,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 104152871,
+        "performance": {
+         "seasonRating": 7.06
+        },
+        "firstName": "Moisés",
+        "lastName": "Caicedo",
+        "nationalTeamId": 6707,
+        "rankings": null
+       },
+       {
+        "id": 988805,
+        "age": 28,
+        "name": "Pep Chavarría",
+        "positionId": 38,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "29",
+        "countryName": "Spain",
+        "countryCode": "ESP",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.125,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.875,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 20336162,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 6.48
+        },
+        "firstName": "Pep",
+        "lastName": "Chavarría",
+        "nationalTeamId": 6720,
+        "rankings": null
+       },
+       {
+        "id": 1190867,
+        "age": 22,
+        "name": "Roméo Lavia",
+        "positionId": 64,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "45",
+        "countryName": "Belgium",
+        "countryCode": "BEL",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.7,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.3,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 27679301,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 7.16
+        },
+        "firstName": "Roméo",
+        "lastName": "Lavia",
+        "nationalTeamId": 8263,
+        "rankings": null
+       },
+       {
+        "id": 1272440,
+        "age": 22,
+        "name": "Valentín Barco",
+        "positionId": 66,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "4",
+        "countryName": "Argentina",
+        "countryCode": "ARG",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.3,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.7,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 50862276,
+        "performance": {
+         "seasonRating": 6.56
+        },
+        "firstName": "Valentín",
+        "lastName": "Barco",
+        "nationalTeamId": 6706,
+        "rankings": null
+       },
+       {
+        "id": 843040,
+        "age": 26,
+        "name": "Pedro Neto",
+        "positionId": 83,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "7",
+        "countryName": "Portugal",
+        "countryCode": "POR",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.837,
+         "height": 0.25,
+         "width": 0.385
+        },
+        "verticalLayout": {
+         "x": 0.162,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.325
+        },
+        "marketValue": 61266491,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 2,
+         "seasonRating": 7.25
+        },
+        "firstName": "Pedro",
+        "lastName": "Neto",
+        "nationalTeamId": 8361,
+        "rankings": null
+       },
+       {
+        "id": 1096353,
+        "age": 24,
+        "name": "Cole Palmer",
+        "positionId": 85,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "10",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.337
+        },
+        "marketValue": 97939659,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 3,
+         "seasonRating": 7.31
+        },
+        "firstName": "Cole",
+        "lastName": "Palmer",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 883080,
+        "age": 24,
+        "name": "Morgan Rogers",
+        "positionId": 87,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "17",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.163,
+         "height": 0.25,
+         "width": 0.193
+        },
+        "verticalLayout": {
+         "x": 0.837,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.325
+        },
+        "marketValue": 97592107,
+        "performance": {
+         "seasonGoals": 5,
+         "seasonAssists": 2,
+         "seasonRating": 7.39
+        },
+        "firstName": "Morgan",
+        "lastName": "Rogers",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 1183148,
+        "age": 23,
+        "name": "Emanuel Emegha",
+        "positionId": 115,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "22",
+        "countryName": "Netherlands",
+        "countryCode": "NED",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.87,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 25664036,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonRating": 7.74
+        },
+        "firstName": "Emanuel",
+        "lastName": "Emegha",
+        "nationalTeamId": 6708,
+        "rankings": null
+       }
+      ],
+      "lawka_ile": 0,
+      "nieobecni": [
+       {
+        "id": 1413846,
+        "age": 20,
+        "name": "Jorrel Hato",
+        "positionId": 1000,
+        "countryName": "Netherlands",
+        "countryCode": "NED",
+        "marketValue": 59393863,
+        "unavailability": {
+         "injuryId": 130,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
+        "performance": {
+         "seasonAssists": 2,
+         "seasonRating": 6.81
+        },
+        "firstName": "Jorrel",
+        "lastName": "Hato",
+        "nationalTeamId": 6708
+       },
+       {
+        "id": 950485,
+        "age": 26,
+        "name": "Maxence Lacroix",
+        "positionId": 1000,
+        "countryName": "France",
+        "countryCode": "FRA",
+        "marketValue": 61278383,
+        "unavailability": {
+         "injuryId": 42,
+         "type": "injury",
+         "expectedReturn": "Early January 2027"
+        },
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 6.89
+        },
+        "firstName": "Maxence",
+        "lastName": "Lacroix",
+        "nationalTeamId": 6723
+       },
+       {
+        "id": 807729,
+        "age": 26,
+        "name": "Reece James",
+        "positionId": 1000,
+        "countryName": "England",
+        "countryCode": "ENG",
+        "marketValue": 60379749,
+        "unavailability": {
+         "injuryId": 14,
+         "type": "injury",
+         "expectedReturn": "Mid January 2027"
+        },
+        "performance": {
+         "seasonRating": 6.83
+        },
+        "firstName": "Reece",
+        "lastName": "James",
+        "nationalTeamId": 8491
+       },
+       {
+        "id": 1113692,
+        "age": 22,
+        "name": "Jamie Gittens",
+        "positionId": 1000,
+        "countryName": "England",
+        "countryCode": "ENG",
+        "marketValue": 34812814,
+        "unavailability": {
+         "injuryId": 30,
+         "type": "injury",
+         "expectedReturn": "A few days"
+        },
+        "firstName": "Jamie",
+        "lastName": "Gittens",
+        "nationalTeamId": 8491
+       },
+       {
+        "id": 1021382,
+        "age": 25,
+        "name": "João Pedro",
+        "positionId": 1000,
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "marketValue": 102223738,
+        "unavailability": {
+         "injuryId": 87,
+         "type": "injury",
+         "expectedReturn": "Late November 2026"
+        },
+        "performance": {
+         "seasonGoals": 5,
+         "seasonAssists": 3,
+         "seasonRating": 7.73
+        },
+        "firstName": "João",
+        "lastName": "Pedro",
+        "nationalTeamId": 8256
+       }
+      ],
+      "trener": {
+       "id": 30889,
+       "age": 45,
+       "name": "Xabi Alonso",
+       "countryName": "Spain",
+       "countryCode": "ESP",
+       "firstName": "Xabi",
+       "lastName": "Alonso",
+       "nationalTeamId": 6720,
+       "primaryTeamId": 8455,
+       "primaryTeamName": "Chelsea",
+       "usualPlayingPositionId": null,
+       "isCoach": true
+      }
+     },
+     "awayTeam": {
+      "formacja": "3-4-2-1",
+      "ocena": null,
+      "klucze": [
+       "id",
+       "name",
+       "formation",
+       "starters",
+       "coach",
+       "unavailable",
+       "averageStarterAge",
+       "totalStarterMarketValue"
+      ],
+      "wyjsciowi": [
+       {
+        "id": 719330,
+        "age": 29,
+        "name": "Dean Henderson",
+        "positionId": 11,
+        "usualPlayingPositionId": 0,
+        "shirtNumber": "1",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.1,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.1,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 34798425,
+        "performance": {
+         "seasonRating": 6.59
+        },
+        "firstName": "Dean",
+        "lastName": "Henderson",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 950829,
+        "age": 26,
+        "name": "Chris Richards",
+        "positionId": 33,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "26",
+        "countryName": "USA",
+        "countryCode": "USA",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 28093122,
+        "performance": {
+         "seasonRating": 6.52
+        },
+        "firstName": "Chris",
+        "lastName": "Richards",
+        "nationalTeamId": 6713,
+        "rankings": null
+       },
+       {
+        "id": 1664722,
+        "age": 20,
+        "name": "Jaydee Canvot",
+        "positionId": 35,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "6",
+        "countryName": "France",
+        "countryCode": "FRA",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 51271142,
+        "performance": {
+         "seasonRating": 6.26
+        },
+        "firstName": "Jaydee",
+        "lastName": "Canvot",
+        "nationalTeamId": 6723,
+        "rankings": null
+       },
+       {
+        "id": 466672,
+        "age": 32,
+        "name": "Jefferson Lerma",
+        "positionId": 37,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "8",
+        "countryName": "Colombia",
+        "countryCode": "COL",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.21,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.79,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 2928889,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.72
+        },
+        "firstName": "Jefferson",
+        "lastName": "Lerma",
+        "nationalTeamId": 8258,
+        "rankings": null
+       },
+       {
+        "id": 1477878,
+        "age": 22,
+        "name": "Anan Khalaili",
+        "positionId": 62,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "25",
+        "countryName": "Israel",
+        "countryCode": "ISR",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.875,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.125,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 26557191,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.84
+        },
+        "firstName": "Anan",
+        "lastName": "Khalaili",
+        "nationalTeamId": 8567,
+        "rankings": null
+       },
+       {
+        "id": 1296650,
+        "age": 22,
+        "name": "Adam Wharton",
+        "positionId": 64,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "20",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.625,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.375,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 80070723,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 1,
+         "seasonRating": 6.87
+        },
+        "firstName": "Adam",
+        "lastName": "Wharton",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 970563,
+        "age": 25,
+        "name": "Quinten Timber",
+        "positionId": 66,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "23",
+        "countryName": "Netherlands",
+        "countryCode": "NED",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.375,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.625,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 26983289,
+        "performance": {
+         "seasonAssists": 2,
+         "seasonRating": 6.97
+        },
+        "firstName": "Quinten",
+        "lastName": "Timber",
+        "nationalTeamId": 6708,
+        "rankings": null
+       },
+       {
+        "id": 1120224,
+        "age": 27,
+        "name": "Tyrick Mitchell",
+        "positionId": 68,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "3",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.125,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.875,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 18042364,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonRating": 6.73
+        },
+        "firstName": "Tyrick",
+        "lastName": "Mitchell",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 621515,
+        "age": 30,
+        "name": "Daichi Kamada",
+        "positionId": 84,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "18",
+        "countryName": "Japan",
+        "countryCode": "JPN",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.7,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.3,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 7559767,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 3,
+         "seasonRating": 7.06
+        },
+        "firstName": "Daichi",
+        "lastName": "Kamada",
+        "nationalTeamId": 6715,
+        "rankings": null
+       },
+       {
+        "id": 1047676,
+        "age": 24,
+        "name": "Yéremi Pino",
+        "positionId": 86,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "10",
+        "countryName": "Spain",
+        "countryCode": "ESP",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.3,
+         "height": 0.25,
+         "width": 0.193
+        },
+        "verticalLayout": {
+         "x": 0.7,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 39295313,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonAssists": 1,
+         "seasonRating": 6.99
+        },
+        "firstName": "Yéremi",
+        "lastName": "Pino",
+        "nationalTeamId": 6720,
+        "rankings": null
+       },
+       {
+        "id": 706297,
+        "age": 29,
+        "name": "Jean-Philippe Mateta",
+        "positionId": 105,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "14",
+        "countryName": "France",
+        "countryCode": "FRA",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.87,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 26088254,
+        "performance": {
+         "seasonRating": 6
+        },
+        "firstName": "Jean-Philippe",
+        "lastName": "Mateta",
+        "nationalTeamId": 6723,
+        "rankings": null
+       }
+      ],
+      "lawka_ile": 0,
+      "nieobecni": [
+       {
+        "id": 664444,
+        "age": 28,
+        "name": "Takehiro Tomiyasu",
+        "countryName": "Japan",
+        "countryCode": "JPN",
+        "marketValue": 2533684,
+        "unavailability": {
+         "injuryId": 101,
+         "type": "injury",
+         "expectedReturn": "Doubtful"
+        },
+        "performance": {
+         "seasonRating": 6.28
+        },
+        "firstName": "Takehiro",
+        "lastName": "Tomiyasu",
+        "nationalTeamId": 6715
+       },
+       {
+        "id": 1187506,
+        "age": 23,
+        "name": "Chadi Riad",
+        "positionId": 1000,
+        "countryName": "Morocco",
+        "countryCode": "MAR",
+        "marketValue": 19933993,
+        "unavailability": {
+         "injuryId": 14,
+         "type": "injury",
+         "expectedReturn": "Late June 2027"
+        },
+        "performance": {
+         "seasonRating": 6.37
+        },
+        "firstName": "Chadi",
+        "lastName": "Riad",
+        "nationalTeamId": 6262
+       },
+       {
+        "id": 771294,
+        "age": 28,
+        "name": "Ismaïla Sarr",
+        "positionId": 1000,
+        "countryName": "Senegal",
+        "countryCode": "SEN",
+        "marketValue": 48798216,
+        "unavailability": {
+         "injuryId": 47,
+         "type": "injury",
+         "expectedReturn": "Late November 2026"
+        },
+        "firstName": "Ismaïla",
+        "lastName": "Sarr",
+        "nationalTeamId": 6395
+       }
+      ],
+      "trener": {
+       "id": 11238,
+       "age": 53,
+       "name": "Thomas Frank",
+       "countryName": "Denmark",
+       "countryCode": "DEN",
+       "firstName": "Thomas",
+       "lastName": "Frank",
+       "nationalTeamId": 8238,
+       "primaryTeamId": 9826,
+       "primaryTeamName": "Crystal Palace",
+       "usualPlayingPositionId": null,
+       "isCoach": true
+      }
+     },
+     "matchFacts_klucze": [
+      "matchId",
+      "highlights",
+      "playerOfTheMatch",
+      "events",
+      "infoBox",
+      "teamForm",
+      "poll",
+      "topPlayers",
+      "insights",
+      "topScorers",
+      "countryCode",
+      "preReview",
+      "QAData",
+      "matchInsightsConfig"
+     ],
+     "infoBox": {
+      "legInfo": null,
+      "Match Date": {
+       "utcTime": "2026-12-02T19:30:00.000Z",
+       "isDateCorrect": true
+      },
+      "Tournament": {
+       "id": 47,
+       "parentLeagueId": 47,
+       "link": "/leagues/47/overview/premier-league",
+       "leagueName": "Premier League",
+       "roundName": "13",
+       "round": "13"
+      },
+      "Stadium": {
+       "name": "Stamford Bridge",
+       "city": "London",
+       "country": "England",
+       "lat": 51.481711963,
+       "long": -0.190974623,
+       "capacity": 40044,
+       "surface": "grass"
+      },
+      "Referee": {
+       "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+       "text": "Thomas Kirk",
+       "countryCode": "ENG",
+       "country": "England",
+       "id": 1001069873,
+       "leagueId": 48,
+       "leagueName": "Championship",
+       "stats": [
+        {
+         "type": "matches",
+         "value": 34,
+         "valueType": "total"
+        },
+        {
+         "type": "yellowCards",
+         "value": 4.32,
+         "valueType": "perMatch",
+         "average": 3.81,
+         "total": 147,
+         "averageType": "above",
+         "fillPercentage": 64.25,
+         "averagePercentage": 50
+        },
+        {
+         "type": "redCards",
+         "value": 2,
+         "valueType": "total"
+        },
+        {
+         "type": "unknown",
+         "value": 1,
+         "valueType": "total"
+        },
+        {
+         "type": "penalties",
+         "value": 6,
+         "valueType": "total"
+        },
+        {
+         "type": "fouls",
+         "value": 21.94,
+         "valueType": "perMatch",
+         "average": 21.99,
+         "total": 746,
+         "averageType": "average",
+         "fillPercentage": 49.65,
+         "averagePercentage": 50
+        }
+       ]
+      },
+      "Attendance": null
+     },
+     "content_klucze": [
+      "matchFacts",
+      "liveticker",
+      "superlive",
+      "buzz",
+      "stats",
+      "playerStats",
+      "shotmap",
+      "weather",
+      "lineup",
+      "hasPlayoff",
+      "table",
+      "h2h",
+      "momentum",
+      "hasPassNetwork"
+     ],
+     "general": {
+      "matchId": "5795538",
+      "matchName": "Chelsea-vs-Crystal Palace_Wed, Dec 2, 2026, 19:30 UTC",
       "matchRound": "13",
       "teamColors": {
        "darkMode": {
-        "home": "#6bb5ea",
-        "away": "#004fc2"
+        "home": "#033cc1",
+        "away": "#E91D12"
        },
        "lightMode": {
-        "home": "#65b0e4",
-        "away": "#0333A0"
+        "home": "#051495",
+        "away": "#0055A5"
+       },
+       "fontDarkMode": {
+        "home": "rgba(255, 255, 255, 1.0)",
+        "away": "rgba(255, 255, 255, 1.0)"
+       },
+       "fontLightMode": {
+        "home": "rgba(255, 255, 255, 1.0)",
+        "away": "rgba(255, 255, 255, 1.0)"
+       }
+      },
+      "leagueId": 47,
+      "leagueName": "Premier League",
+      "leagueRoundName": "13",
+      "parentLeagueId": 47,
+      "countryCode": "ENG",
+      "homeTeam": {
+       "name": "Chelsea",
+       "id": 8455
+      },
+      "awayTeam": {
+       "name": "Crystal Palace",
+       "id": 9826
+      },
+      "coverageLevel": "lower",
+      "matchTimeUTC": "Wed, Dec 2, 2026, 19:30 UTC",
+      "matchTimeUTCDate": "2026-12-02T19:30:00.000Z",
+      "started": false,
+      "finished": false,
+      "gender": "male"
+     },
+     "header": {
+      "teams": [
+       {
+        "name": "Chelsea",
+        "id": 8455,
+        "score": 0,
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/8455_small.png",
+        "pageUrl": "/teams/8455/overview/chelsea"
+       },
+       {
+        "name": "Crystal Palace",
+        "id": 9826,
+        "score": 0,
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/9826_small.png",
+        "pageUrl": "/teams/9826/overview/crystal-palace"
+       }
+      ],
+      "status": {
+       "utcTime": "2026-12-02T19:30:00.000Z",
+       "numberOfHomeRedCards": 0,
+       "numberOfAwayRedCards": 0,
+       "halfs": {},
+       "started": false,
+       "cancelled": false,
+       "finished": false
+      },
+      "events": null
+     },
+     "tabela_jest": true,
+     "h2h_jest": true
+    },
+    "skad": "przeglądarka (api)"
+   }
+  },
+  {
+   "nasz": "Hull City – Nottingham Forest",
+   "event_id": "4bd9a6fe4abb6774b3e8700b3dbe8d00",
+   "start": "2026-12-02 20:30",
+   "fotmob_id": "5795540",
+   "fotmob": "Hull City – Nottingham Forest",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null,
+   "szczegoly": {
+    "requests": [
+     {
+      "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795540",
+      "kod": 401,
+      "typ": "application/json",
+      "rozmiar": 0,
+      "ms": 64
+     },
+     {
+      "url": "https://www.fotmob.com/api/matchDetails?matchId=5795540",
+      "kod": 404,
+      "typ": "",
+      "rozmiar": 0,
+      "ms": 11
+     }
+    ],
+    "przegladarka": {
+     "url": "https://www.fotmob.com/match/5795540",
+     "kod": 200,
+     "adres_koncowy": "https://www.fotmob.com/pl/match/5795540",
+     "tytul": "Hull vs Nottm Forest - na żywo, przewidywane ustawienie i statystyki H2H",
+     "naglowki_zapytan": [
+      {
+       "url": "https://www.fotmob.com/api/data/tvlisting?matchId=5795540&countryCode=PL&ids=",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795540",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS90dmxpc3Rpbmc/bWF0Y2hJZD01Nzk1NTQwJmNvdW50cnlD",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/vote?matchId=5795540",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795540",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS92b3RlP21hdGNoSWQ9NTc5NTU0MCIsImNvZGUiOjE3OTYx",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5795540&ccode3=POL",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795540",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaE9kZHM/bWF0Y2hJZD01Nzk1NTQwJmNjb2RlMz1Q",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5795540&language=en&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F47%2F5795540%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795540",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvbWF0Y2hJbnNpZ2h0cz9tYXRjaElkPTU3OTU1NDAmbGFuZ3VhZ2U9",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5795540&ccode3=POL&lang=en",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795540",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaE5ld3M/aWQ9NTc5NTU0MCZjY29kZTM9UE9MJmxh",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795540",
+       "naglowki": {
+        "sec-ch-ua-platform": "\"Windows\"",
+        "referer": "https://www.fotmob.com/match/5795540",
+        "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaERldGFpbHM/bWF0Y2hJZD01Nzk1NTQwIiwiY29k",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+        "accept-language": "pl-PL",
+        "sec-ch-ua-mobile": "?0"
+       }
+      }
+     ],
+     "odpowiedzi": [
+      {
+       "url": "https://www.fotmob.com/api/data/vote?matchId=5795540",
+       "kod": 200,
+       "rozmiar": 177
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5795540&language=en&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F47%2F5795540%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "kod": 200,
+       "rozmiar": 688
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795540",
+       "kod": 200,
+       "rozmiar": 47086
+      },
+      {
+       "url": "https://www.fotmob.com/api/translationmapping?locale=pl",
+       "kod": 200,
+       "rozmiar": 60374
+      },
+      {
+       "url": "https://www.fotmob.com/api/translationFile?locale=pl",
+       "kod": 200,
+       "rozmiar": 91802
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/tvlisting?matchId=5795540&countryCode=PL&ids=",
+       "kod": 200,
+       "rozmiar": 25
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5795540&ccode3=POL&lang=en",
+       "kod": 200,
+       "rozmiar": 470
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5795540&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 35
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5795540&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 35
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5795540&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 35
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/audio-live-stream?id=5795540&acceptLangs=pl-PL&userLang=en",
+       "kod": 200,
+       "rozmiar": 35
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5795540&ccode3=POL",
+       "kod": 307,
+       "rozmiar": 0
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/leagueDataForMatch?matchId=5795540&leagueId=47",
+       "kod": 200,
+       "rozmiar": 5906
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchOdds?matchId=5795540&ccode3=POL&bettingProvider=SuperBet_Poland",
+       "kod": 200,
+       "rozmiar": 3027
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/table?url=https%3A%2F%2Fdata.fotmob.com%2Ftables.ext.47.fot.gz&teams=%5B8667%2C10203%5D&parentLeagueId=47&selectedSeason=2026%2F2027&isCurrentSeason=true&includeForm=tr",
+       "kod": 200,
+       "rozmiar": 96274
+      },
+      {
+       "url": "https://www.fotmob.com/api/data/matchNews?id=5795540&ccode3=POL&lang=pl",
+       "kod": 200,
+       "rozmiar": 470
+      },
+      {
+       "url": "https://www.fotmob.com/api/matchInsights?matchId=5795540&language=pl&urlTemplate=https%3A%2F%2Fdata.fotmob.com%2Fgenerated-match-insights%2F47%2F5795540%2Fmatchinsights_%7Blang%7D.json&languages=en%2C",
+       "kod": 200,
+       "rozmiar": 841
+      }
+     ]
+    },
+    "dane": {
+     "lineup_klucze": [
+      "matchId",
+      "lineupType",
+      "source",
+      "availableFilters",
+      "homeTeam",
+      "awayTeam"
+     ],
+     "lineup_typ": "predicted",
+     "homeTeam": {
+      "formacja": "3-4-3",
+      "ocena": null,
+      "klucze": [
+       "id",
+       "name",
+       "formation",
+       "starters",
+       "coach",
+       "unavailable",
+       "averageStarterAge",
+       "totalStarterMarketValue"
+      ],
+      "wyjsciowi": [
+       {
+        "id": 1072068,
+        "age": 24,
+        "name": "Konstantinos Tzolakis",
+        "positionId": 11,
+        "usualPlayingPositionId": 0,
+        "shirtNumber": "19",
+        "countryName": "Greece",
+        "countryCode": "GRE",
+        "horizontalLayout": {
+         "x": 0.1,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.2
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.1,
+         "height": 0.2,
+         "width": 1
+        },
+        "marketValue": 27899117,
+        "performance": {
+         "seasonRating": 7.22
+        },
+        "firstName": "Konstantinos",
+        "lastName": "Tzolakis",
+        "nationalTeamId": 6383,
+        "rankings": null
+       },
+       {
+        "id": 410836,
+        "age": 33,
+        "name": "Semi Ajayi",
+        "positionId": 33,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "6",
+        "countryName": "Nigeria",
+        "countryCode": "NGA",
+        "horizontalLayout": {
+         "x": 0.357,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.357,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 1062508,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 7.08
+        },
+        "firstName": "Semi",
+        "lastName": "Ajayi",
+        "nationalTeamId": 6346,
+        "rankings": null
+       },
+       {
+        "id": 295062,
+        "age": 34,
+        "name": "John Egan",
+        "positionId": 35,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "15",
+        "countryName": "Ireland",
+        "countryCode": "IRL",
+        "horizontalLayout": {
+         "x": 0.357,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.357,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 1501418,
+        "performance": {
+         "seasonRating": 6.77
+        },
+        "firstName": "John",
+        "lastName": "Egan",
+        "nationalTeamId": 5791,
+        "rankings": null
+       },
+       {
+        "id": 1428427,
+        "age": 22,
+        "name": "Nobel Mendy",
+        "positionId": 37,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "32",
+        "countryName": "Senegal",
+        "countryCode": "SEN",
+        "horizontalLayout": {
+         "x": 0.357,
+         "y": 0.21,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.79,
+         "y": 0.357,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 24477308,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.99
+        },
+        "firstName": "Nobel",
+        "lastName": "Mendy",
+        "nationalTeamId": 6395,
+        "rankings": null
+       },
+       {
+        "id": 709148,
+        "age": 31,
+        "name": "Lewie Coyle",
+        "positionId": 72,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "2",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.613,
+         "y": 0.875,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.125,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.25
+        },
+        "marketValue": 3448140,
+        "performance": {
+         "seasonRating": 6.54
+        },
+        "firstName": "Lewie",
+        "lastName": "Coyle",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 807930,
+        "age": 27,
+        "name": "Regan Slater",
+        "positionId": 74,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "27",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.613,
+         "y": 0.625,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.375,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.25
+        },
+        "marketValue": 12857336,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonAssists": 2,
+         "seasonRating": 7.11
+        },
+        "firstName": "Regan",
+        "lastName": "Slater",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 280507,
+        "age": 32,
+        "name": "Matt Crooks",
+        "positionId": 76,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "25",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.613,
+         "y": 0.375,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.625,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.25
+        },
+        "marketValue": 1322290,
+        "performance": {
+         "seasonRating": 6.36
+        },
+        "firstName": "Matt",
+        "lastName": "Crooks",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 933635,
+        "age": 26,
+        "name": "Ryan Giles",
+        "positionId": 78,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "3",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.613,
+         "y": 0.125,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.875,
+         "y": 0.613,
+         "height": 0.2,
+         "width": 0.25
+        },
+        "marketValue": 15543918,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 6.55
+        },
+        "firstName": "Ryan",
+        "lastName": "Giles",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 1231090,
+        "age": 24,
+        "name": "Mohamed Belloumi",
+        "positionId": 103,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "10",
+        "countryName": "Algeria",
+        "countryCode": "ALG",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 22001269,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 3,
+         "seasonRating": 7.61
+        },
+        "firstName": "Mohamed",
+        "lastName": "Belloumi",
+        "nationalTeamId": 6317,
+        "rankings": null
+       },
+       {
+        "id": 509151,
+        "age": 30,
+        "name": "Oli McBurnie",
+        "positionId": 105,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "9",
+        "countryName": "Scotland",
+        "countryCode": "SCO",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 8880254,
+        "performance": {
+         "seasonGoals": 5,
+         "seasonAssists": 3,
+         "seasonRating": 7.19
+        },
+        "firstName": "Oli",
+        "lastName": "McBurnie",
+        "nationalTeamId": 8498,
+        "rankings": null
+       },
+       {
+        "id": 1272349,
+        "age": 24,
+        "name": "Elliot Stroud",
+        "positionId": 107,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "21",
+        "countryName": "Sweden",
+        "countryCode": "SWE",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.21,
+         "height": 0.25,
+         "width": 0.257
+        },
+        "verticalLayout": {
+         "x": 0.79,
+         "y": 0.87,
+         "height": 0.2,
+         "width": 0.29
+        },
+        "marketValue": 11271419,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 6.7
+        },
+        "firstName": "Elliot",
+        "lastName": "Stroud",
+        "nationalTeamId": 8520,
+        "rankings": null
+       }
+      ],
+      "lawka_ile": 0,
+      "nieobecni": [
+       {
+        "id": 1331703,
+        "age": 23,
+        "name": "Charlie Hughes",
+        "positionId": 1000,
+        "countryName": "England",
+        "countryCode": "ENG",
+        "marketValue": 14289518,
+        "unavailability": {
+         "injuryId": 47,
+         "type": "injury",
+         "expectedReturn": "Doubtful"
+        },
+        "firstName": "Charlie",
+        "lastName": "Hughes",
+        "nationalTeamId": 8491
+       },
+       {
+        "id": 538112,
+        "age": 31,
+        "name": "Matt Targett",
+        "positionId": 1000,
+        "countryName": "England",
+        "countryCode": "ENG",
+        "marketValue": 2419898,
+        "unavailability": {
+         "injuryId": 30,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
+        "firstName": "Matt",
+        "lastName": "Targett",
+        "nationalTeamId": 8491
+       },
+       {
+        "id": 1178514,
+        "age": 24,
+        "name": "Eliot Matazo",
+        "positionId": 1000,
+        "countryName": "Belgium",
+        "countryCode": "BEL",
+        "marketValue": 1702342,
+        "unavailability": {
+         "injuryId": 76,
+         "type": "injury",
+         "expectedReturn": "Early February 2027"
+        },
+        "firstName": "Eliot",
+        "lastName": "Matazo",
+        "nationalTeamId": 8263
+       },
+       {
+        "id": 915102,
+        "age": 31,
+        "name": "Hidemasa Morita",
+        "positionId": 1000,
+        "countryName": "Japan",
+        "countryCode": "JPN",
+        "marketValue": 4919003,
+        "unavailability": {
+         "injuryId": 87,
+         "type": "injury",
+         "expectedReturn": "Late November 2026"
+        },
+        "performance": {
+         "seasonRating": 6.28
+        },
+        "firstName": "Hidemasa",
+        "lastName": "Morita",
+        "nationalTeamId": 6715
+       },
+       {
+        "id": 956161,
+        "age": 24,
+        "name": "Joe Gelhardt",
+        "positionId": 1000,
+        "countryName": "England",
+        "countryCode": "ENG",
+        "marketValue": 17780768,
+        "unavailability": {
+         "injuryId": 87,
+         "type": "injury",
+         "expectedReturn": "Mid December 2026"
+        },
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.43
+        },
+        "firstName": "Joe",
+        "lastName": "Gelhardt",
+        "nationalTeamId": 8491
+       },
+       {
+        "id": 1203512,
+        "age": 23,
+        "name": "Tim Iroegbunam",
+        "positionId": 1000,
+        "countryName": "England",
+        "countryCode": "ENG",
+        "marketValue": 19665168,
+        "unavailability": {
+         "injuryId": 42,
+         "type": "injury",
+         "expectedReturn": "Late February 2027"
+        },
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 6.6
+        },
+        "firstName": "Tim",
+        "lastName": "Iroegbunam",
+        "nationalTeamId": 8491
+       }
+      ],
+      "trener": {
+       "id": 9012,
+       "age": 49,
+       "name": "Sergej Jakirović",
+       "countryName": "Bosnia and Herzegovina",
+       "countryCode": "BIH",
+       "firstName": "Sergej",
+       "lastName": "Jakirović",
+       "nationalTeamId": 10106,
+       "primaryTeamId": 8667,
+       "primaryTeamName": "Hull City",
+       "usualPlayingPositionId": null,
+       "isCoach": true
+      }
+     },
+     "awayTeam": {
+      "formacja": "3-4-2-1",
+      "ocena": null,
+      "klucze": [
+       "id",
+       "name",
+       "formation",
+       "starters",
+       "coach",
+       "unavailable",
+       "averageStarterAge",
+       "totalStarterMarketValue"
+      ],
+      "wyjsciowi": [
+       {
+        "id": 181069,
+        "age": 34,
+        "name": "Matz Sels",
+        "positionId": 11,
+        "usualPlayingPositionId": 0,
+        "shirtNumber": "26",
+        "countryName": "Belgium",
+        "countryCode": "BEL",
+        "horizontalLayout": {
+         "x": 0.1,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.1,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 2793591,
+        "performance": {
+         "seasonRating": 6.6
+        },
+        "firstName": "Matz",
+        "lastName": "Sels",
+        "nationalTeamId": 8263,
+        "rankings": null
+       },
+       {
+        "id": 1391209,
+        "age": 21,
+        "name": "Jair Cunha",
+        "positionId": 33,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "23",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.79,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.21,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 28459646,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 7.03
+        },
+        "firstName": "Jair",
+        "lastName": "Cunha",
+        "nationalTeamId": 8256,
+        "rankings": null
+       },
+       {
+        "id": 766611,
+        "age": 29,
+        "name": "Nikola Milenković",
+        "positionId": 35,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "31",
+        "countryName": "Serbia",
+        "countryCode": "SRB",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 33297876,
+        "performance": {
+         "seasonRating": 6.55
+        },
+        "firstName": "Nikola",
+        "lastName": "Milenković",
+        "nationalTeamId": 8205,
+        "rankings": null
+       },
+       {
+        "id": 1458711,
+        "age": 24,
+        "name": "Murillo",
+        "positionId": 37,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "5",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "horizontalLayout": {
+         "x": 0.292,
+         "y": 0.21,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.79,
+         "y": 0.292,
+         "height": 0.192,
+         "width": 0.29
+        },
+        "marketValue": 60479748,
+        "performance": {
+         "seasonAssists": 1,
+         "seasonRating": 7.16
+        },
+        "firstName": "",
+        "lastName": "Murillo",
+        "nationalTeamId": 8256,
+        "rankings": null
+       },
+       {
+        "id": 859282,
+        "age": 30,
+        "name": "Daniel Muñoz",
+        "positionId": 62,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "27",
+        "countryName": "Colombia",
+        "countryCode": "COL",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.875,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.125,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 22833323,
+        "performance": {
+         "seasonAssists": 2,
+         "seasonRating": 6.83
+        },
+        "firstName": "Daniel",
+        "lastName": "Muñoz",
+        "nationalTeamId": 8258,
+        "rankings": null
+       },
+       {
+        "id": 1107648,
+        "age": 24,
+        "name": "James McAtee",
+        "positionId": 64,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "24",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.625,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.375,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 26004881,
+        "performance": {
+         "seasonRating": 7.15
+        },
+        "firstName": "James",
+        "lastName": "McAtee",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 620027,
+        "age": 29,
+        "name": "Xaver Schlager",
+        "positionId": 66,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "21",
+        "countryName": "Austria",
+        "countryCode": "AUT",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.375,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.625,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 14714076,
+        "performance": {
+         "seasonAssists": 2,
+         "seasonRating": 6.98
+        },
+        "firstName": "Xaver",
+        "lastName": "Schlager",
+        "nationalTeamId": 8255,
+        "rankings": null
+       },
+       {
+        "id": 1078788,
+        "age": 25,
+        "name": "Neco Williams",
+        "positionId": 68,
+        "usualPlayingPositionId": 1,
+        "shirtNumber": "3",
+        "countryName": "Wales",
+        "countryCode": "WAL",
+        "horizontalLayout": {
+         "x": 0.485,
+         "y": 0.125,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.875,
+         "y": 0.485,
+         "height": 0.192,
+         "width": 0.25
+        },
+        "marketValue": 40469951,
+        "performance": {
+         "seasonGoals": 1,
+         "seasonRating": 7.07
+        },
+        "firstName": "Neco",
+        "lastName": "Williams",
+        "nationalTeamId": 5790,
+        "rankings": null
+       },
+       {
+        "id": 1082102,
+        "age": 25,
+        "name": "Igor Jesus",
+        "positionId": 84,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "11",
+        "countryName": "Brazil",
+        "countryCode": "BRA",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.7,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.3,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 27083983,
+        "performance": {
+         "seasonGoals": 2,
+         "seasonRating": 6.73
+        },
+        "firstName": "Igor",
+        "lastName": "Jesus",
+        "nationalTeamId": 8256,
+        "rankings": null
+       },
+       {
+        "id": 789502,
+        "age": 26,
+        "name": "Morgan Gibbs-White",
+        "positionId": 86,
+        "usualPlayingPositionId": 2,
+        "shirtNumber": "10",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.678,
+         "y": 0.3,
+         "height": 0.25,
+         "width": 0.193
+        },
+        "verticalLayout": {
+         "x": 0.7,
+         "y": 0.678,
+         "height": 0.192,
+         "width": 0.4
+        },
+        "marketValue": 75287104,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonAssists": 3,
+         "seasonRating": 7.43
+        },
+        "firstName": "Morgan",
+        "lastName": "Gibbs-White",
+        "nationalTeamId": 8491,
+        "rankings": null
+       },
+       {
+        "id": 1113903,
+        "age": 23,
+        "name": "Liam Delap",
+        "positionId": 105,
+        "usualPlayingPositionId": 3,
+        "shirtNumber": "19",
+        "countryName": "England",
+        "countryCode": "ENG",
+        "horizontalLayout": {
+         "x": 0.87,
+         "y": 0.5,
+         "height": 0.25,
+         "width": 0.192
+        },
+        "verticalLayout": {
+         "x": 0.5,
+         "y": 0.87,
+         "height": 0.192,
+         "width": 1
+        },
+        "marketValue": 48495989,
+        "performance": {
+         "seasonGoals": 3,
+         "seasonRating": 6.7
+        },
+        "firstName": "Liam",
+        "lastName": "Delap",
+        "nationalTeamId": 8491,
+        "rankings": null
+       }
+      ],
+      "lawka_ile": 0,
+      "nieobecni": [
+       {
+        "id": 1622290,
+        "age": 23,
+        "name": "Nicolò Savona",
+        "positionId": 1000,
+        "countryName": "Italy",
+        "countryCode": "ITA",
+        "marketValue": 19933993,
+        "unavailability": {
+         "injuryId": 14,
+         "type": "injury",
+         "expectedReturn": "Early December 2026"
+        },
+        "firstName": "Nicolò",
+        "lastName": "Savona",
+        "nationalTeamId": 8204
+       },
+       {
+        "id": 827315,
+        "age": 28,
+        "name": "Nicolás Domínguez",
+        "positionId": 1000,
+        "countryName": "Argentina",
+        "countryCode": "ARG",
+        "marketValue": 13495966,
+        "unavailability": {
+         "injuryId": 130,
+         "type": "injury",
+         "expectedReturn": "Early January 2027"
+        },
+        "performance": {
+         "seasonRating": 5.91
+        },
+        "firstName": "Nicolás",
+        "lastName": "Domínguez",
+        "nationalTeamId": 6706
+       }
+      ],
+      "trener": {
+       "id": 43009,
+       "age": 52,
+       "name": "Oliver Glasner",
+       "countryName": "Austria",
+       "countryCode": "AUT",
+       "firstName": "Oliver",
+       "lastName": "Glasner",
+       "nationalTeamId": 8255,
+       "primaryTeamId": 10203,
+       "primaryTeamName": "Nottingham Forest",
+       "usualPlayingPositionId": null,
+       "isCoach": true
+      }
+     },
+     "matchFacts_klucze": [
+      "matchId",
+      "highlights",
+      "playerOfTheMatch",
+      "events",
+      "infoBox",
+      "teamForm",
+      "poll",
+      "topPlayers",
+      "insights",
+      "topScorers",
+      "countryCode",
+      "preReview",
+      "QAData",
+      "matchInsightsConfig"
+     ],
+     "infoBox": {
+      "legInfo": null,
+      "Match Date": {
+       "utcTime": "2026-12-02T19:30:00.000Z",
+       "isDateCorrect": true
+      },
+      "Tournament": {
+       "id": 47,
+       "parentLeagueId": 47,
+       "link": "/leagues/47/overview/premier-league",
+       "leagueName": "Premier League",
+       "roundName": "13",
+       "round": "13"
+      },
+      "Stadium": {
+       "name": "MKM Stadium",
+       "city": "Hull",
+       "country": "England",
+       "lat": 53.746239635,
+       "long": -0.367639661,
+       "capacity": 25586,
+       "surface": "grass"
+      },
+      "Referee": {
+       "imgUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/eng.png",
+       "text": "Craig Pawson",
+       "countryCode": "ENG",
+       "country": "England",
+       "id": 1001071314,
+       "leagueId": 47,
+       "leagueName": "Premier League",
+       "stats": [
+        {
+         "type": "matches",
+         "value": 42,
+         "valueType": "total"
+        },
+        {
+         "type": "yellowCards",
+         "value": 3.55,
+         "valueType": "perMatch",
+         "average": 3.88,
+         "total": 149,
+         "averageType": "below",
+         "fillPercentage": 31.2,
+         "averagePercentage": 50
+        },
+        {
+         "type": "redCards",
+         "value": 5,
+         "valueType": "total"
+        },
+        {
+         "type": "unknown",
+         "value": 1,
+         "valueType": "total"
+        },
+        {
+         "type": "penalties",
+         "value": 11,
+         "valueType": "total"
+        },
+        {
+         "type": "fouls",
+         "value": 22.24,
+         "valueType": "perMatch",
+         "average": 21.99,
+         "total": 934,
+         "averageType": "average",
+         "fillPercentage": 52.8,
+         "averagePercentage": 50
+        }
+       ]
+      },
+      "Attendance": null
+     },
+     "content_klucze": [
+      "matchFacts",
+      "liveticker",
+      "superlive",
+      "buzz",
+      "stats",
+      "playerStats",
+      "shotmap",
+      "weather",
+      "lineup",
+      "hasPlayoff",
+      "table",
+      "h2h",
+      "momentum",
+      "hasPassNetwork"
+     ],
+     "general": {
+      "matchId": "5795540",
+      "matchName": "Hull City-vs-Nottingham Forest_Wed, Dec 2, 2026, 19:30 UTC",
+      "matchRound": "13",
+      "teamColors": {
+       "darkMode": {
+        "home": "#fd9416",
+        "away": "#C8102E"
+       },
+       "lightMode": {
+        "home": "#ED8B00",
+        "away": "#C8102E"
        },
        "fontDarkMode": {
         "home": "rgba(29, 29, 29, 1.0)",
@@ -1046,16 +3849,16 @@
       "parentLeagueId": 47,
       "countryCode": "ENG",
       "homeTeam": {
-       "name": "Coventry City",
-       "id": 8669
+       "name": "Hull City",
+       "id": 8667
       },
       "awayTeam": {
-       "name": "Ipswich Town",
-       "id": 9902
+       "name": "Nottingham Forest",
+       "id": 10203
       },
       "coverageLevel": "lower",
-      "matchTimeUTC": "Tue, Dec 1, 2026, 20:00 UTC",
-      "matchTimeUTCDate": "2026-12-01T20:00:00.000Z",
+      "matchTimeUTC": "Wed, Dec 2, 2026, 19:30 UTC",
+      "matchTimeUTCDate": "2026-12-02T19:30:00.000Z",
       "started": false,
       "finished": false,
       "gender": "male"
@@ -1063,22 +3866,22 @@
      "header": {
       "teams": [
        {
-        "name": "Coventry City",
-        "id": 8669,
+        "name": "Hull City",
+        "id": 8667,
         "score": 0,
-        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/8669_small.png",
-        "pageUrl": "/teams/8669/overview/coventry-city"
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/8667_small.png",
+        "pageUrl": "/teams/8667/overview/hull-city"
        },
        {
-        "name": "Ipswich Town",
-        "id": 9902,
+        "name": "Nottingham Forest",
+        "id": 10203,
         "score": 0,
-        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/9902_small.png",
-        "pageUrl": "/teams/9902/overview/ipswich-town"
+        "imageUrl": "https://images.fotmob.com/image_resources/logo/teamlogo/10203_small.png",
+        "pageUrl": "/teams/10203/overview/nottingham-forest"
        }
       ],
       "status": {
-       "utcTime": "2026-12-01T20:00:00.000Z",
+       "utcTime": "2026-12-02T19:30:00.000Z",
        "numberOfHomeRedCards": 0,
        "numberOfAwayRedCards": 0,
        "halfs": {},
@@ -1091,12 +3894,458 @@
      "tabela_jest": true,
      "h2h_jest": true
     },
-    "skad": "requests"
+    "skad": "przeglądarka (api)"
    }
+  },
+  {
+   "nasz": "Manchester City – Leeds United",
+   "event_id": "10abd18165c999264777913e42c9f96c",
+   "start": "2026-12-02 20:30",
+   "fotmob_id": "5795542",
+   "fotmob": "Manchester City – Leeds United",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Liverpool – Sunderland",
+   "event_id": "9629fcc970336d106d144eaa25cec853",
+   "start": "2026-12-02 20:30",
+   "fotmob_id": "5795541",
+   "fotmob": "Liverpool – Sunderland",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Rangers – Dundee United",
+   "event_id": "2c868cbc5ef5fabd6638a2dc7a6793ad",
+   "start": "2026-12-02 20:45",
+   "fotmob_id": "5793992",
+   "fotmob": "Rangers – Dundee United",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Falkirk F.C. – Motherwell",
+   "event_id": "6bbd6c8baf615e39ee6c6479013f362c",
+   "start": "2026-12-02 20:45",
+   "fotmob_id": "5793989",
+   "fotmob": "Falkirk – Motherwell",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Hearts – Aberdeen",
+   "event_id": "cbb3c0c95270a50d3d52f67257c45ca1",
+   "start": "2026-12-02 20:45",
+   "fotmob_id": "5793990",
+   "fotmob": "Heart of Midlothian – Aberdeen",
+   "zgodnosc": 0.945,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Dundee FC – Celtic",
+   "event_id": "3c67cd0664aafabdbc26a8b8d82fd467",
+   "start": "2026-12-02 20:45",
+   "fotmob_id": "5793988",
+   "fotmob": "Dundee FC – Celtic",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Kilmarnock – Hibernian",
+   "event_id": "c73d88d24c0f7e5dd9cae7ab6ec9867a",
+   "start": "2026-12-02 20:45",
+   "fotmob_id": "5793991",
+   "fotmob": "Kilmarnock – Hibernian",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "St Johnstone – St Mirren",
+   "event_id": "df0d05d99ce3261396e40d8c8a8968f3",
+   "start": "2026-12-02 20:45",
+   "fotmob_id": "5793993",
+   "fotmob": "St. Johnstone – St. Mirren",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Bournemouth – Brighton and Hove Albion",
+   "event_id": "28546d4aefd5efb320c2d2ceee11b66d",
+   "start": "2026-12-02 21:15",
+   "fotmob_id": "5795535",
+   "fotmob": "AFC Bournemouth – Brighton & Hove Albion",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Brentford – Arsenal",
+   "event_id": "5f5235df01a384e23ff224101ff175e1",
+   "start": "2026-12-02 21:15",
+   "fotmob_id": "5795537",
+   "fotmob": "Brentford – Arsenal",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Newcastle United – Manchester United",
+   "event_id": "0c405290d0f977236962e55ba90c2c04",
+   "start": "2026-12-02 21:15",
+   "fotmob_id": "5795543",
+   "fotmob": "Newcastle United – Manchester United",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Aston Villa – Everton",
+   "event_id": "2198fb9aab762e9e1c8c6af4113a1d31",
+   "start": "2026-12-02 21:15",
+   "fotmob_id": "5795536",
+   "fotmob": "Aston Villa – Everton",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Barcelona – Atlético Madrid",
+   "event_id": "b8a455b28ca30fd95640228161c7c5c5",
+   "start": "2026-12-02 21:30",
+   "fotmob_id": "5868237",
+   "fotmob": "Barcelona – Atlético Madrid",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "New England Revolution – Philadelphia Union",
+   "event_id": "4e268555616b85f94cede3ec3c3f855c",
+   "start": "2026-12-03 01:00",
+   "fotmob_id": "6833996",
+   "fotmob": "New England Revolution – Philadelphia Union",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Bahia – Atletico Mineiro",
+   "event_id": "78e59dc78684b1b59d153bde56710ba3",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103742",
+   "fotmob": "Bahia – Atlético-MG",
+   "zgodnosc": 0.741,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Atletico Paranaense – Sao Paulo",
+   "event_id": "cb5725273f12840cd6f8ecc7ac1db23b",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103741",
+   "fotmob": "Athletico Paranaense – São Paulo",
+   "zgodnosc": 0.974,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Santos – Botafogo",
+   "event_id": "daee481cabfc5ccc30c777d18e2bda08",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103736",
+   "fotmob": "Santos – Botafogo",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Bragantino-SP – Fluminense",
+   "event_id": "165493c8f1e4f0499e1e4ce2586cdd08",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103738",
+   "fotmob": "RB Bragantino – Fluminense",
+   "zgodnosc": 0.987,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Flamengo – Chapecoense",
+   "event_id": "b7cfd6b3b43668980874ccc787032ae2",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103734",
+   "fotmob": "Flamengo – Chapecoense",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Remo – Corinthians",
+   "event_id": "6e655b12fa409ea135d7e114cd7aec55",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103743",
+   "fotmob": "Remo – Corinthians",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Palmeiras – Coritiba",
+   "event_id": "2feedbf9bb8b37087910d1a2b6037955",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103737",
+   "fotmob": "Palmeiras – Coritiba",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Cruzeiro – Internacional",
+   "event_id": "cc7fce6d5621c8f33842c205d48da2ae",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103739",
+   "fotmob": "Cruzeiro – Internacional",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Grêmio – Mirassol",
+   "event_id": "6d6c976ccb5f9c3e83ca1d91fca1ac17",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103740",
+   "fotmob": "Grêmio – Mirassol",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Vasco da Gama – Vitoria",
+   "event_id": "f4e844987778d578b937092566e91229",
+   "start": "2026-12-03 01:30",
+   "fotmob_id": "5103735",
+   "fotmob": "Vasco da Gama – Vitória",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "St. Louis City SC – Los Angeles FC",
+   "event_id": "3774e9d166bf244dff3b36a77d128780",
+   "start": "2026-12-03 02:30",
+   "fotmob_id": "6833997",
+   "fotmob": "St. Louis City – Los Angeles FC",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "Toluca – Cruz Azul",
+   "event_id": "6faaa0ef79c0f190b583f11f7df6181b",
+   "start": "2026-12-03 03:00",
+   "fotmob_id": "1000022861",
+   "fotmob": "Toluca – Cruz Azul",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
+  },
+  {
+   "nasz": "San Jose Earthquakes – Houston Dynamo",
+   "event_id": "a6702828a0bbc145fc7bbe318f0896a5",
+   "start": "2026-12-03 04:00",
+   "fotmob_id": "6833998",
+   "fotmob": "San Jose Earthquakes – Houston Dynamo FC",
+   "zgodnosc": 1.0,
+   "odwrocone": false,
+   "url": null
   }
  ],
  "niedopasowane": [],
- "requests_dziala": true,
- "meczow": 140,
- "sekund": 0
+ "requests_dziala": false,
+ "przegladarka": {
+  "url": "https://www.fotmob.com/?date=20261202",
+  "kod": 200,
+  "adres_koncowy": "https://www.fotmob.com/?date=20261202",
+  "tytul": "FotMob - Football Live Scores",
+  "naglowki_zapytan": [
+   {
+    "url": "https://www.fotmob.com/api/data/audio-matches",
+    "naglowki": {
+     "sec-ch-ua-platform": "\"Windows\"",
+     "referer": "https://www.fotmob.com/?date=20261202",
+     "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9hdWRpby1tYXRjaGVzIiwiY29kZSI6MTc5NjE5ODQyNzMy",
+     "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+     "accept-language": "pl-PL",
+     "sec-ch-ua-mobile": "?0"
+    }
+   },
+   {
+    "url": "https://www.fotmob.com/api/data/inactiveLeagues",
+    "naglowki": {
+     "sec-ch-ua-platform": "\"Windows\"",
+     "referer": "https://www.fotmob.com/?date=20261202",
+     "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9pbmFjdGl2ZUxlYWd1ZXMiLCJjb2RlIjoxNzk2MTk4NDI3",
+     "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+     "accept-language": "pl-PL",
+     "sec-ch-ua-mobile": "?0"
+    }
+   },
+   {
+    "url": "https://www.fotmob.com/api/data/allLeagues?locale=en",
+    "naglowki": {
+     "sec-ch-ua-platform": "\"Windows\"",
+     "referer": "https://www.fotmob.com/?date=20261202",
+     "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9hbGxMZWFndWVzP2xvY2FsZT1lbiIsImNvZGUiOjE3OTYx",
+     "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+     "accept-language": "pl-PL",
+     "sec-ch-ua-mobile": "?0"
+    }
+   },
+   {
+    "url": "https://www.fotmob.com/api/data/allLeagues?locale=en&country=POL",
+    "naglowki": {
+     "sec-ch-ua-platform": "\"Windows\"",
+     "referer": "https://www.fotmob.com/?date=20261202",
+     "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9hbGxMZWFndWVzP2xvY2FsZT1lbiZjb3VudHJ5PVBPTCIs",
+     "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+     "accept-language": "pl-PL",
+     "sec-ch-ua-mobile": "?0"
+    }
+   },
+   {
+    "url": "https://www.fotmob.com/api/data/liveTvChannels?countryCode=PL&ids=",
+    "naglowki": {
+     "sec-ch-ua-platform": "\"Windows\"",
+     "referer": "https://www.fotmob.com/?date=20261202",
+     "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9saXZlVHZDaGFubmVscz9jb3VudHJ5Q29kZT1QTCZpZHM9",
+     "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+     "accept-language": "pl-PL",
+     "sec-ch-ua-mobile": "?0"
+    }
+   },
+   {
+    "url": "https://www.fotmob.com/api/data/matches?date=20261202&timezone=Europe%2FWarsaw&ccode3=POL&includeNextDayLateNight=true",
+    "naglowki": {
+     "sec-ch-ua-platform": "\"Windows\"",
+     "referer": "https://www.fotmob.com/?date=20261202",
+     "x-mas": "eyJib2R5Ijp7InVybCI6Ii9hcGkvZGF0YS9tYXRjaGVzP2RhdGU9MjAyNjEyMDImdGltZXpvbmU9RXVy",
+     "sec-ch-ua": "\"HeadlessChrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+     "accept-language": "pl-PL",
+     "sec-ch-ua-mobile": "?0"
+    }
+   }
+  ]
+ },
+ "przegladarka_odpowiedzi": [
+  {
+   "url": "https://www.fotmob.com/api/data/audio-matches",
+   "kod": 200,
+   "rozmiar": 5743
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/inactiveLeagues",
+   "kod": 200,
+   "rozmiar": 1033
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/allLeagues?locale=en",
+   "kod": 200,
+   "rozmiar": 86141
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/allLeagues?locale=en&country=POL",
+   "kod": 200,
+   "rozmiar": 86164
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/liveTvChannels?countryCode=PL&ids=",
+   "kod": 200,
+   "rozmiar": 5294
+  },
+  {
+   "url": "https://www.fotmob.com/api/trendingnews?lang=en&ccode3=POL",
+   "kod": 200,
+   "rozmiar": 2655
+  },
+  {
+   "url": "https://www.fotmob.com/api/promo?country=POL",
+   "kod": 200,
+   "rozmiar": 0
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/leagueOfTheWeek?id=47",
+   "kod": 200,
+   "rozmiar": 37
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/leagueOfTheWeek?id=196",
+   "kod": 200,
+   "rozmiar": 37
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/leagueOfTheWeek?id=42",
+   "kod": 200,
+   "rozmiar": 37
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/leagueOfTheWeek?id=54",
+   "kod": 200,
+   "rozmiar": 37
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/leagueOfTheWeek?id=87",
+   "kod": 200,
+   "rozmiar": 37
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/leagueOfTheWeek?id=55",
+   "kod": 200,
+   "rozmiar": 37
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/table?url=http%3A%2F%2Fdata.fotmob.com%2Ftables.ext.47.fot.gz&teams=%5Bnull%2Cnull%5D&parentLeagueId=47&isCurrentSeason=true&includeForm=true",
+   "kod": 200,
+   "rozmiar": 96255
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/table?url=http%3A%2F%2Fdata.fotmob.com%2Ftables.ext.42.fot.gz&teams=%5Bnull%2Cnull%5D&parentLeagueId=42&isCurrentSeason=true&includeForm=true",
+   "kod": 200,
+   "rozmiar": 169419
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/table?url=http%3A%2F%2Fdata.fotmob.com%2Ftables.ext.196.fot.gz&teams=%5Bnull%2Cnull%5D&parentLeagueId=196&isCurrentSeason=true&includeForm=true",
+   "kod": 200,
+   "rozmiar": 88110
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/table?url=http%3A%2F%2Fdata.fotmob.com%2Ftables.ext.87.fot.gz&teams=%5Bnull%2Cnull%5D&parentLeagueId=87&isCurrentSeason=true&includeForm=true",
+   "kod": 200,
+   "rozmiar": 94738
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/table?url=http%3A%2F%2Fdata.fotmob.com%2Ftables.ext.54.fot.gz&teams=%5Bnull%2Cnull%5D&parentLeagueId=54&isCurrentSeason=true&includeForm=true",
+   "kod": 200,
+   "rozmiar": 86970
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/matches?date=20261202&timezone=Europe%2FWarsaw&ccode3=POL&includeNextDayLateNight=true",
+   "kod": 200,
+   "rozmiar": 71884
+  },
+  {
+   "url": "https://www.fotmob.com/api/data/tltable?leagueId=47&teams=%5Bnull%2Cnull%5D",
+   "kod": 200,
+   "rozmiar": 96325
+  }
+ ],
+ "meczow": 148,
+ "sekund": 36
 }
