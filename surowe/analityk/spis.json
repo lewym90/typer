@@ -1,14 +1,14 @@
 {
- "czas": "2026-12-01 08:00 UTC",
+ "czas": "2026-12-02 08:00 UTC",
  "wersja": "analityk-1",
  "nasze": {
-  "pilka": 1,
+  "pilka": 30,
   "tenis": 0,
   "walki": 0
  },
  "zrodla": {
   "ufcstats": {
-   "sekund": 14,
+   "sekund": 8,
    "blad": null,
    "start": [
     200,
@@ -20,12 +20,12 @@
    "zawodnicy_ze_statystykami": 0
   },
   "sofascore": {
-   "sekund": 6,
+   "sekund": 7,
    "blad": null,
    "tryb": null,
    "pilka": {
     "dopasowane": 0,
-    "niedopasowane": 1
+    "niedopasowane": 30
    },
    "tenis": {
     "dopasowane": 0,
@@ -37,30 +37,42 @@
    }
   },
   "fotmob": {
-   "sekund": 0,
+   "sekund": 36,
    "blad": null,
-   "requests": true,
-   "meczow": 140,
-   "dopasowane": 1,
+   "requests": false,
+   "meczow": 148,
+   "dopasowane": 30,
    "niedopasowane": 0,
    "szczegoly": [
-    "requests"
+    "przeglądarka (api)",
+    "przeglądarka (api)",
+    "przeglądarka (api)"
    ]
   },
   "transfermarkt": {
-   "sekund": 1,
+   "sekund": 2,
    "blad": null,
    "start": [
     200
    ],
    "kluby": [
     [
-     "coventry-city",
+     "real-sociedad-san-sebastian",
      200,
-     1
+     2
     ],
     [
-     "ipswich-town",
+     "real-madrid",
+     200,
+     4
+    ],
+    [
+     "-tm",
+     200,
+     0
+    ],
+    [
+     "unbekannt",
      200,
      0
     ]
@@ -69,5 +81,5 @@
  },
  "ip": "188.68.247.201",
  "przegladarka": "ok",
- "sekund": 31
+ "sekund": 63
 }
