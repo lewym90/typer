@@ -1,4 +1,4 @@
-# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 86)
+# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 88)
 
 Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na innym koncie. Przeczytaj go w całości przed pierwszą zmianą.
 
@@ -68,6 +68,7 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 
 - **86**: nocne zbieranie HISTORII kursów z OddsPortal z polskiego IP (serwer): `typer/oddsportal_vps.py` (pobierany przy każdym kroku), `kursy_vps._oddsportal_cron` (wersja 87: 0:15–6:30, kroki po 40 min jeden za drugim, nice 19 – najniższy priorytet procesora; najpierw sezon 2024/25 wszystkich 20 lig, potem starsze; osobne środowisko /opt/typer/op z OddsHarvester, nie rusza /opt/typer/pw). Najpierw rozpoznanie: które firmy widać z Polski → `surowe/oddsportal/rozpoznanie.json`; jeśli ≥3 firmy – zbiera 20 lig × 3 sezony (egzotyczne, gdzie Niespodzianki znajdują błędy + kontrolne) → `docs/data/archiwum/oddsportal/<liga>_<sezon>.json.gz` (kursy 1X2 każdej firmy + wynik). Stan i błędy: `surowe/oddsportal/stan.json`. Cel: sprawdzić reguły Niespodzianek na latach danych zamiast 62 dni. Z chmury (USA) OddsPortal pokazuje tylko BetMGM/bet365.us.
 
+- **88**: porządki w wyglądzie: bez pustego pasa u góry (`:root{padding:0}`), dolny pasek przyklejony (`min-height:100dvh`, `nav{bottom:0}`), krótka stopka; Niespodzianki: krótki wstęp → Kupon dnia (`kuponDnia()`, wspólny z zakładką Kupon) → typy (piłka + koszykówka razem) → Wcześniej dziś → Wyniki (historia zwinięta); zakładka Kupon: Kupon dnia na górze, pod nim kupon użytkownika; pulpit: krótkie tytuły (Pewne / Value / Kupon dnia → Niespodzianki), „Piłka”; skrócone opisy Value; kwoty bez łamania wiersza. Właściciel chce: schludnie, mało tekstu, nic zbędnego.
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.
 - Reguła „Pinnacle-edge” (polski kurs poranny na 1X2/podwójną szansę ≥10% nad uczciwym Pinnacle): ROI **+14%** (90% przedział +4…+24%) na 1086 zakładach; przy ≥15%: +29% na 486. Najmocniej przy kursach 3,2–5.

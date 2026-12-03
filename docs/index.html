@@ -338,6 +338,28 @@ nav button[aria-selected="true"]{color:#fff;background:linear-gradient(180deg,#F
 .menu button{display:block;width:100%;text-align:left;padding:14px 4px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font-size:16px;font-weight:600;cursor:pointer}
 .szuk{width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:#15151a}
 @media (min-width:1100px){.hero2{margin:0;border-radius:18px}#view>.pan,#view>.modul,#view>.tyt,#view>.sporty2,#view>.hero2{grid-column:1/-1}}
+
+/* wersja 88: porządki wyglądu */
+:root{padding:0}                                   /* odstęp od notcha daje już nagłówek – bez podwójnej pustej belki u góry */
+html,body{min-height:100%}
+body{min-height:100vh;min-height:100dvh}
+.wrap{min-height:100vh;min-height:100dvh}
+nav{bottom:0!important}
+footer{text-align:center;margin:22px 4px 0;font-size:11.5px}
+.hero .top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text2)}
+.lead{font-size:14px;color:var(--text2);margin:4px 2px 12px;line-height:1.45}
+.kd{border:1.5px solid rgba(255,62,50,.75);border-radius:16px;padding:12px 14px;margin:0 0 12px;background:linear-gradient(135deg,rgba(255,62,50,.22),rgba(20,20,26,.95) 60%)}
+.kd-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.kd-h span{font:800 15px var(--num);text-transform:uppercase;letter-spacing:.02em}
+.kd-h b{font:800 26px var(--num);color:#fff}
+.kd-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+.kd-r small{display:block;color:var(--text2);font-size:12px}
+.kd-r b{display:block;font-size:15px}
+.kd-r em{font:700 18px var(--num);font-style:normal}
+.kd-s{font-size:12px;color:var(--text2);margin-top:6px}
+b.pos{color:var(--win)} b.neg{color:var(--loss)}
+details summary{cursor:pointer;color:var(--text2);font-size:13.5px;padding:8px 0}
+b.pos,b.neg{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -349,7 +371,7 @@ nav button[aria-selected="true"]{color:#fff;background:linear-gradient(180deg,#F
   </div></header>
   <div id="demo"></div>
   <main id="view"></main>
-  <footer>Tylko dla osób pełnoletnich. Program liczy prawdopodobieństwa – nie daje pewnych typów. Graj tylko kwotami, których stratę możesz spokojnie przyjąć. Pomoc przy problemach z hazardem: 801 889 880.</footer>
+  <footer>18+ · Graj odpowiedzialnie · Pomoc: 801 889 880</footer>
 </div>
 
 <nav><div class="in" role="tablist">
@@ -403,7 +425,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 87;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 88;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -770,7 +792,7 @@ function valueSportu(sp){ return sp === 'pilka' ? ((S.dzis||{}).value || []) : (
 /* ---------- PIŁKA: karty ---------- */
 const kartaPewna = (sp, m, nr) => sp === 'pilka' ? kartaPewnaPilka(m, nr) : kartaInne(m, nr, sp);
 const kartaValue = (sp, v) => sp === 'pilka' ? kartaValuePilka(v) : kartaValueInne(v, sp);
-const OPIS_VALUE = `<p class="note" style="margin:4px">Value = najlepszy kurs polskich bukmacherów (STS, Fortuna, Superbet, Betclic) co najmniej 10% wyższy od uczciwego kursu z Pinnacle/Betfair (albo mniej, gdy model ocenia różnicę jako prawdziwy błąd bukmachera – test: 346 typów, +24%), tylko na wynik meczu i podwójną szansę, przy kursie do 5. W archiwum 63 dni taka reguła dała +14% na 1086 zakładach, ale to nadal nie gwarancja: graj rano, bo kursy szybko się wyrównują. Liczona od razu po pobraniu kursów (rano przed wiadomością i przy każdym odświeżeniu). Testy: przewagę dawało granie po <b style="color:var(--text)">najlepszym kursie</b> spośród wielu bukmacherów (piłka +5,6% na 3 188 zakładach, tenis +5,9% na 4 343). Podatek 12% zjada taką przewagę, więc w Ustawieniach zaznaczysz, u kogo go płacisz.</p>`;
+const OPIS_VALUE = `<p class="lead">Najlepszy kurs polskich bukmacherów wyraźnie wyższy niż uczciwy (Pinnacle). Tylko zwycięzca meczu. Graj od razu – kursy szybko spadają.</p>`;
 
 /* ---------- NOWY WYGLĄD: wspólne klocki kart ---------- */
 const NAZWA_KR = {pilka:'Piłka', tenis:'Tenis', walki:'Walki'};
@@ -1077,7 +1099,7 @@ function sekcjaKursowPL(){
   const td = k.typy_dnia, c = k.clv_typy_dnia, cv = k.clv_value;
   if(!(td && td.n) && !(c && c.n) && !(cv && cv.n)) return '';
   let h = `<section class="sekcja"><h2>Kursy polskich bukmacherów</h2>`;
-  if(td && td.n) h += `<div class="wiersz" style="border-top:0;padding-top:0"><div class="g"><span>Typy dnia – wynik przy 10 zł na typ</span><b class="${td.zysk_10zl >= 0 ? 'pos' : 'neg'}">${td.zysk_10zl >= 0 ? '+' : ''}${num(td.zysk_10zl)} zł</b></div><div class="d"><span>${td.trafione} z ${td.n} weszło · średni kurs ${num(td.sredni_kurs)}</span><span>najlepszy kurs z rana</span></div></div>`;
+  if(td && td.n) h += `<div class="wiersz" style="border-top:0;padding-top:0"><div class="g"><span>Typy dnia (10 zł na typ)</span><b class="${td.zysk_10zl >= 0 ? 'pos' : 'neg'}">${td.zysk_10zl >= 0 ? '+' : ''}${num(td.zysk_10zl)} zł</b></div><div class="d"><span>${td.trafione} z ${td.n} weszło · średni kurs ${num(td.sredni_kurs)}</span><span>najlepszy kurs z rana</span></div></div>`;
   const wc = (nazwa, x) => x && x.n ? `<div class="wiersz"><div class="g"><span>${nazwa}</span><b class="${x.srednio >= 0 ? 'pos' : 'neg'}">${sgn(x.srednio)}</b></div><div class="d"><span>${x.n} typów · kurs spadł (rynek za typem) w ${pct(x.w_strone_typu)}, wzrósł w ${pct(x.przeciw)}</span><span>rano vs przed meczem</span></div></div>` : '';
   h += wc('Typy dnia: kurs rano wobec kursu przed meczem', c) + wc('Value: kurs rano wobec kursu przed meczem', cv);
   return h + `<p class="note" style="margin-top:8px">Dodatni wynik = po wysłaniu typu kurs spadł, czyli rynek poszedł w stronę typu – grając rano, brałeś lepszy kurs niż później.</p></section>`;
@@ -1134,7 +1156,7 @@ function glowneListy(){
 }
 function widokValue(){
   const f = store.get('flt', 'wszystkie');
-  let h = chipy('flt', true) + `<p class="lead">Kurs bukmachera wyższy od uczciwego (wyliczonego z Pinnacle i giełdy Betfair, w KSW – ze średniej polskich bukmacherów). Na dłuższą metę tylko takie zakłady mogą zarabiać, ale każdy pojedynczy może przegrać.</p>`;
+  let h = chipy('flt', true) + `<p class="lead">Kurs wyższy niż uczciwy – na dłuższą metę na plus, pojedynczy typ może przegrać.</p>`;
   if(S.dzis && S.dzis.blad) h += `<div class="banner">${esc(S.dzis.blad)}</div>`;
   let lista;
   if(f === 'wszystkie'){ const g = glowneListy(); lista = (g ? g.val.slice() : SPORTY.flatMap(([sp]) => valueSportu(sp).map(v => [sp, v]))).sort((a,b) => (b[1].ev || 0) - (a[1].ev || 0)); }
@@ -1745,7 +1767,7 @@ const SK = () => (CEN || {}).skutecznosc_30 || {};
 const SEKCJE_P = {hero:'Grafika i sporty', moduly:'Pewne, Value, Kupon, Analiza', alerty:'Alerty', live:'Na żywo', dziennik:'Dziennik', kondycja:'Kondycja programu', raport:'Raport dnia'};
 const kolPulpitu = () => { const o = store.get('pulpitKol', null) || Object.keys(SEKCJE_P); return [...o.filter(k => SEKCJE_P[k]), ...Object.keys(SEKCJE_P).filter(k => !o.includes(k))]; };
 function sekHero(){
-  const tl = [['pilka','s-pilka.webp','⚽','Piłka nożna',''],['tenis','s-tenis.webp','🎾','Tenis',''],['walki','s-mma.webp','🥊','MMA','mma'],['walki','s-ksw.webp','🥋','KSW','ksw'],['walki','s-boks.webp','🥊','Boks','boks']];
+  const tl = [['pilka','s-pilka.webp','⚽','Piłka',''],['tenis','s-tenis.webp','🎾','Tenis',''],['walki','s-mma.webp','🥊','MMA','mma'],['walki','s-ksw.webp','🥋','KSW','ksw'],['walki','s-boks.webp','🥊','Boks','boks']];
   return `<div class="hero2">${IMG('hero.webp')}<div class="h"><small>${esc(String((S.dzis||{}).data || '').split('-').reverse().join('.'))} · odświeżono ${esc(String((S.dzis||{}).wygenerowano || '').slice(11))}</small></div></div>
   <div class="sporty2">${tl.map(([k, im, em, n, f]) => `<button data-go="sporty" data-k="sport:${k}" data-k2="walkiF:${f}">${IMG(im, '')}<span class="sk" style="display:none">${em}</span>${n}</button>`).join('')}</div>`;
 }
@@ -1754,9 +1776,9 @@ function sekModuly(){
   const maxV = gl.val.reduce((a, [, v]) => Math.max(a, v.ev || 0), 0);
   let h = '';
   const rada = dzisNieGraj(gl); if(rada) h += `<div class="alert"><b>Dziś bez gry</b>${esc(rada)}</div>`;
-  h += `<button class="modul zl" data-go="pewne">${IK_M.pewne}<div><b>Pewne – najpewniejsze typy dnia</b><span>${sk.n ? `Skuteczność 30 dni: ${pct(sk.skutecznosc)} (${sk.trafione} z ${sk.n})` : `Dziś typów: ${gl.pew.length}`}</span></div>${dalej}</button>
-  <button class="modul cz" data-go="value">${IK_M.value}<div><b>Value – zakłady z przewagą</b><span>Wykryte okazje: ${gl.val.length}${maxV ? ` · Największa przewaga: ${sgn(maxV)}` : ''}</span></div>${dalej}</button>
-  <button class="modul po" data-go="kupon">${IK_M.kupon}<div><b>Kupon dnia</b><span>${kp ? `Kurs łączny: ${kp.kurs ? num(kp.kurs) : '–'} · Szansa: ${pct(kp.szansa)}` : 'Dziś bez kuponu dnia · ułóż własny'}</span></div>${dalej}</button>
+  h += `<button class="modul zl" data-go="pewne">${IK_M.pewne}<div><b>Pewne</b><span>${sk.n ? `Skuteczność 30 dni: ${pct(sk.skutecznosc)} (${sk.trafione} z ${sk.n})` : `Dziś typów: ${gl.pew.length}`}</span></div>${dalej}</button>
+  <button class="modul cz" data-go="value">${IK_M.value}<div><b>Value</b><span>Wykryte okazje: ${gl.val.length}${maxV ? ` · Największa przewaga: ${sgn(maxV)}` : ''}</span></div>${dalej}</button>
+  <button class="modul po" data-go="niesp">${IK_M.kupon}<div><b>Kupon dnia</b><span>${(S.niesp || {}).kupon_szansa ? `Kurs ${num(S.niesp.kupon_szansa.kurs)} · ${S.niesp.kupon_szansa.typy.length} mecze · ${esc(({fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'})[S.niesp.kupon_szansa.typy[0].buk] || '')}` : ((S.niesp || {}).typy || []).length ? `Niespodzianki: ${S.niesp.typy.length}` : 'Pojawi się, gdy program znajdzie niespodzianki'}</span></div>${dalej}</button>
   <button class="modul" data-go="analiza">${IK_M.analiza}<div><b>Analiza dowolnego meczu</b><span>Wybierz mecz, sprawdź szanse i typy</span></div>${dalej}</button>`;
   return h;
 }
@@ -1795,31 +1817,41 @@ function widokPulpit(){ const m = {hero:sekHero, moduly:sekModuly, alerty:sekAle
 function widokTypy(){ const t = S.tab === 'value' ? 'value' : S.tab === 'niesp' ? 'niesp' : 'pewne';
   return `<div class="seg" style="grid-template-columns:1fr 1fr 1fr"><button data-go="pewne" class="${t === 'pewne' ? 'on' : ''}">Pewne</button><button data-go="value" class="${t === 'value' ? 'on' : ''}">Value</button><button data-go="niesp" class="${t === 'niesp' ? 'on' : ''}">Niespodzianki</button></div>` + (t === 'pewne' ? widokPewne() : t === 'value' ? widokValue() : widokNiesp()); }
 /* wersja 72: Niespodzianki – kursy 4–15, polski bukmacher min. 15% ponad uczciwy kurs Pinnacle (niespodzianki.py) */
+/* wersja 88: jeden Kupon dnia (z Niespodzianek) – w zakładce Niespodzianki i w zakładce Kupon */
+function kuponDnia(T){
+  const N = S.niesp || {}, BUKN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
+  T = T || [...(N.typy || [])];
+  const KD = N.kupon_szansa || (T.filter(x => ['1', '2'].includes(x.zaklad)).sort((a, b) => b.szansa - a.szansa).slice(0, 1).map(x => ({typy: [x], kurs: x.kurs, szansa: x.szansa}))[0]);
+  if(!KD) return '';
+  return `<section class="kd"><div class="kd-h"><span>🎯 Kupon dnia</span><b>${num(KD.kurs)}</b></div>` +
+    KD.typy.map(x => `<div class="kd-r"><div><small>${esc(String(x.start).slice(11, 16))} · ${esc(x.mecz)}</small><b>${esc(x.opis)}</b></div><em>${num(x.kurs)}</em></div>`).join('') +
+    `<div class="kd-s">${esc(BUKN[KD.typy[0].buk] || KD.typy[0].buk)} · ${KD.typy.length > 1 ? 'oba mecze na jednym kuponie' : 'jeden mecz'}</div></section>`;
+}
 function widokNiesp(){
-  const N = S.niesp || {}, T = N.typy || [], dz = N.dziennik || {};
+  /* wersja 88: uporządkowany widok – kupon dnia, typy, wcześniej dziś, wyniki. Bez długich opisów. */
+  const N = S.niesp || {}, dz = N.dziennik || {};
   const BUKN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
-  let h = `<p class="lead">Wysokie kursy na niespodziankę, które polski bukmacher wycenił za wysoko – min. 15% ponad uczciwy kurs z Pinnacle. Wchodzi mniej więcej co 4.–5. typ, ale kurs to zwykle 5–10, więc na dłuższą metę zarabia. <b>Graj od razu</b> – do meczu bukmacherzy obcinają te kursy średnio o 14%. Każdy nowy typ przychodzi od razu na Telegram, a typy, których kurs już spadł, zostają niżej w „Wcześniej dziś” z aktualnym kursem.</p>`;
-  h += `<div class="row3"><span>Test na archiwum (62 dni, 298 typów)</span><span class="r">weszło 23% · średni kurs 7 · zysk +42%</span></div>`;
-  if(dz.n) h += `<div class="row3"><span>Od włączenia w aplikacji · ${dz.n} rozliczonych</span><span class="r">weszło ${dz.weszlo} · ROI ${sgn(dz.roi)} · ${num(dz.wynik_10zl)} zł przy 10 zł</span></div>`;
-  /* wersja 84: jeden kupon dnia – bez wybierania. Dwa typy (najwyższa szansa wejścia wśród niespodzianek), a gdy jest tylko jeden – pojedynczy. */
-  const KD = N.kupon_szansa || (T.filter(x => ['1', 'X', '2'].includes(x.zaklad)).sort((a, b) => b.szansa - a.szansa).slice(0, 1).map(x => ({typy: [x], kurs: x.kurs, szansa: x.szansa}))[0]);
-  if(KD) h += `<section class="sekcja" style="border:2px solid var(--acc,#e53935)"><h2 style="margin-top:0">🎯 KUPON DNIA · kurs ${num(KD.kurs)}</h2>${KD.typy.map(x => `<div class="row3"><span>${esc(x.start.slice(11))} ${esc(x.mecz)}<br><b>${esc(x.opis)}</b></span><span class="r"><b>${num(x.kurs)}</b><br><small>${esc(BUKN[x.buk] || x.buk)}</small></span></div>`).join('')}<p class="note">To jest typ do postawienia – nic nie musisz wybierać. Postaw ${KD.typy.length > 1 ? 'oba mecze na jednym kuponie' : 'ten mecz'} u podanego bukmachera.</p></section>`;
-  if(!T.length) h += `<div class="empty">Teraz brak niespodzianek. Najwięcej pojawia się przed południem, gdy serwer pobierze całą ofertę Superbetu i Fortuny${N.czas ? ` (ostatnie sprawdzenie ${esc(N.czas.slice(11))})` : ''}.</div>`;
+  const T = [...(N.typy || []), ...(N.koszykowka || [])].sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  const godz = x => esc(String(x.start).slice(11, 16));
+  const odczyt = x => x.sprawdzony ? `kurs sprawdzony ${esc(x.odczyt_pl || '')}` : x.odczyt_pl ? `kurs z ${esc(x.odczyt_pl)}` : '';
+  let h = `<p class="lead">Kursy polskich bukmacherów wyraźnie wyższe niż uczciwe. Graj od razu – kursy szybko spadają.</p>`;
+  h += kuponDnia(T);
+  if(!T.length) h += `<div class="empty">Teraz brak typów. Program sprawdza oferty co ok. 30 minut – najwięcej typów jest przed południem. Nowy typ przyjdzie powiadomieniem.${N.czas ? `<br><small>Ostatnie sprawdzenie: ${esc(N.czas.slice(11))}</small>` : ''}</div>`;
   for(const x of T){
-    h += `<article class="bet"><div class="top"><span>${DOT('pilka')}Piłka · ${esc(x.rozgrywki && !/^\d+$/.test(x.rozgrywki) ? x.rozgrywki : 'mecz')}</span><b>${esc(x.start.slice(11))}</b></div><h3 class="match">${esc(x.gospodarz)}<span>${esc(x.gosc)}</span></h3>
-      <div class="typbox"><div class="gl"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="lab">Niespodzianka</span><div class="zak">${esc(x.opis)}${kupBtn({event_id: 'n_' + x.mecz + x.start, mecz: x.mecz, zaklad: x.opis, szansa: x.szansa})}</div></div>
-      <div class="pc">${num(x.kurs)}<small>${esc(BUKN[x.buk] || x.buk)}</small></div></div>
-      <div class="meta2"><span>Szansa <b>${pct(x.szansa)}</b> · uczciwy kurs <b>${num(x.kurs_uczciwy)}</b></span><span>Graj od <b>${num(x.kurs_uczciwy * 1.15)}</b></span></div></div>
-      <p class="note">Kurs ${esc(BUKN[x.buk] || x.buk)} o ${Math.round(x.przewaga * 100)}% wyższy niż uczciwy${x.ocena != null ? ` · model: ${pct(x.ocena)} szans, że to prawdziwy błąd bukmachera` : ''}${x.sprawdzony ? ` · kurs sprawdzony na żywo o ${esc(x.odczyt_pl || '')}` : x.odczyt_pl ? ` · kurs z odczytu o ${esc(x.odczyt_pl)} – mógł się zmienić` : ''}. Sprawdź kurs u bukmachera – jeśli spadł poniżej „graj od”, odpuść.</p></article>`;
+    const kosz = x.rynek === 'kosz_handicap', prog = kosz ? 1.12 : 1.15;
+    h += `<article class="bet"><div class="top"><span>${DOT(kosz ? 'tenis' : 'pilka')}${kosz ? 'Koszykówka' : 'Piłka'}${x.rozgrywki && !/^\d+$/.test(x.rozgrywki) ? ' · ' + esc(x.rozgrywki) : ''}</span><b>${godz(x)}</b></div><h3 class="match">${esc(x.gospodarz)}<span>${esc(x.gosc)}</span></h3>
+      <div class="typbox"><div class="gl"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="lab">${esc(BUKN[x.buk] || x.buk)}</span><div class="zak">${esc(x.opis.replace(' – handicap z dogrywką', ' (handicap)'))}${kupBtn({event_id: 'n_' + x.mecz + x.start, mecz: x.mecz, zaklad: x.opis, szansa: x.szansa})}</div></div>
+      <div class="pc">${num(x.kurs)}<small>kurs</small></div></div>
+      <div class="meta2"><span>Szansa <b>${pct(x.szansa)}</b></span><span>Graj od <b>${num(x.kurs_uczciwy * prog)}</b></span></div></div>
+      ${odczyt(x) ? `<p class="note" style="margin:8px 2px 0">${odczyt(x)}</p>` : ''}</article>`;
   }
   const WC = N.wczesniejsze || [];
-  if(WC.length) h += `<section class="sekcja"><h2 style="margin-top:0">Wcześniej dziś</h2><p class="note">Typy pokazane wcześniej, których nie ma już na liście, bo bukmacher zmienił kurs. Nie znikają – widzisz kurs teraz. Jeśli jest „nadal warto”, możesz grać; jeśli kurs spadł poniżej „graj od”, odpuść.</p>` +
-    WC.map(x => `<div class="row3"><span>${esc(x.start.slice(11))} ${esc(x.mecz)}<br><b>${esc(x.opis)}</b> · ${esc(BUKN[x.buk] || x.buk)} · był ${num(x.kurs_zapisany)}</span><span class="r">${x.kurs_teraz ? `teraz <b>${num(x.kurs_teraz)}</b>` : 'kurs teraz nieznany'}<br><small>${x.nadal_warto ? '✅ nadal warto' : x.kurs_teraz ? '❌ kurs spadł' : ''} · graj od ${num(x.graj_od)}</small></span></div>`).join('') + `</section>`;
-  const KZ = N.koszykowka || [];
-  h += `<section class="sekcja"><h2 style="margin-top:0">🏀 Koszykówka – handicap</h2><p class="note">Handicap z dogrywką, gdy kurs polskiego bukmachera jest min. 12% wyżej niż uczciwy z Pinnacle (ta sama linia). Test na archiwum: 69 typów, weszło 55%, zysk +22% – mało danych, sprawdzamy dalej.</p>` +
-    (KZ.length ? KZ.map(x => `<div class="row3"><span>${esc(x.start.slice(11))} ${esc(x.mecz)}<br><b>${esc(x.opis.replace(' – handicap z dogrywką', ''))}</b> · szansa ${pct(x.szansa)}${x.sprawdzony ? ' · sprawdzony na żywo' : ''}</span><span class="r">${num(x.kurs)} ${esc(BUKN[x.buk] || x.buk)}<br><small>graj od ${num(x.kurs_uczciwy * 1.12)}</small></span></div>`).join('') : `<div class="empty" style="margin:6px 0">Teraz brak.</div>`) + `</section>`;
+  if(WC.length) h += `<section class="sekcja"><h2 style="margin-top:0">Wcześniej dziś</h2>` +
+    WC.map(x => `<div class="row3"><span>${godz(x)} ${esc(x.mecz)}<br><b>${esc(x.opis)}</b> · ${esc(BUKN[x.buk] || x.buk)}</span><span class="r">${x.kurs_teraz ? `<b>${num(x.kurs_teraz)}</b>` : '–'}<br><small>${x.nadal_warto ? '✅ nadal warto' : x.kurs_teraz ? '❌ kurs spadł' : ''}</small></span></div>`).join('') + `</section>`;
   const H = N.historia || [];
-  if(H.length) h += `<section class="sekcja"><h2 style="margin-top:0">Ostatnie rozliczone</h2>` + H.slice(0, 25).map(x => `<div class="row3"><span>${x.trafiony ? '✅' : '❌'} ${esc(x.mecz)} · ${esc(x.opis)}</span><span class="r">${num(x.kurs)} · ${esc(x.wynik || '')}</span></div>`).join('') + `</section>`;
+  if(dz.n || H.length) h += `<section class="sekcja"><h2 style="margin-top:0">Wyniki</h2>` +
+    (dz.n ? `<div class="row3"><span>${dz.n} rozliczonych · weszło ${dz.weszlo}</span><span class="r"><b class="${dz.roi >= 0 ? 'pos' : 'neg'}">${sgn(dz.roi)}</b></span></div>` : '') +
+    (H.length ? `<details><summary>Ostatnie typy</summary>${H.slice(0, 25).map(x => `<div class="row3"><span>${x.trafiony ? '✅' : '❌'} ${esc(x.mecz)}<br><small>${esc(x.opis)}</small></span><span class="r">${num(x.kurs)}<br><small>${esc(x.wynik || '')}</small></span></div>`).join('')}</details>` : '') + `</section>`;
   return h;
 }
 function widokAnaliza(){
@@ -1911,9 +1943,10 @@ function kuponRozszerzenie(){ const s = kupPodsumowanie(); if(!s || s.n < 2) ret
    <table class="tab2"><tr><th></th><th>Kupon</th><th>Pojedyncze</th></tr><tr><td>Wchodzi</td><td>${pct(s.p, 1)}</td><td>śr. ${pct(pp)} na typ</td></tr><tr><td>Choć jeden typ</td><td>–</td><td>${pct(naj, 1)}</td></tr>${kk > 1 ? `<tr><td>Zysk przy wygranej</td><td>+${num(st * (kk - 1))} zł</td><td>zależy od kursów</td></tr><tr><td>Strata</td><td>−${num(st)} zł</td><td>do −${num(st)} zł</td></tr>` : ''}</table>
    ${pow.length ? `<p class="note warn">Powtarza się ten sam rodzaj zakładu (${pow.map(([k, n]) => `${esc(k)} × ${n}`).join(', ')}).</p>` : ''}</div></div>
    <div class="tyt">Warianty</div><div class="pan">${warianty.map(([x, r]) => `<div class="lrow"><span>Bez: ${esc(x.zaklad)}</span><b>${pct(r.p, 1)}</b><em>${num(r.kurs)}</em></div>`).join('')}</div>`; }
-function widokKuponTab(){ const kp = (S.glowne || {}).kupon; let h = '';
-  if(kp) h += `<section class="sekcja"><h2 style="margin-top:0">Kupon dnia</h2>${kp.typy.map(t => `<div class="wiersz"><div class="g"><span>${esc(t.sport === 'pilka' ? plMecz(t.mecz || '') : (t.mecz || ''))}</span><b>${pct(t.szansa)}</b></div><div class="d"><span>${esc(t.zaklad || '')}</span></div></div>`).join('')}<div class="wiersz"><div class="g"><span>Szansa całego kuponu</span><b>${pct(kp.szansa)}</b></div></div></section>`;
-  return h + `<div id="kcard">${widokKuponu()}</div>${kuponRozszerzenie()}`; }
+function widokKuponTab(){
+  const kd = kuponDnia();
+  return (kd || `<div class="empty">Kupon dnia pojawi się, gdy program znajdzie niespodzianki – dostaniesz powiadomienie.</div>`) +
+    `<div id="kcard" style="margin-top:18px">${widokKuponu()}</div>${kuponRozszerzenie()}`; }
 
 /* ---------- Dziennik: Przejrzystość, Model Lab, Rynek, Ludzie ---------- */
 function wykresKalibracji(k){ if(!k || !k.length) return '<p class="note">Za mało danych na wykres.</p>'; const S2 = 260, x = v => 30 + v * (S2 - 40), y = v => S2 - 24 - v * (S2 - 40);
