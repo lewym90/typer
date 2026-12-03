@@ -1,0 +1,62 @@
+# Wersja 71: BUDZIK – GitHub gubi zaplanowane uruchomienia (03.12: od 10:00 do 16:50 ani jednego). Budzik to jedno długie zadanie,
+# które co minutę sprawdza, kiedy ostatnio liczył Typer, i sam go uruchamia, gdy od ostatniego liczenia minęło 30 min (6:00–23:59
+# czasu polskiego). Przed końcem swojego czasu (ok. 5 h 45 min) uruchamia swojego następcę, więc działa bez przerwy.
+# Zapasowo GitHub próbuje go wzbudzić co godzinę – gdy budzik już działa, nowy kończy się od razu.
+name: Budzik
+on:
+  schedule:
+    - cron: "7 * * * *"
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  budzik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Pilnuj, żeby Typer liczył co 30 minut
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BIEZACE: ${{ github.run_id }}
+        shell: python
+        run: |
+          import os, time, json, datetime as dt, urllib.request
+          from zoneinfo import ZoneInfo
+          REPO, TOKEN, JA = os.environ['REPO'], os.environ['GH_TOKEN'], int(os.environ['BIEZACE'])
+          H = {'Authorization': f'Bearer {TOKEN}', 'Accept': 'application/vnd.github+json', 'User-Agent': 'typer-budzik'}
+          def api(sciezka, dane=None):
+              req = urllib.request.Request(f'https://api.github.com/repos/{REPO}/{sciezka}', headers=H,
+                                           data=json.dumps(dane).encode() if dane is not None else None, method='POST' if dane is not None else 'GET')
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  t = r.read(); return json.loads(t) if t else {}
+          def uruchomienia(plik, status=None):
+              q = f'actions/workflows/{plik}/runs?per_page=20' + (f'&status={status}' if status else '')
+              return api(q).get('workflow_runs') or []
+          # inny budzik już działa → ten niepotrzebny (czekamy do 3 min – poprzednik kończy się chwilę po uruchomieniu następcy)
+          for proba in range(7):
+              try: inne = [r for r in uruchomienia('budzik.yml', 'in_progress') if r['id'] != JA]
+              except Exception as e: print('sprawdzenie budzika:', e); inne = []
+              if not inne: break
+              if proba == 6: print('Budzik już działa – kończę.'); raise SystemExit(0)
+              time.sleep(30)
+          START, ZYCIE = time.time(), 345 * 60
+          while time.time() - START < ZYCIE:
+              try:
+                  teraz = dt.datetime.now(ZoneInfo('Europe/Warsaw'))
+                  if 6 <= teraz.hour <= 23:
+                      typer = [r for r in uruchomienia('typer.yml') if r.get('display_title') != 'Na żywo' and r.get('event') != 'push']   # push = tylko dopisanie kursów z serwera
+                      trwa = any(r['status'] in ('queued', 'in_progress', 'waiting', 'pending', 'requested') for r in typer)
+                      ost = max((dt.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00')) for r in typer), default=None)
+                      minut = (dt.datetime.now(dt.timezone.utc) - ost).total_seconds() / 60 if ost else 999
+                      if not trwa and minut >= 30:
+                          api('actions/workflows/typer.yml/dispatches', {'ref': 'main'})
+                          print(teraz.strftime('%H:%M'), f'uruchomiłem Typera (ostatnie liczenie {round(minut)} min temu)', flush=True)
+              except Exception as e: print('błąd:', e, flush=True)
+              time.sleep(60)
+          try: api('actions/workflows/budzik.yml/dispatches', {'ref': 'main'}); print('następca uruchomiony')
+          except Exception as e: print('następca – błąd:', e)

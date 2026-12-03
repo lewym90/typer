@@ -23,7 +23,8 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 
 ## Praca z repozytorium
 - Serwer i bot `typer-bot` same zapisują do repo (czasem przepisując historię). Przed zmianą zawsze: `git fetch` → `git reset --hard origin/main` (swoje zmiany odłóż `git stash` i przywróć `git stash pop`). Nigdy force-push.
-- Automatyczne uruchamianie po wysłaniu zmian bywa zawodne – uruchamiaj ręcznie:
+- **Budzik** (`.github/workflows/budzik.yml`, od wersji 71): GitHub gubi zaplanowane uruchomienia, więc osobne długie zadanie co minutę sprawdza, kiedy Typer ostatnio liczył, i uruchamia go, gdy minęło 30 min (6:00–23:59 czasu polskiego). Po ok. 5 h 45 min uruchamia swojego następcę; zapasowo GitHub wzbudza go co pół godziny (drugi budzik sam się kończy).
+- Ręczne uruchomienie liczenia, gdy trzeba od razu:
   `gh api -X POST repos/lewym90/typer/actions/workflows/typer.yml/dispatches -f ref=main`
 - Normalne liczenie trwa ok. 15–25 min (limit zadania 50 min). Po uruchomieniu sprawdź na żywo `docs/data/status.json` (pole `wersja`) i `dzis.json`.
 - Nie dodawaj do repo `typer/__pycache__/`.
