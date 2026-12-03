@@ -29,6 +29,90 @@ def _czas(s):
     except Exception: return None
 
 
+def _laczone(m):
+    """Rynki łączone z pliku oferty: '1 & o2.5', 'X & u3.5', 'BTTS Tak', 'BTTS Nie', 'BTTS & o2.5' → kurs."""
+    out = {}
+    if isinstance(m.get('k'), dict):                                   # Fortuna – klucze już w naszym zapisie
+        for k, v in m['k'].items():
+            if (' & ' in k and k[0] in '12XB') or k in ('BTTS Tak', 'BTTS Nie'): out[k] = v
+        return out
+    import kursy_pl as K
+    for nazwa, sel in m.get('r') or []:                                # Superbet
+        try:
+            if nazwa.startswith('Mecz & liczba goli ('):
+                for txt, linia, c in sel:
+                    t = str(txt); ou = 'o' if 'powyżej' in t else 'u' if 'poniżej' in t else None
+                    if not ou: continue
+                    kto = t.split(' & ')[0].strip()
+                    st = 'X' if kto.lower() == 'remis' else '1' if K.podobne_w(kto, m['h']) >= 0.8 else '2' if K.podobne_w(kto, m['a']) >= 0.8 else None
+                    if st: out[f'{st} & {ou}{float(linia):g}'] = c
+            elif nazwa == 'Obie drużyny strzelą':
+                for txt, _, c in sel: out['BTTS Tak' if txt == 'tak' else 'BTTS Nie'] = c
+            elif nazwa == 'Obie drużyny strzelą gola & powyżej 2.5 gola':
+                for txt, _, c in sel:
+                    if txt == 'tak': out['BTTS & o2.5'] = c
+        except Exception: continue
+    return out
+
+
+def _macierz(ml, tot):
+    """Rozkład dokładnych wyników (Poisson z poprawką Dixona-Colesa) dopasowany do Pinnacle: 1, 2 i powyżej 2.5 gola."""
+    import numpy as np
+    from scipy.optimize import minimize
+    from scipy.stats import poisson
+    G = np.arange(11); I, J = np.meshgrid(G, G, indexing='ij')
+    def mac(lh, la, rho=-0.06):
+        M = np.outer(poisson.pmf(G, lh), poisson.pmf(G, la))
+        M[0, 0] *= 1 - lh * la * rho; M[0, 1] *= 1 + lh * rho; M[1, 0] *= 1 + la * rho; M[1, 1] *= 1 - rho
+        return M / M.sum()
+    inv = {z: 1 / ml[x] for z, x in (('1', 'home'), ('X', 'draw'), ('2', 'away'))}; S = sum(inv.values())
+    cel = [inv['1'] / S, inv['2'] / S]
+    if tot: cel.append((1 / tot['over']) / (1 / tot['over'] + 1 / tot['under']))
+    def f(x):
+        M = mac(*np.exp(x)); p = [M[I > J].sum(), M[I < J].sum()] + ([M[(I + J) > 2.5].sum()] if len(cel) == 3 else [])
+        return sum((a - b) ** 2 for a, b in zip(p, cel))
+    r = minimize(f, np.log([1.4, 1.1]), method='Nelder-Mead', options=dict(xatol=1e-4, fatol=1e-9))
+    return mac(*np.exp(r.x)), I, J
+
+
+def _p_laczony(M, I, J, ry):
+    import re
+    if ry == 'BTTS Tak': return float(M[(I > 0) & (J > 0)].sum())
+    if ry == 'BTTS Nie': return float(1 - M[(I > 0) & (J > 0)].sum())
+    m = re.match(r'^(1|X|2|BTTS) & ([ou])(\d+\.5)$', ry)
+    if not m: return None
+    w = {'1': I > J, 'X': I == J, '2': I < J, 'BTTS': (I > 0) & (J > 0)}[m.group(1)]
+    L = float(m.group(3)); g = (I + J) > L if m.group(2) == 'o' else (I + J) < L
+    return float(M[w & g].sum())
+
+
+def trafiony(zaklad, hg, ag):
+    """Czy zakład wszedł przy wyniku hg:ag (90 min)."""
+    import re
+    if zaklad in ('1', 'X', '2'): return (hg > ag) if zaklad == '1' else (hg < ag) if zaklad == '2' else (hg == ag)
+    if zaklad == 'BTTS Tak': return hg > 0 and ag > 0
+    if zaklad == 'BTTS Nie': return not (hg > 0 and ag > 0)
+    m = re.match(r'^(1|X|2|BTTS) & ([ou])(\d+\.5)$', zaklad)
+    if not m: return None
+    w = {'1': hg > ag, 'X': hg == ag, '2': hg < ag, 'BTTS': hg > 0 and ag > 0}[m.group(1)]
+    L = float(m.group(3)); return w and ((hg + ag) > L if m.group(2) == 'o' else (hg + ag) < L)
+
+
+def _opis(z, h, a):
+    if z in ('1', 'X', '2'): return {'1': f'wygra {h}', 'X': 'remis', '2': f'wygra {a}'}[z]
+    if z == 'BTTS Tak': return 'obie drużyny strzelą'
+    if z == 'BTTS Nie': return 'nie strzelą obie'
+    s, g = z.split(' & ')
+    kto = {'1': f'wygra {h}', 'X': 'remis', '2': f'wygra {a}', 'BTTS': 'obie strzelą'}[s]
+    return f"{kto} i {'powyżej' if g[0] == 'o' else 'poniżej'} {g[1:].replace('.', ',')} gola"
+
+
+# Rynki łączone (test 3.12, uczciwa cena z modelu dokładnych wyników dopasowanego do Pinnacle, kalibracja zgodna z wynikami):
+#   „wynik & gole” kurs 4–8, przewaga ≥20%: 74 typy, weszło 28%, zysk +53% (obie połowy: +48% i +56%);
+#   „obie strzelą” kurs 2,5–4, przewaga ≥20%: 49 typów, zysk +49% (+51% / +48%). Pozostałe przedziały – bez stałego zysku.
+LACZONE = [(lambda z: ' & ' in z, 4.0, 8.0, 0.20), (lambda z: z in ('BTTS Tak', 'BTTS Nie'), 2.5, 4.0, 0.20)]
+
+
 def oferta_pl(dzien=None):
     """Najnowsze kursy 1X2 Fortuny i Superbetu na dziś (pliki z serwera w archiwum/kursy). {(buk, h, a, start): {'1','X','2'}}."""
     dzien = dzien or pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d')
@@ -48,7 +132,7 @@ def oferta_pl(dzien=None):
                 for nazwa, sel in m['r']:
                     if nazwa == 'Mecz': k = {s[0]: s[2] for s in sel if s[0] in ('1', 'X', '2')}; break
             if not k or not all(k.get(z) for z in ('1', 'X', '2')): continue
-            out[(buk, m['h'], m['a'], m['t'])] = dict(k, tur=m.get('tur'), czas=m.get('czas'))
+            out[(buk, m['h'], m['a'], m['t'])] = dict(k, tur=m.get('tur'), czas=m.get('czas'), laczone=_laczone(m))
     # STS, Betclic (i świeża Fortuna) z serwera – tylko mecze z listy Typera (kursy_vps.json), godziny listy są polskie
     try:
         kv = json.load(open(os.path.join(OUT, 'kursy_vps.json'))); lv = json.load(open(os.path.join(OUT, 'lista_vps.json')))
@@ -101,7 +185,9 @@ def licz(teraz=None, oferta_sb=None):
         stare_sb = {(k[3], k[1][:6].lower()) : k for k in pl if k[0] == 'superbet'}
         for k, v in nowe.items():
             st = stare_sb.get((k[3], k[1][:6].lower()))
-            if st: pl.pop(st, None)
+            if st:
+                stary = pl.pop(st, None) or {}
+                if stary.get('laczone'): v = dict(v, laczone=stary['laczone'])     # rynki łączone z pliku (świeży Superbet ma tylko 1X2)
             pl[k] = v
     pin = pinnacle.oferta('pilka'); STAN['pinnacle'] = len(pin)
     # kubełki po godzinie startu (wszystko w UTC)
@@ -110,7 +196,7 @@ def licz(teraz=None, oferta_sb=None):
     for h, a, t, r in pin:
         ml = r.get('ml|0') or {}
         if not all(ml.get(z) for z in ('home', 'draw', 'away')): continue
-        tw = wawa(t); kub.setdefault(tw.strftime('%Y-%m-%d %H'), []).append((h, a, tw, ml))
+        tw = wawa(t); kub.setdefault(tw.strftime('%Y-%m-%d %H'), []).append((h, a, tw, dict(ml, _tot=r.get('tot|0|2.5'))))
     typy = []
     for (buk, h, a, start), k in pl.items():
         t = _czas(start)
@@ -127,6 +213,25 @@ def licz(teraz=None, oferta_sb=None):
         if not naj: continue
         STAN['dopasowane'] += 1
         ml = naj[3]; inv = {z: 1 / ml[x] for z, x in (('1', 'home'), ('X', 'draw'), ('2', 'away'))}; S = sum(inv.values())
+        lacz = k.get('laczone') or {}
+        if lacz:
+            try:
+                tot = ml.get('_tot') if (ml.get('_tot') or {}).get('over') and (ml.get('_tot') or {}).get('under') else None
+                if tot:                                     # bez linii goli Pinnacle nie liczymy rynków łączonych
+                    M, I, J = _macierz(ml, tot); STAN['laczone_sprawdzone'] = STAN.get('laczone_sprawdzone', 0) + 1
+                    for z, c in lacz.items():
+                        reg = next((r for r in LACZONE if r[0](z)), None)
+                        if not reg: continue
+                        p = _p_laczony(M, I, J, z); kurs = float(c)
+                        if not p: continue
+                        przew = kurs * p - 1
+                        if reg[1] <= kurs <= reg[2] and reg[3] <= przew < 1.5:
+                            typy.append(dict(mecz=f'{h} – {a}', gospodarz=h, gosc=a, start_utc=start,
+                                             start=pd.Timestamp(start).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d %H:%M'),
+                                             rozgrywki=str(k.get('tur') or ''), zaklad=z, opis=_opis(z, h, a), buk=buk, kurs=kurs,
+                                             szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), przewaga=round(przew, 3),
+                                             pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas'), rynek='łączony'))
+            except Exception as e: _blad(f'łączone {h}: {e}')
         for z in ('1', 'X', '2'):
             p = inv[z] / S; kurs = float(k[z]); przew = kurs * p - 1
             if KURS_MIN <= kurs <= KURS_MAX and PRZEWAGA_MIN <= przew < PRZEWAGA_MAX:
@@ -175,8 +280,8 @@ def rozlicz():
         try: w = archiwum.wynik_meczu(r['gospodarz'], r['gosc'], st)
         except Exception as e: _blad(f"wynik {r['mecz']}: {e}"); w = None
         if not w or None in w[:2]: continue
-        hg, ag = int(w[0]), int(w[1]); z = r['zaklad']
-        traf = (hg > ag) if z == '1' else (hg < ag) if z == '2' else (hg == ag)
+        hg, ag = int(w[0]), int(w[1]); traf = trafiony(r['zaklad'], hg, ag)
+        if traf is None: continue
         d.loc[i, 'wynik'] = f'{hg}:{ag}'; d.loc[i, 'trafiony'] = int(traf)
         d.loc[i, 'zysk'] = round(float(r['kurs']) - 1, 3) if traf else -1.0; zm += 1
     if zm: d.to_csv(PLIK, index=False)
