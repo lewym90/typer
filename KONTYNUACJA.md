@@ -1,4 +1,4 @@
-# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 85)
+# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 86)
 
 Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na innym koncie. Przeczytaj go w całości przed pierwszą zmianą.
 
@@ -19,7 +19,7 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - Liczenie: Python w `typer/*.py`, uruchamiane przez `.github/workflows/typer.yml` co 30 min. Dane w `docs/data/*.json|csv`, archiwum w `docs/data/archiwum/` (kursy PL, Pinnacle rano/zamknięcie, rozliczone, składy, wyniki).
 - Serwer (VPS, Ubuntu): https://188-68-247-201.sslip.io (adres **.201**, nie .55). Usługa `typer-ai.service` (`typer/serwer_ai.py`): analizy AI na żądanie jako zadania w tle (`POST /analiza` z `zadanie:1` → id, aplikacja odpytuje `GET /analiza/<id>` co 4 s do 8 min), kopia ustawień `/typer-kopia/<kod>`. Na serwerze działa też zbieracz kursów polskich bukmacherów (`zbieracz.py`, `kursy_vps.py` – pobierane z repo) → `docs/data/kursy_vps.json` dla listy `docs/data/lista_vps.json`.
 - Źródła kursów: The Odds API (darmowe 500 kredytów/mies., `LIGI_DO_SKANU`, `budzet_dzienny`), Pinnacle guest API (darmowe, `typer/pinnacle.py`), polscy bukmacherzy z serwera.
-- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **85**.
+- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **86**.
 
 ## Praca z repozytorium
 - Serwer i bot `typer-bot` same zapisują do repo (czasem przepisując historię). Przed zmianą zawsze: `git fetch` → `git reset --hard origin/main` (swoje zmiany odłóż `git stash` i przywróć `git stash pop`). Nigdy force-push.
@@ -66,6 +66,8 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 
 - **85**: Niespodzianki i Value bez remisów (X) i bez meczów młodzieżowych/kobiecych/rezerw. Archiwum (typy po filtrach z v82): remis n=35, −25%; młodzież/kobiety n=95, −14% (test −6%). Po wykluczeniu: uczenie 29%→32% trafień, +18%→+34%; test 36%→37%, +41%→+53%; kurs 4–15 w teście: 104 typy, weszło 30%, +66%.
 
+- **86**: nocne zbieranie HISTORII kursów z OddsPortal z polskiego IP (serwer): `typer/oddsportal_vps.py` (pobierany przy każdym kroku), `kursy_vps._oddsportal_cron` (1:00–5:30, jeden krok na ~50 min, osobne środowisko /opt/typer/op z OddsHarvester, nie rusza /opt/typer/pw). Najpierw rozpoznanie: które firmy widać z Polski → `surowe/oddsportal/rozpoznanie.json`; jeśli ≥3 firmy – zbiera 20 lig × 3 sezony (egzotyczne, gdzie Niespodzianki znajdują błędy + kontrolne) → `docs/data/archiwum/oddsportal/<liga>_<sezon>.json.gz` (kursy 1X2 każdej firmy + wynik). Stan i błędy: `surowe/oddsportal/stan.json`. Cel: sprawdzić reguły Niespodzianek na latach danych zamiast 62 dni. Z chmury (USA) OddsPortal pokazuje tylko BetMGM/bet365.us.
+
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.
 - Reguła „Pinnacle-edge” (polski kurs poranny na 1X2/podwójną szansę ≥10% nad uczciwym Pinnacle): ROI **+14%** (90% przedział +4…+24%) na 1086 zakładach; przy ≥15%: +29% na 486. Najmocniej przy kursach 3,2–5.
@@ -79,4 +81,5 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 2. Sprawdzić obserwację „Outsiderzy w pucharach” (od 4.12.2026).
 3. Obserwować, ile typów Value daje reguła z wersji 70 przy większej liczbie lig (pierwszy dzień: 0 na 13 meczów – w weekendy powinno być więcej).
 4. Pilnować czasu liczenia (teraz ok. 25 min przy limicie 50).
-5. Niespodzianki: po ok. 100 rozliczonych typach porównać wynik z testem (+42% rano / +19% przed meczem); rozważyć dopasowanie kursów STS/Betclic z serwera i częstsze odczyty całej oferty (świeższe kursy = mniej typów, które już zniknęły).
+5. Sprawdzić `surowe/oddsportal/rozpoznanie.json` i zebraną historię (`archiwum/oddsportal/`) – test reguł Niespodzianek (polska firma vs Pinnacle/średnia rynku) na latach danych.
+6. Niespodzianki: po ok. 100 rozliczonych typach porównać wynik z testem (+42% rano / +19% przed meczem); rozważyć dopasowanie kursów STS/Betclic z serwera i częstsze odczyty całej oferty (świeższe kursy = mniej typów, które już zniknęły).

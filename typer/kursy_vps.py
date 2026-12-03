@@ -985,7 +985,9 @@ def tryb_cron():
     analityk = stan.get('analityk') != dzis and 9 <= teraz.hour < 22
     if not zmiana and not przed and (minut < 110 or teraz.hour < 7):
         if analityk: _analityk_raz_dziennie(stan, dzis)
-        elif not _radar_cron(stan, teraz): _zbieracz_cron(stan, teraz)
+        elif not _radar_cron(stan, teraz):
+            if not _zbieracz_noc_zajety(teraz) and _oddsportal_cron(stan, teraz): return
+            _zbieracz_cron(stan, teraz)
         return
     print(teraz.strftime('%Y-%m-%d %H:%M'), 'cron:', 'nowa lista meczów' if zmiana else ('mecz za chwilę – kursy przed startem' if przed else f'{round(minut)} min od ostatniego odczytu'))
     if czytnik(KP):
@@ -1053,6 +1055,37 @@ def _zbieracz_przed_czeka(dzis):
         return any(40 <= (dt.datetime.strptime(m['t'], '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc) - u).total_seconds() / 60 <= 80
                    for m in lista if m['id'] not in juz)
     except Exception: return False
+
+def oddsportal():
+    """Wersja 86: pobiera typer/oddsportal_vps.py z repozytorium i wykonuje jeden krok (historia kursów z polskiego IP)."""
+    s = ses(); cel = os.path.join(KATALOG, 'oddsportal_vps.py')
+    try:
+        r = s.get(f'{RAW}/typer/oddsportal_vps.py?t={int(time.time())}', timeout=20); r.raise_for_status(); open(cel, 'wb').write(r.content)
+    except Exception as e:
+        if not os.path.exists(cel): print('OddsPortal – brak modułu:', e); return
+    if KATALOG not in sys.path: sys.path.insert(0, KATALOG)
+    import oddsportal_vps as O
+    O.krok(sys.modules[__name__])
+
+
+def _zbieracz_noc_zajety(teraz):
+    """Czy w nocy jest mecz w oknie skanera składów (wtedy pierwszeństwo ma Zbieracz)."""
+    try: return bool(_zbieracz_okno())
+    except Exception: return False
+
+
+def _oddsportal_cron(stan, teraz):
+    """Wersja 86: nocą (1:00–5:30) jeden krok zbierania historii kursów z OddsPortal (z polskiego IP). True = uruchomiono."""
+    if not (1 <= teraz.hour < 5 or (teraz.hour == 5 and teraz.minute < 30)): return False
+    if time.time() - stan.get('op_ostatnio', 0) < 50 * 60: return False
+    stan['op_ostatnio'] = time.time(); json.dump(stan, open(STAN_CRON, 'w'))
+    import subprocess
+    try:
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), '--oddsportal'], capture_output=True, text=True, timeout=3300)
+        print(teraz.strftime('%H:%M'), 'OddsPortal:', (r.stdout or '')[-300:], (r.stderr or '')[-300:])
+    except Exception as e: print('OddsPortal:', e)
+    return True
+
 
 def radar(tryb):
     """Tryb --radar <rozpoznanie|migawka>: pobiera typer/radar_vps.py i typer/analityk_vps.py z repozytorium i uruchamia krok."""
@@ -2025,6 +2058,8 @@ def main():
         analityk(); return
     if '--zbieracz' in sys.argv:
         i = sys.argv.index('--zbieracz'); zbieracz(sys.argv[i + 1] if len(sys.argv) > i + 1 else 'rano'); return
+    if '--oddsportal' in sys.argv:
+        oddsportal(); return
     if '--radar' in sys.argv:
         i = sys.argv.index('--radar'); radar(sys.argv[i + 1] if len(sys.argv) > i + 1 else 'rozpoznanie'); return
     if '--betclic2' in sys.argv:

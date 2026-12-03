@@ -1,0 +1,127 @@
+"""Wersja 86 – HISTORIA KURSÓW Z POLSKIEGO IP (OddsPortal), uruchamiana nocą na polskim serwerze (k.py --oddsportal).
+
+Po co: archiwum Typera ma 62 dni. Z polskiego adresu OddsPortal pokazuje kursy firm dostępnych w Polsce (z chmury GitHuba –
+tylko firmy z USA), więc serwer może zebrać LATA historii: kursy polskich bukmacherów + (jeśli są) Pinnacle i średnia rynku,
+z wynikami – w egzotycznych ligach, gdzie Niespodzianki znajdują błędy. To pozwoli sprawdzić i dostroić metody na tysiącach
+meczów zamiast setek.
+
+Bezpieczeństwo: osobne środowisko /opt/typer/op (nie rusza przeglądarki STS w /opt/typer/pw), tylko w nocy (1:00–5:30),
+jedna para liga × sezon na wywołanie, limit 45 min. Najpierw ROZPOZNANIE (jakie firmy widać) → surowe/oddsportal/rozpoznanie.json.
+Wyniki: docs/data/archiwum/oddsportal/<liga>_<sezon>.json.gz. Stan: surowe/oddsportal/stan.json.
+"""
+import os, sys, json, gzip, time, base64, subprocess, collections, datetime as dt
+
+KAT = '/opt/typer/oddsportal'
+VENV = '/opt/typer/op'
+PY = os.path.join(VENV, 'bin', 'python')
+STAN = os.path.join(KAT, 'stan.json')
+LIMIT_S = 45 * 60
+# Ligi, w których archiwum Niespodzianek znajdowało najwięcej błędów polskich firm + kontrolnie duże ligi
+LIGI = ['football/romania/liga-2', 'football/czech-republic/division-2', 'football/indonesia/liga-1', 'football/saudi-arabia/saudi-professional-league',
+        'football/jordan/premier-league', 'football/china/super-league', 'football/denmark/1st-division', 'football/poland/division-1',
+        'football/poland/division-2', 'football/slovakia/2-liga', 'football/croatia/prva-nl', 'football/turkey/1-lig', 'football/greece/super-league-2',
+        'football/portugal/liga-portugal-2', 'football/spain/laliga2', 'football/italy/serie-b', 'football/england/championship',
+        'football/brazil/serie-b', 'football/argentina/primera-nacional', 'football/japan/j2-league']
+SEZONY = ['2024-2025', '2023-2024', '2022-2023']
+SEZONY_ROK = ['2024', '2023', '2022']          # ligi rozgrywane w roku kalendarzowym
+ROK_KALENDARZOWY = ('indonesia', 'china', 'brazil', 'argentina', 'japan')
+
+
+def _stan():
+    try: return json.load(open(STAN))
+    except Exception: return dict(zrobione=[], bledy=[])
+
+
+def _zapisz_stan(s):
+    os.makedirs(KAT, exist_ok=True); json.dump(s, open(STAN, 'w'), ensure_ascii=False)
+
+
+def _wyslij(V, sciezka, dane, gz=False):
+    try: token = open(V.TOKEN_PLIK).read().strip()
+    except Exception: return False
+    import requests
+    tresc = gzip.compress(json.dumps(dane, ensure_ascii=False, separators=(',', ':')).encode()) if gz else json.dumps(dane, ensure_ascii=False, indent=1).encode()
+    h = {'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json', 'User-Agent': 'typer-vps'}
+    api = f'https://api.github.com/repos/{V.REPO}/contents/{sciezka}'
+    for _ in range(3):
+        try:
+            r = requests.get(api, headers=h, timeout=20); sha = r.json().get('sha') if r.status_code == 200 else None
+            body = dict(message=f'Historia kursów {sciezka.rsplit("/", 1)[-1]}', content=base64.b64encode(tresc).decode())
+            if sha: body['sha'] = sha
+            r = requests.put(api, headers=h, json=body, timeout=60)
+            if r.status_code in (200, 201): return True
+        except Exception: pass
+        time.sleep(5)
+    return False
+
+
+def _instaluj(s):
+    """Osobne środowisko z OddsHarvester + Chromium (raz)."""
+    if os.path.exists(os.path.join(VENV, 'bin', 'oddsharvester')): return True
+    try:
+        subprocess.run([sys.executable, '-m', 'venv', VENV], check=True, timeout=300)
+        subprocess.run([PY, '-m', 'pip', 'install', '-q', '--upgrade', 'pip'], timeout=600)
+        subprocess.run([PY, '-m', 'pip', 'install', '-q', 'oddsharvester'], check=True, timeout=1200)
+        subprocess.run([PY, '-m', 'playwright', 'install', 'chromium'], check=True, timeout=1200)
+        return True
+    except Exception as e:
+        s['bledy'] = (s.get('bledy') or [])[-20:] + [f'instalacja: {type(e).__name__}: {e}'[:300]]
+        return False
+
+
+def _zbierz(liga, sezon, plik, max_strony=None):
+    cmd = [os.path.join(VENV, 'bin', 'oddsharvester'), 'historic', '-s', 'football', '-l', liga, '--season', sezon, '-m', '1x2',
+           '--headless', '--full-scrape', '--locale', 'pl-PL', '--timezone', 'Europe/Warsaw', '-c', '3', '-f', 'json', '-o', plik]
+    if max_strony: cmd += ['--max-pages', str(max_strony)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=LIMIT_S)
+    return r.returncode, (r.stderr or r.stdout or '')[-600:]
+
+
+def _skroc(d):
+    """Zwarty zapis: data, drużyny, wynik, połowy, kursy 1X2 każdej firmy."""
+    out = []
+    for m in d or []:
+        k = {}
+        for o in m.get('1x2_market') or []:
+            if o.get('period', 'FullTime') not in ('FullTime', 'full_time', None): continue
+            try: k[o.get('bookmaker_name')] = [float(o['1']), float(o['X']), float(o['2'])]
+            except Exception: continue
+        if k: out.append(dict(t=m.get('match_date'), h=m.get('home_team'), a=m.get('away_team'), w=f"{m.get('home_score')}:{m.get('away_score')}",
+                              p=m.get('partial_results'), k=k))
+    return out
+
+
+def krok(V):
+    s = _stan(); t0 = time.time()
+    os.makedirs(KAT, exist_ok=True)
+    if not _instaluj(s): _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s); return
+    if not s.get('rozpoznanie'):
+        plik = os.path.join(KAT, 'rozpoznanie.json')
+        kod, log = _zbierz('football/romania/liga-2', '2024-2025', plik, max_strony=1)
+        try: d = json.load(open(plik))
+        except Exception: d = []
+        firmy = collections.Counter(o.get('bookmaker_name') for m in d for o in (m.get('1x2_market') or []))
+        s['rozpoznanie'] = dict(czas=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'), meczow=len(d), firmy=firmy.most_common(60), kod=kod, log=log[-300:])
+        _wyslij(V, 'surowe/oddsportal/rozpoznanie.json', s['rozpoznanie'])
+        _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s)
+        return
+    firmy = [f for f, n in (s['rozpoznanie'].get('firmy') or [])]
+    if len(firmy) < 3: return                                   # z polskiego IP też za mało firm – nie ma sensu zbierać
+    for liga in LIGI:
+        for sz in (SEZONY_ROK if any(x in liga for x in ROK_KALENDARZOWY) else SEZONY):
+            kl = f'{liga}|{sz}'
+            if kl in s.get('zrobione', []): continue
+            if time.time() - t0 > 60: _zapisz_stan(s); return          # jedna para na wywołanie
+            plik = os.path.join(KAT, 'wynik.json')
+            try: os.remove(plik)
+            except Exception: pass
+            kod, log = _zbierz(liga, sz, plik)
+            try: d = _skroc(json.load(open(plik)))
+            except Exception: d = []
+            nazwa = liga.replace('football/', '').replace('/', '_') + '_' + sz
+            if d: _wyslij(V, f'docs/data/archiwum/oddsportal/{nazwa}.json.gz', dict(liga=liga, sezon=sz, mecze=d), gz=True)
+            s.setdefault('zrobione', []).append(kl)
+            s.setdefault('wyniki', {})[kl] = dict(meczow=len(d), kod=kod)
+            if not d: s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl}: {log[-200:]}']
+            _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s)
+            return
