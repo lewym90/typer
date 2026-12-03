@@ -371,6 +371,10 @@ nav button[aria-selected="true"]{color:#fff;background:linear-gradient(180deg,#F
   <p class="note">Z budżetu liczone są sugerowane stawki (ostrożne 1/4 Kelly'ego, maks. 2% budżetu na typ). Zapisuje się w telefonie i w kopii na serwerze.</p>
   <button class="btn" id="saveSettings">Zapisz</button>
   <div id="ust2"></div>
+  <h2>Powiadomienia na telefon</h2>
+  <p class="note" id="pushOpis">Powiadomienia z serwera Typera – bez Telegrama. Na iPhonie działają w aplikacji dodanej do ekranu głównego.</p>
+  <button class="btn" id="pushWl">Włącz powiadomienia</button>
+  <div class="stan" id="pushStan" style="margin-top:8px"></div>
   <h2>Stan programu</h2><div class="stan" id="stan"></div>
 </div></div>
 
@@ -399,7 +403,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 79;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 80;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1973,6 +1977,44 @@ const zPodatkiem = (buk, k) => PODB()[buk] ? k * .88 : k;
 function widokUstawien2(){ const b = PODB(); return `<h2>Podatek</h2><p class="note">Zaznacz bukmacherów, u których płacisz 12%. Program odejmie go z przewagi Value.</p>${['STS','Fortuna','Superbet','Betclic PL'].map(n => `<label class="prz">${n}<input type="checkbox" data-pod="${n}" ${b[n] ? 'checked' : ''}></label>`).join('')}
   <h2>Pulpit</h2>${kolPulpitu().map((k, i) => `<div class="prz"><span>${esc(SEKCJE_P[k])}</span><span><button class="kbtn" data-pk="${i}:-1" aria-label="W górę">↑</button> <button class="kbtn" data-pk="${i}:1" aria-label="W dół">↓</button></span></div>`).join('')}
   <h2>Kopia ustawień</h2><p class="note">Budżet, zakłady i układ Pulpitu zapisują się na Twoim serwerze pod tym kodem. Przepisz go przed usunięciem aplikacji.</p><input class="szuk" readonly value="${kodKopii()}"><label>Przywróć z kodu</label><input class="szuk" id="kodP"><button class="btn" id="kodB">Przywróć</button>`; }
+/* wersja 80: powiadomienia push z serwera (push_serwer.py) */
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+async function pushRej(){ if(!('serviceWorker' in navigator)) return null; return navigator.serviceWorker.register('sw.js'); }
+async function pushOdswiez(){
+  const st = $('#pushStan'), bt = $('#pushWl'); if(!st || !bt) return;
+  if(!('serviceWorker' in navigator) || !('PushManager' in window)){ st.textContent = 'Ten telefon/przeglądarka nie obsługuje powiadomień. Na iPhonie: otwórz Typera z ikony na ekranie głównym (iOS 16.4+).'; bt.style.display = 'none'; return; }
+  try{ const r = await pushRej(); const s = r && await r.pushManager.getSubscription();
+    if(s && Notification.permission === 'granted'){ st.textContent = '✅ Powiadomienia włączone na tym telefonie.'; bt.textContent = 'Wyślij próbne powiadomienie'; bt.dataset.tryb = 'test'; }
+    else { st.textContent = Notification.permission === 'denied' ? 'Zablokowane w ustawieniach telefonu – zezwól Typerowi na powiadomienia w Ustawieniach systemu.' : 'Wyłączone.'; bt.textContent = 'Włącz powiadomienia'; bt.dataset.tryb = 'wlacz'; }
+  }catch(e){ st.textContent = 'Błąd: ' + e.message; }
+}
+async function pushWlacz(){
+  const st = $('#pushStan'); st.textContent = 'Włączam…';
+  try{
+    const r = await pushRej(); await navigator.serviceWorker.ready;
+    const perm = await Notification.requestPermission(); if(perm !== 'granted'){ st.textContent = 'Nie zezwolono na powiadomienia.'; return; }
+    const k = await (await fetch(AI_URL + '/push/klucz')).json();
+    if(!k.klucz){ st.textContent = 'Serwer jeszcze przygotowuje powiadomienia (włączą się po najbliższym porannym restarcie serwera). Spróbuj później.'; return; }
+    let s = await r.pushManager.getSubscription();
+    if(!s) s = await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(k.klucz)});
+    const o = await fetch(AI_URL + '/push/zapisz', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({subskrypcja: s.toJSON(), urzadzenie: navigator.userAgent})});
+    if(!o.ok) throw new Error('serwer ' + o.status);
+    await fetch(AI_URL + '/push/test', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({subskrypcja: s.toJSON()})});
+    pushOdswiez();
+  }catch(e){ st.textContent = 'Nie udało się: ' + e.message; }
+}
+async function pushTest(){
+  const st = $('#pushStan');
+  try{ const r = await pushRej(); const s = await r.pushManager.getSubscription(); if(!s) return pushWlacz();
+    await fetch(AI_URL + '/push/zapisz', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({subskrypcja: s.toJSON(), urzadzenie: navigator.userAgent})});
+    const o = await (await fetch(AI_URL + '/push/test', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({subskrypcja: s.toJSON()})})).json();
+    st.textContent = o.wyslane ? '✅ Wysłane – powinno przyjść za chwilę.' : 'Serwer nie wysłał (spróbuj za chwilę).';
+  }catch(e){ st.textContent = 'Nie udało się: ' + e.message; }
+}
+document.addEventListener('click', e => { if(e.target && e.target.id === 'pushWl'){ e.target.dataset.tryb === 'test' ? pushTest() : pushWlacz(); } });
+pushRej().catch(() => {});
+if(location.hash === '#niesp'){ S.tab = 'niesp'; }
+
 function otworzMenu(){ $('#mcard').innerHTML = `<div class="menu"><button data-go="live">Na żywo</button><button data-go="sporty" data-k="sport:">Wszystkie sporty</button><button id="mAl">Alert Center</button><button data-go="dziennik" data-k="dzSub:bud">Budżet i moje zakłady</button><button data-go="dziennik" data-k="dzSub:prz">Przejrzystość</button><button id="mUst">Ustawienia</button></div>`; $('#menu').classList.add('open');
   $('#mAl').onclick = () => { $('#menu').classList.remove('open'); otworzAlerty(); }; $('#mUst').onclick = () => { $('#menu').classList.remove('open'); $('#openSettings').click(); }; }
 function otworzAlerty(){ $('#mcard').innerHTML = widokAlerty(); $('#menu').classList.add('open'); $('#alZap').onclick = zapiszAlerty; }
@@ -2017,7 +2059,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => { S.tab =
 document.addEventListener('click', e => { const b = e.target.closest('[data-set]'); if(!b) return;
   const i = b.dataset.set.indexOf(':'), k = b.dataset.set.slice(0, i), v = b.dataset.set.slice(i + 1);
   store.set(k, v || null); if(k === 'liveSp'){ stopLive(); LIVE2.czas = null; } renderuj(); });
-$('#openSettings').onclick = () => { $('#bankroll').value = BANK; $('#wersjaApp').innerHTML = widokWersji(); $('#stan').innerHTML = widokStanu(); $('#ust2').innerHTML = widokUstawien2(); podepnijUst(); $('#settings').classList.add('open'); };
+$('#openSettings').onclick = () => { $('#bankroll').value = BANK; $('#wersjaApp').innerHTML = widokWersji(); $('#stan').innerHTML = widokStanu(); $('#ust2').innerHTML = widokUstawien2(); podepnijUst(); pushOdswiez(); $('#settings').classList.add('open'); };
 $('#kopen').onclick = () => { S.tab = 'kupon'; renderuj(); };
 $('#otwMenu').innerHTML = IKO.menu; $('#otwSzuk').innerHTML = IKO.lupa; $('#otwMenu').onclick = otworzMenu; $('#otwAl').onclick = otworzAlerty;
 $('#otwSzuk').onclick = () => { $('#szukaj').classList.add('open'); $('#szukQ').value = ''; $('#szukW').innerHTML = ''; $('#szukQ').focus(); };

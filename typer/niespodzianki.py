@@ -596,6 +596,8 @@ def main(wyslij=True, oferta_sb=None):
                 if kupon and any(x in nowe for x in kupon['typy']):
                     L.append(f"🎯 <b>Kupon podwójny</b> @ {kupon['kurs']:.2f}: " + ' + '.join(tg.esc(f"{x['mecz']} – {x['opis']}") for x in kupon['typy']))
                 tg.wyslij('\n'.join(L))
+            for x in nowe[:5]:                        # wersja 80: push z serwera na telefon
+                tg.dodaj_push(f"💥 Niespodzianka {x['kurs']:.2f} ({x['buk']})", f"{x['start'][11:16]} {x['mecz']}: {x['opis']}", './#niesp', tag='niesp')
         except Exception as e: _blad(f'telegram: {e}')
     return typy
 

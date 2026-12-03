@@ -107,6 +107,8 @@ def _sprzataj(dni=90):
 
 def krok(V, KP, s, tryb):
     """V = moduł kursy_vps (Fortuna, zapis), KP = kursy_pl, s = sesja requests."""
+    if str(tryb).startswith('pilka') and len(str(tryb)) == 9:
+        return pilka_szybko(V, s, tryb)
     tryb = tryb if tryb in LIMIT_S else 'rano'
     diag = dict(tryb=tryb); dzis = _dzien(); teraz = dt.datetime.now(dt.timezone.utc)
     os.makedirs(KAT, exist_ok=True)
@@ -139,6 +141,21 @@ def krok(V, KP, s, tryb):
     try: V.zapisz_github('surowe/zbieracz_stan.json', dict(czas=teraz.strftime('%Y-%m-%d %H:%M UTC'), **diag))
     except Exception: pass
     print('Zbieracz –', tryb, json.dumps(diag, ensure_ascii=False, default=str)[:400])
+
+
+def pilka_szybko(V, s, tryb):
+    """Wersja 80: szybki odczyt piłki z Fortuny (mecze startujące w ciągu 12 h, do 10 min) → archiwum/kursy/<dzień>_<tryb>.json.gz.
+    Niespodzianki (GitHub) biorą zawsze najświeższy plik – mniej typów, których kurs już zniknął."""
+    diag = dict(tryb=tryb); dzis = _dzien(); teraz = dt.datetime.now(dt.timezone.utc)
+    os.makedirs(KAT, exist_ok=True)
+    try: oferta = V.fortuna_mecze(s, diag)
+    except Exception as e: print('Zbieracz –', tryb, 'oferta:', e); return
+    mecze = sorted([f for f in oferta if f['sp'] == 'pilka' and 0 <= (f['t'] - teraz).total_seconds() / 3600 <= 12], key=lambda f: f['t'])[:900]
+    diag['w_ofercie_12h'] = len(mecze)
+    norm, _ = _czytaj(V, s, mecze, 600, diag)
+    diag.update(odczytane=len(norm), sekund=round(time.time() - START))
+    _wyslij_gz(V, f'docs/data/archiwum/kursy/{dzis}_{tryb}.json.gz', dict(czas=teraz.strftime('%Y-%m-%d %H:%M UTC'), buk='fortuna', tryb=tryb, mecze=norm))
+    print('Zbieracz –', tryb, json.dumps(diag, ensure_ascii=False, default=str)[:300])
 
 
 # =============================================================== wersja 43 – SKANER SKŁADÓW

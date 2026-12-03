@@ -201,3 +201,15 @@ NAZWY_ESPN = {'uefa.champions': 'Liga Mistrzów', 'uefa.europa': 'Liga Europy', 
  'aut.1': 'Bundesliga (AUT)', 'den.1': 'Superliga (DEN)', 'nor.1': 'Eliteserien', 'swe.1': 'Allsvenskan', 'sui.1': 'Super League (SUI)', 'irl.1': 'League of Ireland',
  'rou.1': 'Liga I (ROU)', 'fin.1': 'Veikkausliiga', 'usa.1': 'MLS (USA)', 'bra.1': 'Brasileirão', 'arg.1': 'Liga Profesional (ARG)',
  'mex.1': 'Liga MX', 'jpn.1': 'J1 League', 'chn.1': 'Super League (CHN)'}
+
+
+def dodaj_push(tytul, tresc, url='./', tag=None):
+    """Wersja 80: powiadomienie push na telefon – dopisuje do kolejki docs/data/powiadomienia.json; serwer (push_serwer.py)
+    co 2 min wysyła nowe pozycje do telefonów, które włączyły powiadomienia w Ustawieniach. Kolejka: ostatnie 100."""
+    import json as _j, os as _o, time as _t, uuid as _u, re as _re
+    p = _o.path.join(DANE_DIR, 'powiadomienia.json')
+    try: q = _j.load(open(p, encoding='utf-8'))
+    except Exception: q = []
+    czysty = lambda x: _re.sub(r'<[^>]+>', '', str(x or ''))
+    q.append(dict(id=_u.uuid4().hex[:12], czas=_t.strftime('%Y-%m-%d %H:%M'), tytul=czysty(tytul)[:80], tresc=czysty(tresc)[:300], url=url, tag=tag))
+    _j.dump(q[-100:], open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

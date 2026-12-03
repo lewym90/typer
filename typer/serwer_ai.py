@@ -11,7 +11,7 @@ os.environ.setdefault('AI_BUDZET_ZL', '15')
 os.environ.setdefault('AI_PRO_BUDZET_ZL', '30'); os.environ.setdefault('AI_PRO_RECZNE', '1')     # wersja 36: analiza ręczna Pro – 30 zł z łącznych 200 zł na Gemini Pro
 
 
-def _dociagnij(nazwy=('analityk', 'analityk_ai', 'kursy_pl')):
+def _dociagnij(nazwy=('analityk', 'analityk_ai', 'kursy_pl', 'push_serwer')):
     """start.sh pobiera stałą listę plików – nowsze moduły (wersja 34+) dociągamy tutaj, przy każdym starcie (restart codziennie 5:30)."""
     import urllib.request
     kat = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +28,9 @@ import pandas as pd
 import ai_raport, sporty
 try: import analityk_ai, analityk
 except Exception as e: analityk_ai = analityk = None; print('Analityk Pro niedostępny:', e, flush=True)
+try:                                   # wersja 80: powiadomienia push (sam się instaluje i konfiguruje)
+    import push_serwer; push_serwer.start()
+except Exception as e: push_serwer = None; print('Push niedostępny:', e, flush=True)
 RECZNE_PRO_DZIENNIE = int(os.environ.get('RECZNE_PRO_DZIENNIE', '2'))
 _dzis_pro = {'data': None, 'n': 0}
 
@@ -179,7 +182,11 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith('/zdrowie'):
             return self._json(200, dict(ok=True, wersja=WERSJA, klucz=bool(ai_raport.KLUCZ), reczne_dzis=_licz_reczne(), limit_dzienny=RECZNE_DZIENNIE,
                                         koszt_miesiac_zl=round(ai_raport.koszt_miesiac(), 2), budzet_zl=ai_raport.BUDZET_ZL,
-                                        pro=dict(analityk_ai.STAN, reczne_dzis=_dzis_pro['n'], limit_dzienny=RECZNE_PRO_DZIENNIE) if analityk_ai else None))
+                                        pro=dict(analityk_ai.STAN, reczne_dzis=_dzis_pro['n'], limit_dzienny=RECZNE_PRO_DZIENNIE) if analityk_ai else None,
+                                        push=push_serwer.STAN if push_serwer else None))
+        if self.path.startswith('/push/klucz'):
+            k = push_serwer.klucz() if push_serwer else None
+            return self._json(200 if k else 503, {'klucz': k, 'stan': push_serwer.STAN if push_serwer else None})
         if self.path.startswith('/analiza/'):
             v = _zadania.get(self.path.split('?')[0].rsplit('/', 1)[-1])
             if not v: return self._json(404, {'blad': 'Nie ma takiego zadania (serwer mógł się zrestartować). Spróbuj ponownie.'})
@@ -204,6 +211,20 @@ class H(BaseHTTPRequestHandler):
                 json.dump(z, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
                 return self._json(200, {'ok': True})
             except Exception as e: return self._json(500, {'blad': str(e)[:120]})
+        if self.path.startswith('/push/'):
+            o = self.headers.get('Origin') or ''
+            if not push_serwer or (o not in DOZWOLONE and not o.startswith('http://localhost')): return self._json(403, {'blad': 'niedozwolone'})
+            try: z = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 20000)) or b'{}')
+            except Exception: z = {}
+            if self.path.startswith('/push/zapisz'):
+                return self._json(200 if push_serwer.zapisz_subskrypcje(z) else 400, {'ok': True})
+            if self.path.startswith('/push/test'):
+                n = push_serwer.wyslij(dict(tytul='Typer 🦁', tresc='Powiadomienia działają. Tu będą przychodzić typy.', url='./'),
+                                       tylko=((z.get('subskrypcja') or {}).get('endpoint')))
+                return self._json(200 if n else 500, {'wyslane': n, 'stan': push_serwer.STAN})
+            if self.path.startswith('/push/wypisz'):
+                push_serwer.usun_subskrypcje((z.get('subskrypcja') or {}).get('endpoint')); return self._json(200, {'ok': True})
+            return self._json(404, {'blad': 'nie ma'})
         if not self.path.startswith('/analiza'): return self._json(404, {'blad': 'nie ma'})
         o = self.headers.get('Origin') or ''
         if o and o not in DOZWOLONE and not o.startswith('http://localhost'): return self._json(403, {'blad': 'niedozwolone źródło'})

@@ -1073,6 +1073,9 @@ def radar(tryb):
     import radar_vps
     radar_vps.krok(sys.modules[__name__], KP, s, tryb)
 
+PILKA_GODZ = ('1130', '1330', '1830', '2030')     # wersja 80: szybkie odczyty piłki (Fortuna) poza rano/po południu
+
+
 def _zbieracz_cron(stan, teraz):
     """Wersja 37 – Zbieracz kursów: cała oferta Fortuny rano (8:15) i po południu (15:00), mecze 45–75 min przed startem,
     wysyłka odczytów „przed meczem” o 23:30. Jeden krok na wywołanie crona (osobny proces)."""
@@ -1087,6 +1090,10 @@ def _zbieracz_cron(stan, teraz):
     elif stan.get('zb_sb1') != dzis and 10 <= h < 15 and zrobione('rano'): tryb, kl = 'superbet', 'zb_sb1'
     elif stan.get('zb_sb2') != dzis and 17 <= h < 23: tryb, kl = 'superbet', 'zb_sb2'
     elif stan.get('zb_wyslij') != dzis and h == 23 and mi >= 30: tryb, kl = 'wyslij', 'zb_wyslij'
+    # wersja 80: dodatkowe szybkie odczyty piłki z Fortuny (mecze w ciągu 12 h, tylko piłka) – świeższe kursy do Niespodzianek
+    elif any(stan.get(f'zb_p{g}') != dzis and 0 <= (h * 60 + mi) - (int(g[:2]) * 60 + int(g[2:])) < 90 for g in PILKA_GODZ):
+        g = next(g for g in PILKA_GODZ if stan.get(f'zb_p{g}') != dzis and 0 <= (h * 60 + mi) - (int(g[:2]) * 60 + int(g[2:])) < 90)
+        tryb, kl = f'pilka{g}', f'zb_p{g}'
     else:
         tryb, kl = 'przed', None             # wersja 43: skaner składów (całą dobę) – proces tylko, gdy jakiś mecz jest w oknie
         if not _zbieracz_okno(): return
