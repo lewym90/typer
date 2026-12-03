@@ -71,6 +71,13 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python typer/centrum.py || true
+      - name: Odkrywca (codzienne szukanie nowych metod)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python typer/odkrywca.py || true
       - name: Kontrola zdrowia (AI, kursy, serwer)
         continue-on-error: true
         timeout-minutes: 3
