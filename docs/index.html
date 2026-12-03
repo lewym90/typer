@@ -399,7 +399,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 78;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 79;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1794,7 +1794,7 @@ function widokTypy(){ const t = S.tab === 'value' ? 'value' : S.tab === 'niesp' 
 function widokNiesp(){
   const N = S.niesp || {}, T = N.typy || [], dz = N.dziennik || {};
   const BUKN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
-  let h = `<p class="lead">Wysokie kursy na niespodziankę, które polski bukmacher wycenił za wysoko – min. 15% ponad uczciwy kurs z Pinnacle. Wchodzi mniej więcej co 4.–5. typ, ale kurs to zwykle 5–10, więc na dłuższą metę zarabia. <b>Graj od razu</b> – do meczu bukmacherzy obcinają te kursy średnio o 14%.</p>`;
+  let h = `<p class="lead">Wysokie kursy na niespodziankę, które polski bukmacher wycenił za wysoko – min. 15% ponad uczciwy kurs z Pinnacle. Wchodzi mniej więcej co 4.–5. typ, ale kurs to zwykle 5–10, więc na dłuższą metę zarabia. <b>Graj od razu</b> – do meczu bukmacherzy obcinają te kursy średnio o 14%. Każdy nowy typ przychodzi od razu na Telegram, a typy, których kurs już spadł, zostają niżej w „Wcześniej dziś” z aktualnym kursem.</p>`;
   h += `<div class="row3"><span>Test na archiwum (62 dni, 298 typów)</span><span class="r">weszło 23% · średni kurs 7 · zysk +42%</span></div>`;
   if(dz.n) h += `<div class="row3"><span>Od włączenia w aplikacji · ${dz.n} rozliczonych</span><span class="r">weszło ${dz.weszlo} · ROI ${sgn(dz.roi)} · ${num(dz.wynik_10zl)} zł przy 10 zł</span></div>`;
   const KP = N.kupon;
@@ -1807,6 +1807,9 @@ function widokNiesp(){
       <div class="meta2"><span>Szansa <b>${pct(x.szansa)}</b> · uczciwy kurs <b>${num(x.kurs_uczciwy)}</b></span><span>Graj od <b>${num(x.kurs_uczciwy * 1.15)}</b></span></div></div>
       <p class="note">Kurs ${esc(BUKN[x.buk] || x.buk)} o ${Math.round(x.przewaga * 100)}% wyższy niż uczciwy${x.ocena != null ? ` · model: ${pct(x.ocena)} szans, że to prawdziwy błąd bukmachera` : ''}${x.sprawdzony ? ` · kurs sprawdzony na żywo o ${esc(x.odczyt_pl || '')}` : x.odczyt_pl ? ` · kurs z odczytu o ${esc(x.odczyt_pl)} – mógł się zmienić` : ''}. Sprawdź kurs u bukmachera – jeśli spadł poniżej „graj od”, odpuść.</p></article>`;
   }
+  const WC = N.wczesniejsze || [];
+  if(WC.length) h += `<section class="sekcja"><h2 style="margin-top:0">Wcześniej dziś</h2><p class="note">Typy pokazane wcześniej, których nie ma już na liście, bo bukmacher zmienił kurs. Nie znikają – widzisz kurs teraz. Jeśli jest „nadal warto”, możesz grać; jeśli kurs spadł poniżej „graj od”, odpuść.</p>` +
+    WC.map(x => `<div class="row3"><span>${esc(x.start.slice(11))} ${esc(x.mecz)}<br><b>${esc(x.opis)}</b> · ${esc(BUKN[x.buk] || x.buk)} · był ${num(x.kurs_zapisany)}</span><span class="r">${x.kurs_teraz ? `teraz <b>${num(x.kurs_teraz)}</b>` : 'kurs teraz nieznany'}<br><small>${x.nadal_warto ? '✅ nadal warto' : x.kurs_teraz ? '❌ kurs spadł' : ''} · graj od ${num(x.graj_od)}</small></span></div>`).join('') + `</section>`;
   const KZ = N.koszykowka || [];
   h += `<section class="sekcja"><h2 style="margin-top:0">🏀 Koszykówka – handicap</h2><p class="note">Handicap z dogrywką, gdy kurs polskiego bukmachera jest min. 12% wyżej niż uczciwy z Pinnacle (ta sama linia). Test na archiwum: 69 typów, weszło 55%, zysk +22% – mało danych, sprawdzamy dalej.</p>` +
     (KZ.length ? KZ.map(x => `<div class="row3"><span>${esc(x.start.slice(11))} ${esc(x.mecz)}<br><b>${esc(x.opis.replace(' – handicap z dogrywką', ''))}</b> · szansa ${pct(x.szansa)}${x.sprawdzony ? ' · sprawdzony na żywo' : ''}</span><span class="r">${num(x.kurs)} ${esc(BUKN[x.buk] || x.buk)}<br><small>graj od ${num(x.kurs_uczciwy * 1.12)}</small></span></div>`).join('') : `<div class="empty" style="margin:6px 0">Teraz brak.</div>`) + `</section>`;

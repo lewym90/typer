@@ -319,11 +319,38 @@ def sprawdz_na_zywo(typy):
             ses = ses or K._sesja()
             odds = K.rynki_meczu(ses, x.get('eid')) if x.get('eid') else []
         except Exception as e: _blad(f"na żywo {x['mecz']}: {e}"); odds = []
-        akt = None
+        akt = _kurs_superbet(x, odds)
+        if not akt:
+            STAN['odrzucone_na_zywo'] = STAN.get('odrzucone_na_zywo', 0) + 1; continue
+        przew = akt * x['szansa'] - 1
+        prog = _prog(x)
+        if przew < prog:
+            STAN['odrzucone_na_zywo'] = STAN.get('odrzucone_na_zywo', 0) + 1; continue
+        out.append(dict(x, kurs=float(akt), przewaga=round(przew, 3), kurs_odczyt=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'), sprawdzony=True))
+    return out
+
+
+def _prog(x):
+    """Minimalna przewaga dla typu (jak przy wyborze)."""
+    if str(x.get('rynek')) == 'kosz_handicap': return KOSZ_PRZEWAGA
+    if str(x.get('rynek')) == 'łączony': return 0.20
+    try: oc = float(x.get('ocena') or 0)
+    except Exception: oc = 0
+    return 0.10 if oc >= 0.6 else PRZEWAGA_MIN
+
+
+def _kurs_superbet(x, odds):
+    """Aktualny kurs zakładu x w liście rynków meczu Superbetu (rynki_meczu)."""
+    import kursy_pl as K
+    akt = None
+    if True:
         for o in odds:
             c = K._cena(o); rn = str(o.get('marketName') or ''); nz = str(o.get('name') or '').strip()
             if not c: continue
             z = x['zaklad']
+            if z.startswith('H') and rn == 'Handicap (z dogrywką)':
+                kto = x['gospodarz'] if z[1] == '1' else x['gosc']; lin = float(z.split(' ')[1])
+                if nz in (f'{kto} ({lin:g})', f'{kto} ({lin:+g})'): akt = c
             if z in ('1', 'X', '2') and rn == 'Mecz' and nz.upper() == z: akt = c
             elif z in ('BTTS Tak', 'BTTS Nie') and rn == 'Obie drużyny strzelą' and nz.lower() == ('tak' if z == 'BTTS Tak' else 'nie'): akt = c
             elif z == 'BTTS & o2.5' and rn == 'Obie drużyny strzelą gola & powyżej 2.5 gola' and nz.lower() == 'tak': akt = c
@@ -332,15 +359,40 @@ def sprawdz_na_zywo(typy):
                 st = 'X' if kto.lower() == 'remis' else '1' if K.podobne_w(kto, x['gospodarz']) >= 0.8 else '2' if K.podobne_w(kto, x['gosc']) >= 0.8 else None
                 if st == z[0] and ou in nz: akt = c
             if akt: break
-        if not akt:
-            STAN['odrzucone_na_zywo'] = STAN.get('odrzucone_na_zywo', 0) + 1; continue
-        przew = akt * x['szansa'] - 1
-        prog = PRZEWAGA_MIN if x.get('rynek') != 'łączony' else 0.20
-        if x.get('rynek') != 'łączony' and (x.get('ocena') or 0) >= 0.6: prog = 0.10
-        if przew < prog:
-            STAN['odrzucone_na_zywo'] = STAN.get('odrzucone_na_zywo', 0) + 1; continue
-        out.append(dict(x, kurs=float(akt), przewaga=round(przew, 3), kurs_odczyt=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'), sprawdzony=True))
-    return out
+    return akt
+
+
+def dzisiejsze_wczesniejsze(aktualne):
+    """Wersja 79: typy z dziennika na dziś, których mecz jeszcze się nie zaczął, a nie ma ich już na liście aktualnych
+    (bukmacher obniżył kurs). Nie znikają bez słowa – pokazujemy aktualny kurs i czy nadal warto (kurs ≥ „graj od”)."""
+    import kursy_pl as K
+    try: d = pd.read_csv(PLIK, dtype=str)
+    except Exception: return []
+    teraz = pd.Timestamp.now(tz='Europe/Warsaw').tz_localize(None)
+    akt_kl = {(x['mecz'], x['zaklad']) for x in aktualne}
+    pl = None; ses = None; out = []
+    for _, r in d.iterrows():
+        try: st = pd.Timestamp(r['start'])
+        except Exception: continue
+        if st <= teraz or st > teraz + pd.Timedelta(hours=30) or (r['mecz'], r['zaklad']) in akt_kl: continue
+        x = {k: (None if pd.isna(v) else v) for k, v in r.items()}
+        for c in ('kurs', 'szansa', 'kurs_uczciwy', 'przewaga'): x[c] = float(x[c]) if x.get(c) else None
+        if not x['szansa']: continue
+        teraz_k = None
+        if x.get('buk') == 'superbet' and x.get('eid'):
+            try:
+                ses = ses or K._sesja(); teraz_k = _kurs_superbet(x, K.rynki_meczu(ses, str(x['eid']).split('.')[0]))
+            except Exception: teraz_k = None
+        else:
+            if pl is None: pl = oferta_pl()
+            for (b, h, a, s_utc), k in pl.items():
+                if b == x.get('buk') and h == x.get('gospodarz') and a == x.get('gosc') and s_utc == x.get('start_utc'):
+                    teraz_k = k.get(x['zaklad']) or (k.get('laczone') or {}).get(x['zaklad']); break
+        graj_od = round((1 + _prog(x)) / x['szansa'], 2)
+        x.update(kurs_zapisany=x['kurs'], kurs_teraz=float(teraz_k) if teraz_k else None, graj_od=graj_od,
+                 nadal_warto=bool(teraz_k and float(teraz_k) >= graj_od))
+        out.append(x)
+    return sorted(out, key=lambda x: x['start'])
 
 
 # ---------------------------------------------------------------- 🏀 koszykówka – handicap (wersja 78)
@@ -512,6 +564,8 @@ def main(wyslij=True, oferta_sb=None):
     try: kosz = licz_kosz()
     except Exception as e: _blad(f'kosz: {type(e).__name__}: {e}'); kosz = []
     nowe = zapisz(typy + kosz) if (typy or kosz) else []
+    try: wczes = dzisiejsze_wczesniejsze(typy + kosz)
+    except Exception as e: _blad(f'wcześniejsze: {e}'); wczes = []
     try: rozlicz()
     except Exception as e: _blad(f'rozlicz: {e}')
     hist = []
@@ -528,7 +582,7 @@ def main(wyslij=True, oferta_sb=None):
         t2 = sorted(typy, key=lambda x: -x['przewaga'])[:2]
         kurs = round(t2[0]['kurs'] * t2[1]['kurs'], 2); p = t2[0]['szansa'] * t2[1]['szansa']
         kupon = dict(typy=t2, kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 1))
-    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, koszykowka=kosz, historia=hist, kupon=kupon,
+    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, koszykowka=kosz, wczesniejsze=wczes, historia=hist, kupon=kupon,
                    dziennik=podsumowanie(), stan=STAN, zasada=dict(kurs_min=KURS_MIN, kurs_max=KURS_MAX, przewaga_min=PRZEWAGA_MIN)),
               open(os.path.join(OUT, 'niespodzianki.json'), 'w'), ensure_ascii=False, indent=1)
     if wyslij and nowe:

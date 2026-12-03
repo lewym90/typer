@@ -1,4 +1,4 @@
-# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 78)
+# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 79)
 
 Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na innym koncie. Przeczytaj go w całości przed pierwszą zmianą.
 
@@ -19,7 +19,7 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - Liczenie: Python w `typer/*.py`, uruchamiane przez `.github/workflows/typer.yml` co 30 min. Dane w `docs/data/*.json|csv`, archiwum w `docs/data/archiwum/` (kursy PL, Pinnacle rano/zamknięcie, rozliczone, składy, wyniki).
 - Serwer (VPS, Ubuntu): https://188-68-247-201.sslip.io (adres **.201**, nie .55). Usługa `typer-ai.service` (`typer/serwer_ai.py`): analizy AI na żądanie jako zadania w tle (`POST /analiza` z `zadanie:1` → id, aplikacja odpytuje `GET /analiza/<id>` co 4 s do 8 min), kopia ustawień `/typer-kopia/<kod>`. Na serwerze działa też zbieracz kursów polskich bukmacherów (`zbieracz.py`, `kursy_vps.py` – pobierane z repo) → `docs/data/kursy_vps.json` dla listy `docs/data/lista_vps.json`.
 - Źródła kursów: The Odds API (darmowe 500 kredytów/mies., `LIGI_DO_SKANU`, `budzet_dzienny`), Pinnacle guest API (darmowe, `typer/pinnacle.py`), polscy bukmacherzy z serwera.
-- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **78**.
+- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **79**.
 
 ## Praca z repozytorium
 - Serwer i bot `typer-bot` same zapisują do repo (czasem przepisując historię). Przed zmianą zawsze: `git fetch` → `git reset --hard origin/main` (swoje zmiany odłóż `git stash` i przywróć `git stash pop`). Nigdy force-push.
@@ -51,6 +51,8 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - **78**: 🏀 koszykówka – handicap z dogrywką vs Pinnacle (ta sama linia), przewaga ≥12% (`licz_kosz` w niespodzianki.py, `pinnacle.SPORT_PIN` + basketball). Test: 3698 meczów dopasowanych, ≥12%: 69 typów, weszło 55%, +22% (obie połowy +24%/+20%); ≥8%: 118, +10%; sumy punktów bez zysku. Rozliczenie z `rozliczone_inne`. Superbet sprawdzany na żywo.
 
 - Od 3.12 wieczór: zapis kursów 1X2 Pinnacle przy każdym liczeniu Niespodzianek → `archiwum/pinnacle_ruch/<dzień>.json.gz` (materiał do metody „ruch Pinnacle w ciągu dnia”; test po kilku tygodniach). Pewne (427 typów dnia): trafność 83% w paśmie 76–80% szansy; żadna cecha (rynek, kurs PL vs uczciwy, AI) nie podnosi trafności istotnie – wyższa trafność = wyższa szansa = niższy kurs.
+
+- **79**: typy nie znikają bez słowa – `dzisiejsze_wczesniejsze`: typy z dziennika na dziś (mecz jeszcze nie ruszył), których nie ma już na liście, pokazane w sekcji „Wcześniej dziś” z kursem teraz (Superbet – na żywo; Fortuna – z ostatniego pliku oferty), „graj od” i oceną „nadal warto / kurs spadł”. Kolumna `eid` w dzienniku (id zdarzenia Superbetu).
 
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.
