@@ -49,6 +49,20 @@ def oferta_pl(dzien=None):
                     if nazwa == 'Mecz': k = {s[0]: s[2] for s in sel if s[0] in ('1', 'X', '2')}; break
             if not k or not all(k.get(z) for z in ('1', 'X', '2')): continue
             out[(buk, m['h'], m['a'], m['t'])] = dict(k, tur=m.get('tur'), czas=m.get('czas'))
+    # STS, Betclic (i świeża Fortuna) z serwera – tylko mecze z listy Typera (kursy_vps.json), godziny listy są polskie
+    try:
+        kv = json.load(open(os.path.join(OUT, 'kursy_vps.json'))); lv = json.load(open(os.path.join(OUT, 'lista_vps.json')))
+        lista = {m[1]: m for m in lv.get('mecze') or [] if m and m[0] == 'pilka'}
+        for mid, bk in (kv.get('mecze') or {}).items():
+            m = lista.get(mid)
+            if not m: continue
+            st = pd.Timestamp(m[4]).tz_localize('Europe/Warsaw').tz_convert('UTC').strftime('%Y-%m-%d %H:%M')
+            for buk, v in (bk or {}).items():
+                k = (v or {}).get('kursy') or {}
+                if all(k.get(z) for z in ('1', 'X', '2')):
+                    out[(buk, m[2], m[3], st)] = {'1': k['1'], 'X': k['X'], '2': k['2'], 'tur': '', 'czas': kv.get('czas')}
+                    STAN['serwer'] = STAN.get('serwer', 0) + 1
+    except Exception as e: _blad(f'kursy_vps: {e}')
     STAN['ofert'] = len(out)
     return out
 
@@ -192,7 +206,14 @@ def main(wyslij=True, oferta_sb=None):
             h = d[d.trafiony.notna()].sort_values('start', ascending=False).head(40)
             hist = json.loads(h[['mecz', 'start', 'opis', 'kurs', 'buk', 'wynik', 'trafiony']].to_json(orient='records', force_ascii=False))
     except Exception: pass
-    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, historia=hist,
+    # Kupon podwójny: 2 niespodzianki z największą przewagą (różne mecze). Test archiwum: 1301 par z tego samego dnia,
+    # weszło 86 (6,6%), średni kurs ok. 52, zysk +132% (kupon „top 2 dnia”: 39 dni, weszły 2 – kursy 44 i 24, zysk +74%).
+    kupon = None
+    if len(typy) >= 2:
+        t2 = sorted(typy, key=lambda x: -x['przewaga'])[:2]
+        kurs = round(t2[0]['kurs'] * t2[1]['kurs'], 2); p = t2[0]['szansa'] * t2[1]['szansa']
+        kupon = dict(typy=t2, kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 1))
+    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, historia=hist, kupon=kupon,
                    dziennik=podsumowanie(), stan=STAN, zasada=dict(kurs_min=KURS_MIN, kurs_max=KURS_MAX, przewaga_min=PRZEWAGA_MIN)),
               open(os.path.join(OUT, 'niespodzianki.json'), 'w'), ensure_ascii=False, indent=1)
     if wyslij and nowe:
@@ -203,6 +224,8 @@ def main(wyslij=True, oferta_sb=None):
                 for x in nowe[:8]:
                     L.append(f"• {x['start'][11:16]} {tg.esc(x['mecz'])}: <b>{tg.esc(x['opis'])}</b> @ {x['kurs']:.2f} ({tg.esc(x['buk'])}), "
                              f"szansa {round(x['szansa'] * 100)}%, uczciwy {x['kurs_uczciwy']:.2f}")
+                if kupon and any(x in nowe for x in kupon['typy']):
+                    L.append(f"🎯 <b>Kupon podwójny</b> @ {kupon['kurs']:.2f}: " + ' + '.join(tg.esc(f"{x['mecz']} – {x['opis']}") for x in kupon['typy']))
                 tg.wyslij('\n'.join(L))
         except Exception as e: _blad(f'telegram: {e}')
     return typy

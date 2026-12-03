@@ -399,7 +399,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 73;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 74;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1793,10 +1793,12 @@ function widokTypy(){ const t = S.tab === 'value' ? 'value' : S.tab === 'niesp' 
 /* wersja 72: Niespodzianki – kursy 4–15, polski bukmacher min. 15% ponad uczciwy kurs Pinnacle (niespodzianki.py) */
 function widokNiesp(){
   const N = S.niesp || {}, T = N.typy || [], dz = N.dziennik || {};
-  const BUKN = {fortuna:'Fortuna', superbet:'Superbet'};
+  const BUKN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
   let h = `<p class="lead">Wysokie kursy na niespodziankę, które polski bukmacher wycenił za wysoko – min. 15% ponad uczciwy kurs z Pinnacle. Wchodzi mniej więcej co 4.–5. typ, ale kurs to zwykle 5–10, więc na dłuższą metę zarabia. <b>Graj od razu</b> – do meczu bukmacherzy obcinają te kursy średnio o 14%.</p>`;
   h += `<div class="row3"><span>Test na archiwum (62 dni, 298 typów)</span><span class="r">weszło 23% · średni kurs 7 · zysk +42%</span></div>`;
   if(dz.n) h += `<div class="row3"><span>Od włączenia w aplikacji · ${dz.n} rozliczonych</span><span class="r">weszło ${dz.weszlo} · ROI ${sgn(dz.roi)} · ${num(dz.wynik_10zl)} zł przy 10 zł</span></div>`;
+  const KP = N.kupon;
+  if(KP) h += `<section class="sekcja"><h2 style="margin-top:0">🎯 Kupon podwójny · kurs ${num(KP.kurs)}</h2>${KP.typy.map(x => `<div class="row3"><span>${esc(x.start.slice(11))} ${esc(x.mecz)} · <b>${esc(x.opis)}</b></span><span class="r">${num(x.kurs)} ${esc(BUKN[x.buk] || x.buk)}</span></div>`).join('')}<p class="note">Dwie niespodzianki z największą przewagą. Szansa ${pct(KP.szansa)} (uczciwy kurs ${num(KP.kurs_uczciwy)}). W teście na archiwum takie pary wchodziły w ok. 1 na 15 przypadków przy średnim kursie ok. 50 – na dłuższą metę na plusie, ale serie bez trafienia bywają długie. Stawiaj małe kwoty.</p></section>`;
   if(!T.length) h += `<div class="empty">Teraz brak niespodzianek. Najwięcej pojawia się przed południem, gdy serwer pobierze całą ofertę Superbetu i Fortuny${N.czas ? ` (ostatnie sprawdzenie ${esc(N.czas.slice(11))})` : ''}.</div>`;
   for(const x of T){
     h += `<article class="bet"><div class="top"><span>${DOT('pilka')}Piłka · ${esc(x.rozgrywki && !/^\d+$/.test(x.rozgrywki) ? x.rozgrywki : 'mecz')}</span><b>${esc(x.start.slice(11))}</b></div><h3 class="match">${esc(x.gospodarz)}<span>${esc(x.gosc)}</span></h3>
