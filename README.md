@@ -42,3 +42,5 @@ Tylko dla osób pełnoletnich. Program liczy prawdopodobieństwa – nie daje pe
 
 ## Powiadomienia na żywo
 Gdy zbliża się mecz z zakładek Pewne lub Value, program sam uruchamia zadanie „Na żywo” (Actions): co minutę sprawdza wyniki w ESPN i wysyła na Telegram start, gole, gole anulowane i koniec, a po ostatnim meczu podsumowanie dnia. Dzwonek 🔔 w zakładce Na żywo dodaje inne mecze (przez bota Telegram – dotknij Start).
+
+> **Kontynuujesz pracę?** Zacznij od pliku [KONTYNUACJA.md](KONTYNUACJA.md) – stan projektu, decyzje i lista rzeczy do zrobienia.
