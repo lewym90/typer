@@ -87,8 +87,10 @@ def _p_laczony(M, I, J, ry):
 
 
 def trafiony(zaklad, hg, ag):
-    """Czy zakład wszedł przy wyniku hg:ag (90 min)."""
+    """Czy zakład wszedł przy wyniku hg:ag (90 min; koszykówka – z dogrywką)."""
     import re
+    m = re.match(r'^H([12]) ([+-][\d.]+)$', zaklad)
+    if m: L = float(m.group(2)); return (hg + L > ag) if m.group(1) == '1' else (ag + L > hg)
     if zaklad in ('1', 'X', '2'): return (hg > ag) if zaklad == '1' else (hg < ag) if zaklad == '2' else (hg == ag)
     if zaklad == 'BTTS Tak': return hg > 0 and ag > 0
     if zaklad == 'BTTS Nie': return not (hg > 0 and ag > 0)
@@ -317,6 +319,105 @@ def sprawdz_na_zywo(typy):
     return out
 
 
+# ---------------------------------------------------------------- 🏀 koszykówka – handicap (wersja 78)
+# Test 3.12 (archiwum 62 dni, 3698 meczów dopasowanych do Pinnacle, ta sama linia handicapu, z dogrywką):
+#   przewaga ≥12%: 69 typów, weszło 55%, zysk +22% (obie połowy okresu: +24% i +20%); ≥8%: 118 typów, +10%.
+#   Sumy punktów – bez zysku. Mało danych → osobna sekcja, własny dziennik (rynek='kosz_handicap').
+KOSZ_PRZEWAGA = 0.12
+
+
+def _kosz_handicapy(m):
+    """{('1'|'2', linia_dla_tej_strony): kurs} z pliku oferty (Fortuna albo Superbet)."""
+    import re, kursy_pl as K
+    out = {}
+    for nazwa, sel in m.get('r') or []:
+        if nazwa == 'Mecz: handicap punktowy (z dogrywką)':                       # Fortuna: '1 (-11.5)'
+            for x in sel:
+                mm = re.match(r'^([12]) \(([+-]?[\d.]+)\)$', str(x[0]).strip())
+                if mm: out[(mm.group(1), float(mm.group(2)))] = float(x[-1])
+        elif nazwa == 'Handicap (z dogrywką)':                                    # Superbet: 'Goyang Orions (-5.5)'
+            for x in sel:
+                mm = re.match(r'^(.*) \(([+-]?[\d.]+)\)$', str(x[0]).strip())
+                if not mm: continue
+                kto = mm.group(1).strip()
+                st = '1' if K.podobne_w(kto, m['h']) >= 0.8 else '2' if K.podobne_w(kto, m['a']) >= 0.8 else None
+                if st: out[(st, float(mm.group(2)))] = float(x[-1])
+    return out
+
+
+def licz_kosz(teraz=None):
+    import pinnacle, kursy_pl as K
+    teraz = teraz or pd.Timestamp.now(tz='UTC').tz_localize(None).to_pydatetime()
+    dzien = pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d')
+    pl = {}
+    for p in sorted(glob.glob(os.path.join(KAT_K, f'{dzien}_*.json.gz')), key=os.path.getmtime):
+        if p.endswith('_zamk.json.gz'): continue
+        try: d = json.load(gzip.open(p))
+        except Exception: continue
+        buk = d.get('buk') or 'fortuna'
+        for m in d.get('mecze') or []:
+            if m.get('sp') != 'koszykowka': continue
+            hc = _kosz_handicapy(m)
+            if hc: pl[(buk, m['h'], m['a'], m['t'])] = dict(hc=hc, eid=m.get('id') if buk == 'superbet' else None, czas=m.get('czas'), tur=m.get('tur'))
+    pin = pinnacle.oferta('koszykowka')
+    wawa = lambda t: pd.Timestamp(t).tz_convert('UTC').tz_localize(None).to_pydatetime() if pd.Timestamp(t).tzinfo else t
+    kub = {}
+    for h, a, t, r in pin:
+        tw = wawa(t); kub.setdefault(tw.strftime('%Y-%m-%d %H'), []).append((h, a, tw, r))
+    typy = []
+    for (buk, h, a, start), v in pl.items():
+        t = _czas(start)
+        if not t or t < teraz + dt.timedelta(minutes=10): continue
+        naj = None
+        for dh in (-3, -2, -1, 0, 1):
+            for ph, pa, pt, r in kub.get((t + dt.timedelta(hours=dh)).strftime('%Y-%m-%d %H'), []):
+                if not (-30 <= (t - pt).total_seconds() / 60 <= 170): continue
+                s1 = K.podobne_w(h, ph)
+                if s1 < 0.55: continue
+                sc = s1 + K.podobne_w(a, pa)
+                if sc >= DOPASOWANIE_MIN and (naj is None or sc > naj[0]): naj = (sc, r)
+        if not naj: continue
+        for kk, rv in naj[1].items():
+            c = kk.split('|')
+            if c[0] != 'spr' or c[1] != '0' or 'home' not in rv or 'away' not in rv: continue
+            L = float(c[2]); s2 = 1 / rv['home'] + 1 / rv['away']
+            for st, lin, p in (('1', L, 1 / rv['home'] / s2), ('2', -L, 1 / rv['away'] / s2)):
+                kurs = v['hc'].get((st, lin))
+                if not kurs: continue
+                przew = kurs * p - 1
+                if KOSZ_PRZEWAGA <= przew < 0.5:
+                    kto = h if st == '1' else a
+                    typy.append(dict(mecz=f'{h} – {a}', gospodarz=h, gosc=a, start_utc=start,
+                                     start=pd.Timestamp(start).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d %H:%M'),
+                                     rozgrywki=str(v.get('tur') or ''), zaklad=f'H{st} {lin:+g}', opis=f'{kto} ({lin:+g}) – handicap z dogrywką',
+                                     buk=buk, kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), przewaga=round(przew, 3),
+                                     rynek='kosz_handicap', kurs_odczyt=v.get('czas'), eid=v.get('eid')))
+    najl = {}
+    for x in sorted(typy, key=lambda x: -x['przewaga']):
+        najl.setdefault((x['start'], x['gospodarz'][:8]), x)
+    wynik = sorted(najl.values(), key=lambda x: x['start'])
+    # Superbet – sprawdzenie kursu na żywo
+    out, ses = [], None
+    for x in wynik:
+        if x['buk'] == 'superbet' and x.get('eid'):
+            try:
+                ses = ses or K._sesja(); odds = K.rynki_meczu(ses, x['eid'])
+            except Exception: odds = []
+            akt = None
+            for o in odds:
+                if str(o.get('marketName')) != 'Handicap (z dogrywką)': continue
+                kto = x['gospodarz'] if x['zaklad'][1] == '1' else x['gosc']
+                lin = float(x['zaklad'].split(' ')[1])
+                if str(o.get('name', '')).strip() in (f'{kto} ({lin:g})', f'{kto} ({lin:+g})'): akt = K._cena(o)
+            if not akt or akt * x['szansa'] - 1 < KOSZ_PRZEWAGA: STAN['kosz_odrzucone'] = STAN.get('kosz_odrzucone', 0) + 1; continue
+            x = dict(x, kurs=float(akt), przewaga=round(akt * x['szansa'] - 1, 3), kurs_odczyt=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'), sprawdzony=True)
+        try: x['odczyt_pl'] = pd.Timestamp(str(x.get('kurs_odczyt'))[:16]).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%H:%M')
+        except Exception: x['odczyt_pl'] = None
+        out.append(x)
+    STAN['kosz'] = len(out)
+    return out
+
+
 def zapisz(typy):
     """Dziennik (pierwszy kurs typu zostaje – tak jak przy Value). Zwraca nowe typy (do powiadomienia)."""
     try: d = pd.read_csv(PLIK, dtype=str)
@@ -327,6 +428,20 @@ def zapisz(typy):
     if nowe:
         pd.concat([d, pd.DataFrame(nowe)], ignore_index=True).to_csv(PLIK, index=False)
     return nowe
+
+
+def _wynik_inne(mecz, start):
+    """Wynik koszykówki z archiwum rozliczeń innych sportów (rozliczone_inne/<dzień>.csv.gz, z dogrywką)."""
+    for dz in {start.strftime('%Y-%m-%d'), (start - pd.Timedelta(hours=6)).strftime('%Y-%m-%d'), (start + pd.Timedelta(hours=6)).strftime('%Y-%m-%d')}:
+        f = os.path.join(OUT, 'archiwum', 'rozliczone_inne', f'{dz}.csv.gz')
+        if not os.path.exists(f): continue
+        try:
+            d = pd.read_csv(f, usecols=['mecz', 'wynik'])
+            w = d[d.mecz == mecz].wynik.dropna()
+            if len(w):
+                a, b = str(w.iloc[0]).split(':')[:2]; return int(a), int(b)
+        except Exception: continue
+    return None
 
 
 def rozlicz():
@@ -343,8 +458,11 @@ def rozlicz():
         if isinstance(r.get('wynik'), str) and r['wynik']: continue
         st = pd.Timestamp(r['start'])
         if st > teraz - pd.Timedelta(hours=2.5) or st < teraz - pd.Timedelta(days=6): continue
-        try: w = archiwum.wynik_meczu(r['gospodarz'], r['gosc'], st)
-        except Exception as e: _blad(f"wynik {r['mecz']}: {e}"); w = None
+        if str(r.get('rynek')) == 'kosz_handicap':
+            w = _wynik_inne(r['mecz'], st)
+        else:
+            try: w = archiwum.wynik_meczu(r['gospodarz'], r['gosc'], st)
+            except Exception as e: _blad(f"wynik {r['mecz']}: {e}"); w = None
         if not w or None in w[:2]: continue
         hg, ag = int(w[0]), int(w[1]); traf = trafiony(r['zaklad'], hg, ag)
         if traf is None: continue
@@ -367,7 +485,9 @@ def main(wyslij=True, oferta_sb=None):
     """Liczenie + dziennik + rozliczenie + powiadomienie o nowych typach; wynik do docs/data/niespodzianki.json."""
     try: typy = licz(oferta_sb=oferta_sb)
     except Exception as e: _blad(f'licz: {type(e).__name__}: {e}'); typy = []
-    nowe = zapisz(typy) if typy else []
+    try: kosz = licz_kosz()
+    except Exception as e: _blad(f'kosz: {type(e).__name__}: {e}'); kosz = []
+    nowe = zapisz(typy + kosz) if (typy or kosz) else []
     try: rozlicz()
     except Exception as e: _blad(f'rozlicz: {e}')
     hist = []
@@ -384,7 +504,7 @@ def main(wyslij=True, oferta_sb=None):
         t2 = sorted(typy, key=lambda x: -x['przewaga'])[:2]
         kurs = round(t2[0]['kurs'] * t2[1]['kurs'], 2); p = t2[0]['szansa'] * t2[1]['szansa']
         kupon = dict(typy=t2, kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 1))
-    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, historia=hist, kupon=kupon,
+    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, koszykowka=kosz, historia=hist, kupon=kupon,
                    dziennik=podsumowanie(), stan=STAN, zasada=dict(kurs_min=KURS_MIN, kurs_max=KURS_MAX, przewaga_min=PRZEWAGA_MIN)),
               open(os.path.join(OUT, 'niespodzianki.json'), 'w'), ensure_ascii=False, indent=1)
     if wyslij and nowe:

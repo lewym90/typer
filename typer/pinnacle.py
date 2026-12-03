@@ -147,7 +147,7 @@ def _zapisz(tryb, mecze, teraz):
 
 # ---------------- wersja 55: Pinnacle guest jako ŹRÓDŁO KURSÓW, gdy The Odds API nie ma kredytów ----------------
 _OFERTA = {}
-SPORT_PIN = {'pilka': ('soccer',), 'tenis': ('tennis',), 'walki': ('mixed martial arts', 'mma', 'boxing')}
+SPORT_PIN = {'pilka': ('soccer',), 'tenis': ('tennis',), 'walki': ('mixed martial arts', 'mma', 'boxing'), 'koszykowka': ('basketball',)}
 
 
 def oferta(sp, get=None):
