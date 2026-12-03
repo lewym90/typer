@@ -25,6 +25,19 @@ KURS_MIN, KURS_MAX = 1.30, 2.60        # zakres zapisywany w dzienniku
 POKAZ_MIN, POKAZ_MAX = 1.50, 1.90
 def w_pasmie(kurs): return POKAZ_MIN <= float(kurs) <= POKAZ_MAX
 NA_MECZ = 2
+# Wersja 70 – archiwum 63 dni (723 tys. rozliczonych kursów Fortuny i Superbetu, 27 tys. meczów połączonych z Pinnacle):
+# gdy rano polski kurs na WYNIK MECZU (1/X/2) albo PODWÓJNĄ SZANSĘ jest min. 10% wyższy od uczciwego kursu Pinnacle:
+# 1086 zakładów, ROI +14% (90%: +4…+24%), w obu połowach okresu; przewaga 15%+: +29% (486 zakładów). Typy wchodzą tak często,
+# jak przewiduje Pinnacle – to błąd wyceny polskiego bukmachera. Rynki goli i „obie strzelą” przy tej samej regule: ok. 0 / minus.
+# Dlatego Value pokazuje tylko 1X2 i podwójną szansę; rynki goli zapisujemy jako obserwację.
+RYNKI_WYNIK = ('1', 'X', '2', '1X', 'X2', '12')
+WYNIK_MIN_EV, WYNIK_MAX_EV, WYNIK_KURS_MAX, WYNIK_MAX_ROZN = 0.10, 0.40, 5.0, 0.15
+
+def _szansa_wynik(m, z):
+    sz = m.get('szanse') or {}
+    try: s = {k: float(sz[k]) for k in ('1', 'X', '2')}
+    except Exception: return None
+    return sum(s[c] for c in z)
 # Wersja 41 – bezpiecznik rozbieżności: gdy nasza szansa jest o ponad 15% (względnie) wyższa niż szansa z mediany kursów
 # 4 polskich bukmacherów (z odjętą typową marżą ~5%), to prawie zawsze błąd przeliczenia, a nie okazja – np. przy wielkim
 # faworycie (Hiszpania – Czechy 03.10: „Hiszpania powyżej 2,5 gola” 82% z modelu goli vs ok. 67% u wszystkich bukmacherów).
@@ -72,12 +85,20 @@ def value_pilka(dzis, kursy, vps, KP):
         for z, (p, nazwa, opis, _) in r.items():
             b, kurs, kk = _najlepszy(zrodla, z)
             if not b: continue
+            if z in RYNKI_WYNIK:                       # wersja 70: szansa wprost z Pinnacle/Betfair, nie z modelu goli
+                p = _szansa_wynik(m, z) or p
+                e = p * kurs - 1
+                if not (KURS_MIN <= kurs <= WYNIK_KURS_MAX) or e < WYNIK_MIN_EV: continue
+                med = float(np.median(list(kk.values())))
+                if e > WYNIK_MAX_EV or abs(p - 1 / (med * MARZA_PL)) > WYNIK_MAX_ROZN:      # zbyt duża różnica = zwykle błąd danych
+                    ROZB['n'] += 1; ROZB['przyklady'].append(f"{m['gospodarz']} – {m['gosc']}: {z} {p:.0%} vs kurs {med:.2f}"); continue
+                kand.append((e, z, p, nazwa, opis, b, kurs, kk, True)); continue
             e = p * kurs - 1
             if not (KURS_MIN <= kurs <= KURS_MAX) or e < (MIN_EV_DLUGI if kurs > KURS_DLUGI else MIN_EV): continue
             if e > MAX_EV: odrzucone += 1; continue
             if rozbiezne(p, kk): ROZB['n'] += 1; ROZB['przyklady'].append(f"{m['gospodarz']} – {m['gosc']}: {z} {p:.0%} vs kurs {np.median(list(kk.values())):.2f}"); continue
-            kand.append((e, z, p, nazwa, opis, b, kurs, kk))
-        for e, z, p, nazwa, opis, b, kurs, kk in sorted(kand, key=lambda x: (not w_pasmie(x[6]), -x[0]))[:NA_MECZ]:
+            kand.append((e, z, p, nazwa, opis, b, kurs, kk, False))
+        for e, z, p, nazwa, opis, b, kurs, kk, pokaz in sorted(kand, key=lambda x: (not x[8], -x[0]))[:NA_MECZ]:
             pola = {k: v for k, v in m.items() if k not in ('klucz', 'zaklad', 'opis', 'kursy_pl', 'kursy_odczyt', 'kursy_czas', 'szansa', 'kurs_uczciwy',
                                                           'kurs_min', 'kurs_betclic', 'ev', 'werdykt', 'raport', 'lepszy_kurs', 'ryzykowny', 'nizsza_pewnosc')}
             # raport meczu (nieobecni, zapowiedź, nagłówki) BEZ oceny AI – ta dotyczy typu z Pewnych; Value dostaje własną ocenę swojego zakładu
@@ -86,7 +107,7 @@ def value_pilka(dzis, kursy, vps, KP):
                             kursy_odczyt=sorted(x for x, d in stan.items() if KP.czytany(x, 'pilka', z, d)),
                             kursy_czas=dt.datetime.now(KP.TZ).strftime('%H:%M'),
                             szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), kurs_szukaj=round(1.02 / p, 2), ev=round(e, 4),
-                            stawka_proc=round(core.kelly(p, kurs), 4), rynek='klucz', strona=z, linia=0))
+                            stawka_proc=round(core.kelly(p, kurs), 4), rynek='klucz', strona=z, linia=0, pokaz=pokaz))
     return wyn, odrzucone
 
 def value_duel(m, kursy, vps, KP, sp):
@@ -131,14 +152,14 @@ def licz(kursy, vps):
             nowe, odrz = value_pilka(dzis, kursy, vps, KP)
             _przenies_ai(dzis.get('value') or [], nowe)
             ids = {str(v['event_id']) for v in stare}
-            dzis['value'] = stare + [v for v in nowe if str(v['event_id']) not in ids and w_pasmie(v['kurs'])]
+            dzis['value'] = stare + [v for v in nowe if str(v['event_id']) not in ids and v.get('pokaz')]
             diag['pilka'] = len(dzis['value']); diag['odrzucone_podejrzane'] += odrz
             _zapisz(p, dzis)
             wiersze = [dict(data_zapisu=_teraz().strftime('%Y-%m-%d %H:%M'), event_id=v['event_id'], liga=v.get('sport_key'), start=v['start'],
                             mecz=v['mecz'], gospodarz=v['gospodarz'], gosc=v['gosc'], zaklad=v['zaklad'], rynek='klucz', strona=v['klucz'], linia=0,
                             kurs_betclic=v['kurs'], bukmacher=v['bukmacher'], kurs_uczciwy=round(1 / v['szansa'], 3), szansa=round(v['szansa'], 3),
                             EV=v['ev'], stawka_sugerowana=round(core.BANKROLL * core.kelly(v['szansa'], v['kurs']), 0), wynik='', zysk_na_1zl=np.nan,
-                            obserwacja=0 if w_pasmie(v['kurs']) else 1)
+                            obserwacja=0 if v.get('pokaz') else 1)
                        for v in nowe]
             if wiersze: core.zapisz_value(wiersze)   # dziennik: pierwszy kurs, przy którym pojawiła się Value
     except FileNotFoundError: pass

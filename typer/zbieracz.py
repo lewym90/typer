@@ -84,7 +84,8 @@ def _czytaj(V, s, mecze, limit_s, diag):
             if r40: norm.append(dict(wsp, k=k or {}, r=r40))
         elif k:
             x = [r for r in _surowe(rynki) if re.search(r'rożn|rzut.{0,6}roż|kart[ke]|strzał|strzal', r[0].lower()) and not re.search(r'zawodnik|połow|polow|minut', r[0].lower())][:14]
-            norm.append(dict(wsp, k=k, **({'x': x} if x else {})))     # wersja 66: rożne, kartki i strzały do karty meczu
+            w = [r for r in _surowe(rynki) if re.search(r'dokładny wynik|dokladny wynik', r[0].lower()) and not re.search(r'połow|polow|minut|zawodnik', r[0].lower())][:1]
+            norm.append(dict(wsp, k=k, **({'x': x} if x else {}), **({'w': w} if w else {})))   # wersja 66: rożne/kartki/strzały; 70: dokładny wynik
         sur.append(dict(wsp, r=_surowe(rynki)))
         time.sleep(0.12)
     return norm, sur

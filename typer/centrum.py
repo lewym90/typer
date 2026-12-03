@@ -24,7 +24,10 @@ METODOLOGIA = [
     ('wersja 63', 'AI na darmowym kluczu Gemini: bez wyszukiwania Google, tylko dane zebrane przez program.'),
     ('wersja 64', 'Skuteczność w aplikacji liczona z dziennika zamiast z testów historycznych.'),
     ('wersja 67', 'Value pokazywane tylko przy kursach 1,50–1,90, reszta zapisywana jako obserwacja.'),
-    ('wersja 67', 'AI nie usuwa typów z Pewnych, tylko ostrzega.')]
+    ('wersja 67', 'AI nie usuwa typów z Pewnych, tylko ostrzega.'),
+    ('wersja 70', 'Value: tylko wynik meczu i podwójna szansa, przewaga od 10% wobec Pinnacle, kurs do 5. Rynki goli jako obserwacja.'),
+    ('wersja 70', 'Obserwacja outsiderów w pucharach (kurs 5–15) i zbieranie kursów na dokładny wynik.')]
+OD_OBSERWACJI = '2026-12-04'
 OPISY_KAT = ('value', 'zmiana', 'utrata', 'sklad', 'kontuzja', 'prognoza', 'start', 'gol', 'koniec', 'rozliczenie', 'raport')
 DOMYSLNE = dict(kategorie={k: k != 'rozliczenie' for k in OPISY_KAT}, od=8, do=23, prog_spadku=5, kursy=[], wlasciciel=None, tg_ost=0)
 
@@ -267,6 +270,29 @@ def ruchy(h):
     return sorted(out, key=lambda x: -abs(x['zmiana']))[:12]
 
 
+def outsiderzy_puchary():
+    """Obserwacja (nie typy): outsiderzy w meczach pucharowych, kurs 5–15 na wygraną, Fortuna i Superbet, z archiwum rozliczonych kursów.
+    Liczone raz dziennie (archiwum jest duże). Osobno: cała historia i okres od włączenia obserwacji."""
+    st = wczytaj('centrum_stan.json'); dzis = teraz().strftime('%Y-%m-%d')
+    if st.get('puchary_dzien') == dzis and st.get('puchary'): return st['puchary']
+    rek = []
+    for p in sorted(glob.glob(os.path.join(KAT, 'archiwum', 'rozliczone', '*.csv.gz'))):
+        try:
+            for x in csv.DictReader(gzip.open(p, 'rt', encoding='utf-8')):
+                if x.get('kategoria') != '1X2' or x.get('rynek') not in ('1', '2'): continue
+                if not re.search(r'puchar|cup|coppa|pokal|copa|coupe|taça|beker', (x.get('liga', '') + ' ' + x.get('mecz', '')).lower()): continue
+                k = fl(x.get('kurs_przed')) or fl(x.get('kurs_rano'))
+                if k and 5 <= k <= 15: rek.append((x['data'], k, int(float(x['trafiony']))))
+        except Exception as e: print('puchary:', p, e)
+    def m(R):
+        if not R: return dict(n=0)
+        n = len(R); t = sum(r[2] for r in R)
+        return dict(n=n, trafione=t, skutecznosc=round(t / n, 4), z_kursu=round(sum(1 / r[1] for r in R) / n, 4), roi=round(sum(r[1] * r[2] - 1 for r in R) / n, 4))
+    w = dict(wszystko=m(rek), od_wlaczenia=m([r for r in rek if r[0] >= OD_OBSERWACJI]), od=OD_OBSERWACJI)
+    st.update(puchary_dzien=dzis, puchary=w); zapisz(os.path.join(KAT, 'centrum_stan.json'), st)
+    return w
+
+
 def segmenty():
     """Segmenty do obserwacji: z archiwum, bez polecania ich jako typów. Tylko próby min. 150 i z dodatnim ROI."""
     s = wczytaj('archiwum/statystyki.json'); out = []
@@ -372,6 +398,8 @@ def main():
     cen.update(czas=teraz().strftime('%Y-%m-%d %H:%M'), ruchy=ruchy(h), segmenty=segmenty(), prognozy=prognozy_dzis(typy),
                kursy={k: v for k, v in h.items() if str(v.get('s')) >= teraz().strftime('%Y-%m-%d')})
     cen['testy'] = testy(); cen['dodatkowe'] = rynki_dodatkowe(dz)
+    try: cen['puchary'] = outsiderzy_puchary()
+    except Exception as e: print('puchary:', e)
     alerty_wydarzen(al, cen)
     cen['ustawienia_alertow'] = {k: al.get(k) for k in ('kategorie', 'od', 'do', 'prog_spadku', 'kursy')}
     cen['raport'] = raport(dz, gl, cen, al)
