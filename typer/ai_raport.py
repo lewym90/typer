@@ -384,18 +384,20 @@ def _pytaj(tekst, temperatura=0.2, maks=12000, jako_json=False, timeout=150):
     finally: _PRZECIAZENIE['czas'] += time.time() - t0
 
 def _pytaj_kaskada(tekst, temperatura, maks, jako_json, timeout):
-    przec = False
+    przec = 0; t0 = time.time()
     cfg = {'temperature': temperatura, 'maxOutputTokens': maks}
     if jako_json: cfg['responseMimeType'] = 'application/json'
     body = {'contents': [{'parts': [{'text': tekst}]}], 'generationConfig': cfg}
     for m in dostepne_modele():
+        if przec >= 2: break                       # dwa modele przeciążone w tym pytaniu – reszta zwykle też, nie czekamy
+        if os.environ.get('GITHUB_ACTIONS') and _PRZECIAZENIE['czas'] + time.time() - t0 > CZAS_AI_GITHUB: break
         for proba in range(3):
             try:
                 STAN['zapytania'] += 1; _licznik(1)
                 r = requests.post(URL.format(m=m), json=body, timeout=timeout, headers={'x-goog-api-key': KLUCZ})
             except Exception as e:
                 _blad(f'{m}: {e}')
-                if isinstance(e, requests.exceptions.Timeout): przec = True; _chwilowo[m] = time.time() + 300
+                if isinstance(e, requests.exceptions.Timeout): przec += 1; _chwilowo[m] = time.time() + 300
                 break
             if r.status_code in (401, 402):            # zły klucz albo projekt rozliczeniowy bez środków – inny model nic nie da
                 _licznik(-1); _blad(f'{m}: HTTP {r.status_code} {re.sub(chr(10), " ", r.text)[:200]}'); ustaw_blokade(r.status_code, r.text)
@@ -417,9 +419,8 @@ def _pytaj_kaskada(tekst, temperatura, maks, jako_json, timeout):
             if r.status_code in (403, 404): _licznik(-1); _oznacz_wyczerpany(m, f'niedostępny (HTTP {r.status_code})'); break
             _blad(f'{m}: HTTP {r.status_code} {re.sub(chr(10), " ", r.text)[:200]}')
             if r.status_code in (500, 503):
-                przec = True
                 if proba < 1: time.sleep(15); continue
-                _chwilowo[m] = time.time() + 300
+                przec += 1; _chwilowo[m] = time.time() + 300
             break
     if przec:
         _PRZECIAZENIE['porazki'] += 1
