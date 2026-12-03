@@ -84,7 +84,7 @@ def expected_goals(m, home, away, neutral=False):
 # „faworyt powyżej 3,5” 31,3 → 27,3, „outsider strzeli” 47,4 → 51,4, BTTS 44,7 → 49,0). Gole łącznie były trafne.
 # Z karą 0,025: średni błąd kalibracji 13 rynków × 5 przedziałów siły faworyta 1,63 → 1,00 pkt, log-loss lepszy.
 KAPPA_RYNEK = 0.025
-WERSJA = 70          # numer wersji programu (Ustawienia w aplikacji); zmieniać przy każdej nowej wersji
+WERSJA = 71          # numer wersji programu (Ustawienia w aplikacji); zmieniać przy każdej nowej wersji
 
 def score_matrix(lh, la, rho, kappa=0.0):
     M = np.outer(poisson.pmf(np.arange(MAXG + 1), lh), poisson.pmf(np.arange(MAXG + 1), la))
@@ -233,6 +233,23 @@ LIGI_DO_SKANU = {  # klucz The Odds API -> model; kolejność = popularność (n
  'soccer_usa_mls':'USA', 'soccer_brazil_campeonato':'Brazylia', 'soccer_argentina_primera_division':'Argentyna',
  'soccer_mexico_ligamx':'Meksyk', 'soccer_japan_j_league':'Japonia', 'soccer_china_superleague':'Chiny',
 }
+# Wersja 71: więcej lig – kursy zawsze z darmowego Pinnacle (zero kredytów), lista meczów z darmowej listy The Odds API.
+# Model: None = sam rynek (Pinnacle) + model kraju, jeśli drużyny są w bazie. Kolejność = po głównych ligach.
+LIGI_DODATKOWE = {
+ 'soccer_italy_serie_b':'Włochy', 'soccer_spain_segunda_division':'Hiszpania', 'soccer_france_ligue_two':'Francja',
+ 'soccer_england_league1':'Anglia', 'soccer_england_league2':'Anglia', 'soccer_fa_cup':'Anglia', 'soccer_england_efl_cup':'Anglia',
+ 'soccer_germany_dfb_pokal':'Niemcy', 'soccer_italy_coppa_italia':'Włochy', 'soccer_spain_copa_del_rey':'Hiszpania',
+ 'soccer_france_coupe_de_france':'Francja', 'soccer_germany_liga3':'Niemcy', 'soccer_austria_bundesliga':'Austria',
+ 'soccer_switzerland_superleague':'Szwajcaria', 'soccer_denmark_superliga':'Dania', 'soccer_greece_super_league':'Grecja',
+ 'soccer_norway_eliteserien':'Norwegia', 'soccer_sweden_allsvenskan':'Szwecja', 'soccer_sweden_superettan':'Szwecja',
+ 'soccer_finland_veikkausliiga':'Finlandia', 'soccer_league_of_ireland':'Irlandia', 'soccer_russia_premier_league':'Rosja',
+ 'soccer_saudi_arabia_pro_league':None, 'soccer_brazil_serie_b':'Brazylia', 'soccer_chile_campeonato':None,
+ 'soccer_australia_aleague':None, 'soccer_korea_kleague1':None, 'soccer_uefa_champs_league_qualification':'Puchary europejskie',
+ 'soccer_conmebol_copa_libertadores':None, 'soccer_conmebol_copa_sudamericana':None, 'soccer_fifa_club_world_cup':None,
+ 'soccer_fifa_world_cup_qualifiers_south_america':'Reprezentacje', 'soccer_africa_cup_of_nations':'Reprezentacje',
+ 'soccer_conmebol_copa_america':'Reprezentacje', 'soccer_concacaf_gold_cup':'Reprezentacje', 'soccer_concacaf_leagues_cup':None,
+}
+LIGI_DO_SKANU.update({k: v for k, v in LIGI_DODATKOWE.items() if k not in LIGI_DO_SKANU})
 MIN_EV_VALUE = 0.03       # najlepszy polski kurs musi dawać min. 3% więcej niż uczciwy kurs Pinnacle/Betfair
 PEWNE_MIN_SZANSA = 0.70   # typ dnia: minimalna szansa wejścia (test: piłka 78,7%, tenis 77,3%, MMA 75,3% przy tym progu)
 PEWNE_MIN_KURS = 1.25     # niższe kursy nie mają sensu (za mały zysk)
@@ -393,7 +410,9 @@ def dzisiejsze_mecze():
         except Exception: continue
         if not evs: continue
         odds = None
-        if KREDYTY['wydane_teraz'] - start_kr + 2 > budzet:
+        if key in LIGI_DODATKOWE:
+            print(f"→ {key}: {len(evs)} mecz(e) dziś – kursy z Pinnacle (liga dodatkowa, za darmo)")
+        elif KREDYTY['wydane_teraz'] - start_kr + 2 > budzet:
             print(f"→ {key}: dzienny budżet kredytów wyczerpany ({budzet}) – kursy z Pinnacle (za darmo)")
         else:
             print(f"→ {key}: {len(evs)} mecz(e) dziś")
@@ -498,6 +517,7 @@ def rozlicz():
     do = d[(d.wynik.isna() | (d.wynik == '')) & (pd.to_datetime(d.start) < teraz - pd.Timedelta(hours=2.5))]
     wyniki = {}
     for liga in do.liga.unique():   # wyniki z ostatnich 3 dni z The Odds API (koszt: 2 kredyty na ligę)
+        if liga in LIGI_DODATKOWE: continue   # wersja 71: ligi dodatkowe – wyniki z darmowych źródeł (wynik_z_danych)
         try:
             for s in api(f'sports/{liga}/scores', daysFrom=3):
                 if s.get('completed') and s.get('scores'):

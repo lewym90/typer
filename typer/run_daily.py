@@ -17,6 +17,18 @@ NAZWY_LIG = {'soccer_uefa_champs_league': 'Liga Mistrzów', 'soccer_fifa_world_c
  'soccer_turkey_super_league': 'Süper Lig', 'soccer_belgium_first_div': 'Jupiler Pro League', 'soccer_spl': 'Premiership (SCO)',
  'soccer_usa_mls': 'MLS (USA)', 'soccer_brazil_campeonato': 'Brasileirão', 'soccer_argentina_primera_division': 'Liga Profesional (ARG)',
  'soccer_mexico_ligamx': 'Liga MX', 'soccer_japan_j_league': 'J1 League', 'soccer_china_superleague': 'Super League (CHN)'}
+NAZWY_LIG.update({'soccer_italy_serie_b': 'Serie B', 'soccer_spain_segunda_division': 'La Liga 2', 'soccer_france_ligue_two': 'Ligue 2',
+ 'soccer_england_league1': 'League One', 'soccer_england_league2': 'League Two', 'soccer_fa_cup': 'Puchar Anglii', 'soccer_england_efl_cup': 'Puchar Ligi Angielskiej',
+ 'soccer_germany_dfb_pokal': 'Puchar Niemiec', 'soccer_italy_coppa_italia': 'Puchar Włoch', 'soccer_spain_copa_del_rey': 'Puchar Hiszpanii',
+ 'soccer_france_coupe_de_france': 'Puchar Francji', 'soccer_germany_liga3': '3. Liga (Niemcy)', 'soccer_austria_bundesliga': 'Bundesliga (Austria)',
+ 'soccer_switzerland_superleague': 'Super League (Szwajcaria)', 'soccer_denmark_superliga': 'Superliga (Dania)', 'soccer_greece_super_league': 'Super League (Grecja)',
+ 'soccer_norway_eliteserien': 'Eliteserien', 'soccer_sweden_allsvenskan': 'Allsvenskan', 'soccer_sweden_superettan': 'Superettan',
+ 'soccer_finland_veikkausliiga': 'Veikkausliiga', 'soccer_league_of_ireland': 'Liga Irlandii', 'soccer_russia_premier_league': 'Liga rosyjska',
+ 'soccer_saudi_arabia_pro_league': 'Liga saudyjska', 'soccer_brazil_serie_b': 'Serie B (Brazylia)', 'soccer_chile_campeonato': 'Liga chilijska',
+ 'soccer_australia_aleague': 'A-League', 'soccer_korea_kleague1': 'K League 1', 'soccer_uefa_champs_league_qualification': 'El. Ligi Mistrzów',
+ 'soccer_conmebol_copa_libertadores': 'Copa Libertadores', 'soccer_conmebol_copa_sudamericana': 'Copa Sudamericana', 'soccer_fifa_club_world_cup': 'KMŚ',
+ 'soccer_fifa_world_cup_qualifiers_south_america': 'El. MŚ (Ameryka Płd.)', 'soccer_africa_cup_of_nations': 'Puchar Narodów Afryki',
+ 'soccer_conmebol_copa_america': 'Copa América', 'soccer_concacaf_gold_cup': 'Złoty Puchar CONCACAF', 'soccer_concacaf_leagues_cup': 'Leagues Cup'})
 
 RAPORT_ILE_MECZOW = 10   # ile meczów sprawdzać w API-Football (darmowy plan: 100 zapytań dziennie)
 
