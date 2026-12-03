@@ -1,4 +1,4 @@
-# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 83)
+# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 84)
 
 Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na innym koncie. Przeczytaj go w całości przed pierwszą zmianą.
 
@@ -19,7 +19,7 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - Liczenie: Python w `typer/*.py`, uruchamiane przez `.github/workflows/typer.yml` co 30 min. Dane w `docs/data/*.json|csv`, archiwum w `docs/data/archiwum/` (kursy PL, Pinnacle rano/zamknięcie, rozliczone, składy, wyniki).
 - Serwer (VPS, Ubuntu): https://188-68-247-201.sslip.io (adres **.201**, nie .55). Usługa `typer-ai.service` (`typer/serwer_ai.py`): analizy AI na żądanie jako zadania w tle (`POST /analiza` z `zadanie:1` → id, aplikacja odpytuje `GET /analiza/<id>` co 4 s do 8 min), kopia ustawień `/typer-kopia/<kod>`. Na serwerze działa też zbieracz kursów polskich bukmacherów (`zbieracz.py`, `kursy_vps.py` – pobierane z repo) → `docs/data/kursy_vps.json` dla listy `docs/data/lista_vps.json`.
 - Źródła kursów: The Odds API (darmowe 500 kredytów/mies., `LIGI_DO_SKANU`, `budzet_dzienny`), Pinnacle guest API (darmowe, `typer/pinnacle.py`), polscy bukmacherzy z serwera.
-- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **83**.
+- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **84**.
 
 ## Praca z repozytorium
 - Serwer i bot `typer-bot` same zapisują do repo (czasem przepisując historię). Przed zmianą zawsze: `git fetch` → `git reset --hard origin/main` (swoje zmiany odłóż `git stash` i przywróć `git stash pop`). Nigdy force-push.
@@ -61,6 +61,8 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - **82**: filtr „druga firma przeczy” (Niespodzianki 1X2 i Value): gdy druga z pary Fortuna/Superbet ma ten sam wynik wyceniony < 5% ponad Pinnacle, typ odpada. Test na późniejszych dniach (model uczony na wcześniejszych): odrzucane typy 1,3–5: 26, weszło 19%, −41%; 4–15: 23, 13%, −30%. Po filtrze 1,3–5: 135 typów, weszło 46%, +48% (było 42%, +34%); 4–15: 126, weszło 25%, +30% (było 23%, +21%). Sprawdzone też: arbitraż Fortuna/Superbet – ok. 1 dziennie, mediana +2,3% przed podatkiem (za mało).
 
 - **83**: dwa kupony podwójne z Niespodzianek (tylko 1X2, po filtrach): „większa szansa” (2 typy z najwyższą szansą Pinnacle; test na późniejszych dniach: 14 dni, weszły 4, średni kurs ~24) i „większy kurs” (największa przewaga; 2 z 14, kurs ~53). Wszystkie pary dnia: 590, weszło 47, +162%. OddsPortal z tej chmury pokazuje tylko bukmacherów USA (BetMGM, bet365.us) – historyczne kursy polskich firm trzeba by zbierać z polskiego IP (serwer).
+
+- **84**: właściciel nie chce nic wybierać → w Niespodziankach na górze jeden **KUPON DNIA** (`kupon_szansa`: 2 typy 1X2 z najwyższą szansą Pinnacle, oba u TEGO SAMEGO bukmachera, żeby dało się je postawić na jednym kuponie; gdy jest tylko jeden typ – pojedynczy). Nowy kupon dnia → Telegram + push. Drugi kupon („większy kurs”) usunięty z widoku.
 
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.

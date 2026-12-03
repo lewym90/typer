@@ -403,7 +403,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 83;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 84;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1801,9 +1801,9 @@ function widokNiesp(){
   let h = `<p class="lead">Wysokie kursy na niespodziankę, które polski bukmacher wycenił za wysoko – min. 15% ponad uczciwy kurs z Pinnacle. Wchodzi mniej więcej co 4.–5. typ, ale kurs to zwykle 5–10, więc na dłuższą metę zarabia. <b>Graj od razu</b> – do meczu bukmacherzy obcinają te kursy średnio o 14%. Każdy nowy typ przychodzi od razu na Telegram, a typy, których kurs już spadł, zostają niżej w „Wcześniej dziś” z aktualnym kursem.</p>`;
   h += `<div class="row3"><span>Test na archiwum (62 dni, 298 typów)</span><span class="r">weszło 23% · średni kurs 7 · zysk +42%</span></div>`;
   if(dz.n) h += `<div class="row3"><span>Od włączenia w aplikacji · ${dz.n} rozliczonych</span><span class="r">weszło ${dz.weszlo} · ROI ${sgn(dz.roi)} · ${num(dz.wynik_10zl)} zł przy 10 zł</span></div>`;
-  const kupHTML = (KP, tyt, opis) => KP ? `<section class="sekcja"><h2 style="margin-top:0">${tyt} · kurs ${num(KP.kurs)}</h2>${KP.typy.map(x => `<div class="row3"><span>${esc(x.start.slice(11))} ${esc(x.mecz)} · <b>${esc(x.opis)}</b></span><span class="r">${num(x.kurs)} ${esc(BUKN[x.buk] || x.buk)}</span></div>`).join('')}<p class="note">${opis} Szansa ${pct(KP.szansa, 1)} (uczciwy kurs ${num(KP.kurs_uczciwy, 1)}). Stawiaj małe kwoty – serie bez trafienia bywają długie.</p></section>` : '';
-  h += kupHTML(N.kupon_szansa, '🎯 Kupon podwójny – większa szansa', 'Dwie niespodzianki z najwyższą szansą wejścia (wszystkie z przewagą nad uczciwym kursem).');
-  if(N.kupon && (!N.kupon_szansa || N.kupon.kurs !== N.kupon_szansa.kurs)) h += kupHTML(N.kupon, '💣 Kupon podwójny – większy kurs', 'Dwie niespodzianki z największą przewagą – wyższy kurs, rzadziej wchodzi.');
+  /* wersja 84: jeden kupon dnia – bez wybierania. Dwa typy (najwyższa szansa wejścia wśród niespodzianek), a gdy jest tylko jeden – pojedynczy. */
+  const KD = N.kupon_szansa || (T.filter(x => ['1', 'X', '2'].includes(x.zaklad)).sort((a, b) => b.szansa - a.szansa).slice(0, 1).map(x => ({typy: [x], kurs: x.kurs, szansa: x.szansa}))[0]);
+  if(KD) h += `<section class="sekcja" style="border:2px solid var(--acc,#e53935)"><h2 style="margin-top:0">🎯 KUPON DNIA · kurs ${num(KD.kurs)}</h2>${KD.typy.map(x => `<div class="row3"><span>${esc(x.start.slice(11))} ${esc(x.mecz)}<br><b>${esc(x.opis)}</b></span><span class="r"><b>${num(x.kurs)}</b><br><small>${esc(BUKN[x.buk] || x.buk)}</small></span></div>`).join('')}<p class="note">To jest typ do postawienia – nic nie musisz wybierać. Postaw ${KD.typy.length > 1 ? 'oba mecze na jednym kuponie' : 'ten mecz'} u podanego bukmachera.</p></section>`;
   if(!T.length) h += `<div class="empty">Teraz brak niespodzianek. Najwięcej pojawia się przed południem, gdy serwer pobierze całą ofertę Superbetu i Fortuny${N.czas ? ` (ostatnie sprawdzenie ${esc(N.czas.slice(11))})` : ''}.</div>`;
   for(const x of T){
     h += `<article class="bet"><div class="top"><span>${DOT('pilka')}Piłka · ${esc(x.rozgrywki && !/^\d+$/.test(x.rozgrywki) ? x.rozgrywki : 'mecz')}</span><b>${esc(x.start.slice(11))}</b></div><h3 class="match">${esc(x.gospodarz)}<span>${esc(x.gosc)}</span></h3>

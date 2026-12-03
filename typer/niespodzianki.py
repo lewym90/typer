@@ -596,12 +596,28 @@ def main(wyslij=True, oferta_sb=None):
     # i „większy kurs” (2 typy z największą przewagą; średni kurs ~50). Oba złożone tylko z typów 1X2 po wszystkich filtrach.
     def _kupon(klucz):
         k1 = [x for x in typy if x['zaklad'] in ('1', 'X', '2')]
-        if len(k1) < 2: return None
-        t2 = sorted(k1, key=klucz)[:2]
+        # oba mecze muszą być u TEGO SAMEGO bukmachera (jeden kupon); wybieramy najlepszą parę wg klucza
+        pary = []
+        for b in {x['buk'] for x in k1}:
+            kb = sorted([x for x in k1 if x['buk'] == b], key=klucz)[:2]
+            if len(kb) == 2: pary.append(kb)
+        if not pary: return None
+        t2 = min(pary, key=lambda kb: (klucz(kb[0]) + klucz(kb[1])))
         kurs = round(t2[0]['kurs'] * t2[1]['kurs'], 2); p = t2[0]['szansa'] * t2[1]['szansa']
         return dict(typy=t2, kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 1))
     kupon = _kupon(lambda x: -x['przewaga'])
     kupon_szansa = _kupon(lambda x: -x['szansa'])
+    try:                                   # wersja 84: powiadomienie, gdy pojawi się nowy kupon dnia
+        kd = kupon_szansa
+        sygn = '|'.join(f"{x['mecz']}:{x['zaklad']}" for x in kd['typy']) if kd else None
+        stary = (json.load(open(os.path.join(OUT, 'niespodzianki.json'))).get('kupon_szansa') or {}) if os.path.exists(os.path.join(OUT, 'niespodzianki.json')) else {}
+        stara_sygn = '|'.join(f"{x['mecz']}:{x['zaklad']}" for x in stary.get('typy') or []) or None
+        if wyslij and kd and sygn != stara_sygn:
+            import powiadomienia as tg
+            opis = ' + '.join(f"{x['mecz']} – {x['opis']} @{x['kurs']:.2f}" for x in kd['typy'])
+            tg.wyslij(f"🎯 <b>KUPON DNIA</b> @ {kd['kurs']:.2f} ({kd['typy'][0]['buk']}): " + tg.esc(opis))
+            tg.dodaj_push(f"🎯 Kupon dnia @ {kd['kurs']:.2f}", opis, './#niesp', tag='kupon')
+    except Exception as e: _blad(f'kupon powiadomienie: {e}')
     json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, koszykowka=kosz, wczesniejsze=wczes, historia=hist, kupon=kupon, kupon_szansa=kupon_szansa,
                    dziennik=podsumowanie(), stan=STAN, zasada=dict(kurs_min=KURS_MIN, kurs_max=KURS_MAX, przewaga_min=PRZEWAGA_MIN)),
               open(os.path.join(OUT, 'niespodzianki.json'), 'w'), ensure_ascii=False, indent=1)
