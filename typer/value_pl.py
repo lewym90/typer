@@ -88,7 +88,18 @@ def value_pilka(dzis, kursy, vps, KP):
             if z in RYNKI_WYNIK:                       # wersja 70: szansa wprost z Pinnacle/Betfair, nie z modelu goli
                 p = _szansa_wynik(m, z) or p
                 e = p * kurs - 1
-                if not (KURS_MIN <= kurs <= WYNIK_KURS_MAX) or e < WYNIK_MIN_EV: continue
+                if not (KURS_MIN <= kurs <= WYNIK_KURS_MAX) or e <= 0: continue
+                if e < WYNIK_MIN_EV:
+                    # wersja 76: mniejsza przewaga (0–10%) wchodzi, gdy model ocenia ją jako prawdziwy błąd bukmachera (≥0,7).
+                    # Test na późniejszych dniach, kurs 1,3–5: 346 typów, weszło 45%, zysk +24% (±13%) – sama reguła ≥10%: 169 typów.
+                    if z not in ('1', 'X', '2'): continue
+                    try:
+                        import niespodzianki as NS, re as _re
+                        txt = f"{m.get('liga', '')} {m.get('gospodarz', '')}"
+                        oc = NS.ocena_modelu(e, kurs, p, b, bool(_re.search(r'puchar|cup|coppa|pokal|copa|coupe', txt, _re.I)),
+                                             bool(_re.search(r'U\d\d|II\b|\(K\)|Women', f"{m.get('gospodarz', '')} {m.get('gosc', '')}")), m['start'], z)
+                    except Exception: oc = None
+                    if not oc or oc < 0.7: continue
                 med = float(np.median(list(kk.values())))
                 if e > WYNIK_MAX_EV or abs(p - 1 / (med * MARZA_PL)) > WYNIK_MAX_ROZN:      # zbyt duża różnica = zwykle błąd danych
                     ROZB['n'] += 1; ROZB['przyklady'].append(f"{m['gospodarz']} – {m['gosc']}: {z} {p:.0%} vs kurs {med:.2f}"); continue
