@@ -1,4 +1,4 @@
-# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 75)
+# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 76)
 
 Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na innym koncie. Przeczytaj go w całości przed pierwszą zmianą.
 
@@ -19,7 +19,7 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - Liczenie: Python w `typer/*.py`, uruchamiane przez `.github/workflows/typer.yml` co 30 min. Dane w `docs/data/*.json|csv`, archiwum w `docs/data/archiwum/` (kursy PL, Pinnacle rano/zamknięcie, rozliczone, składy, wyniki).
 - Serwer (VPS, Ubuntu): https://188-68-247-201.sslip.io (adres **.201**, nie .55). Usługa `typer-ai.service` (`typer/serwer_ai.py`): analizy AI na żądanie jako zadania w tle (`POST /analiza` z `zadanie:1` → id, aplikacja odpytuje `GET /analiza/<id>` co 4 s do 8 min), kopia ustawień `/typer-kopia/<kod>`. Na serwerze działa też zbieracz kursów polskich bukmacherów (`zbieracz.py`, `kursy_vps.py` – pobierane z repo) → `docs/data/kursy_vps.json` dla listy `docs/data/lista_vps.json`.
 - Źródła kursów: The Odds API (darmowe 500 kredytów/mies., `LIGI_DO_SKANU`, `budzet_dzienny`), Pinnacle guest API (darmowe, `typer/pinnacle.py`), polscy bukmacherzy z serwera.
-- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **75**.
+- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **76**.
 
 ## Praca z repozytorium
 - Serwer i bot `typer-bot` same zapisują do repo (czasem przepisując historię). Przed zmianą zawsze: `git fetch` → `git reset --hard origin/main` (swoje zmiany odłóż `git stash` i przywróć `git stash pop`). Nigdy force-push.
@@ -43,6 +43,8 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 
 - **74**: Niespodzianki biorą też STS i Betclic z serwera (tylko mecze z listy Typera) + **kupon podwójny** (2 typy z największą przewagą; test: 1301 par z tego samego dnia, weszło 6,6%, średni kurs ~52, zysk +132%).
 - **75**: rynki łączone w Niespodziankach – uczciwa cena z modelu dokładnych wyników (Poisson + Dixon-Coles) dopasowanego do Pinnacle (1, 2, powyżej 2,5); model dobrze skalibrowany na 196 tys. kursów. Reguły: „wynik & gole” kurs 4–8, przewaga ≥20% (74 typy, +53%, obie połowy +48%/+56%); „obie strzelą” 2,5–4, ≥20% (49 typów, +49%). Sprawdzone i odrzucone: handicapy i gole drużyny vs Pinnacle (brak zysku), w dużych ligach (football-data, 10 sezonów) miękki bukmacher vs Pinnacle przy kursach 8+ traci (−30%) – zysk z wysokich kursów jest tylko w egzotycznych ligach, w dużych ligach działa przedział 4–8.
+
+- **76**: druga metoda – model LightGBM (`typer/model_niespodzianki.txt`, cechy: przewaga, log kursu, szansa Pinnacle, Superbet?, puchar, młodzież/kobiety, godzina, dzień tygodnia, strona) przewiduje, czy przewaga polskiego kursu utrzyma się do zamknięcia Pinnacle (cel bez szumu wyniku). Test na późniejszych 45% dni: AUC 0,73. Niespodzianki 1X2: przewaga ≥15% ALBO (≥10% i ocena ≥0,6) → 137 typów zamiast 109 przy tym samym zysku (+50%). Uwaga: w starym zbiorze `prep.py` kolumny `k`, `ruch`, `roznica_firm`, `roz_pin` liczone z kursu przed meczem (przyszłość) – nie używać jako cech. Do zrobienia: przy 1,3–4 sama ocena ≥0,7 dała 280 typów, +15% – kandydat do wzmocnienia Value.
 
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.

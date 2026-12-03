@@ -113,6 +113,24 @@ def _opis(z, h, a):
 LACZONE = [(lambda z: ' & ' in z, 4.0, 8.0, 0.20), (lambda z: z in ('BTTS Tak', 'BTTS Nie'), 2.5, 4.0, 0.20)]
 
 
+_MODEL = {}
+def ocena_modelu(przew, kurs, p, buk, puchar, mlodziez, start_pl, strona):
+    """Wersja 76: szansa (0–1), że przewaga utrzyma się do zamknięcia Pinnacle (model LightGBM, typer/model_niespodzianki.txt).
+    Test na późniejszych dniach (uczenie na 55% pierwszych dni): AUC 0,73; kurs 4–15, przewaga ≥10% i ocena ≥0,6:
+    137 typów, weszło 27%, zysk +50% (sama reguła ≥15%: 109 typów, +48%) – więcej typów przy tej samej jakości."""
+    try:
+        if 'b' not in _MODEL:
+            import lightgbm as lgb
+            _MODEL['b'] = lgb.Booster(model_file=os.path.join(os.path.dirname(__file__), 'model_niespodzianki.txt'))
+        import numpy as np
+        t = pd.Timestamp(start_pl)
+        x = np.array([[przew, np.log(kurs), p, 1 if buk == 'superbet' else 0, int(puchar), int(mlodziez), t.hour, t.dayofweek,
+                       {'1': 0, 'X': 1, '2': 2}[strona]]], dtype=float)
+        return float(_MODEL['b'].predict(x)[0])
+    except Exception as e:
+        _blad(f'model: {e}'); return None
+
+
 def oferta_pl(dzien=None):
     """Najnowsze kursy 1X2 Fortuny i Superbetu na dziś (pliki z serwera w archiwum/kursy). {(buk, h, a, start): {'1','X','2'}}."""
     dzien = dzien or pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d')
@@ -232,14 +250,20 @@ def licz(teraz=None, oferta_sb=None):
                                              szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), przewaga=round(przew, 3),
                                              pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas'), rynek='łączony'))
             except Exception as e: _blad(f'łączone {h}: {e}')
+        tur = str(k.get('tur') or ''); start_pl = pd.Timestamp(start).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d %H:%M')
+        import re as _re
+        puchar = bool(_re.search(r'puchar|cup|coppa|pokal|copa|coupe|taça|beker', tur + ' ' + h, _re.I))
+        mlodz = bool(_re.search(r'U\d\d|II\b|\(K\)|Women|Kobiety| B$', f'{h} {a} {tur}'))
         for z in ('1', 'X', '2'):
             p = inv[z] / S; kurs = float(k[z]); przew = kurs * p - 1
-            if KURS_MIN <= kurs <= KURS_MAX and PRZEWAGA_MIN <= przew < PRZEWAGA_MAX:
+            ocena = ocena_modelu(przew, kurs, p, buk, puchar, mlodz, start_pl, z) if KURS_MIN <= kurs <= KURS_MAX and 0.10 <= przew < PRZEWAGA_MAX else None
+            if KURS_MIN <= kurs <= KURS_MAX and przew < PRZEWAGA_MAX and (przew >= PRZEWAGA_MIN or (przew >= 0.10 and (ocena or 0) >= 0.6)):
                 typy.append(dict(mecz=f'{h} – {a}', gospodarz=h, gosc=a, start_utc=start,
                                  start=pd.Timestamp(start).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), rozgrywki=str(k.get('tur') or ''),
                                  zaklad=z, opis={'1': f'wygra {h}', 'X': 'remis', '2': f'wygra {a}'}[z], buk=buk,
                                  kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), przewaga=round(przew, 3),
-                                 pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas')))
+                                 pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas'),
+                                 ocena=round(ocena, 3) if ocena is not None else None))
     # jeden typ na mecz (najwyższa przewaga), najlepszy bukmacher
     najl = {}
     for x in sorted(typy, key=lambda x: -x['przewaga']):
