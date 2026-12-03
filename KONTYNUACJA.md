@@ -1,4 +1,4 @@
-# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 71)
+# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 72)
 
 Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na innym koncie. Przeczytaj go w całości przed pierwszą zmianą.
 
@@ -19,7 +19,7 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - Liczenie: Python w `typer/*.py`, uruchamiane przez `.github/workflows/typer.yml` co 30 min. Dane w `docs/data/*.json|csv`, archiwum w `docs/data/archiwum/` (kursy PL, Pinnacle rano/zamknięcie, rozliczone, składy, wyniki).
 - Serwer (VPS, Ubuntu): https://188-68-247-201.sslip.io (adres **.201**, nie .55). Usługa `typer-ai.service` (`typer/serwer_ai.py`): analizy AI na żądanie jako zadania w tle (`POST /analiza` z `zadanie:1` → id, aplikacja odpytuje `GET /analiza/<id>` co 4 s do 8 min), kopia ustawień `/typer-kopia/<kod>`. Na serwerze działa też zbieracz kursów polskich bukmacherów (`zbieracz.py`, `kursy_vps.py` – pobierane z repo) → `docs/data/kursy_vps.json` dla listy `docs/data/lista_vps.json`.
 - Źródła kursów: The Odds API (darmowe 500 kredytów/mies., `LIGI_DO_SKANU`, `budzet_dzienny`), Pinnacle guest API (darmowe, `typer/pinnacle.py`), polscy bukmacherzy z serwera.
-- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **71**.
+- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **72**.
 
 ## Praca z repozytorium
 - Serwer i bot `typer-bot` same zapisują do repo (czasem przepisując historię). Przed zmianą zawsze: `git fetch` → `git reset --hard origin/main` (swoje zmiany odłóż `git stash` i przywróć `git stash pop`). Nigdy force-push.
@@ -37,14 +37,19 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - **70**: nowa reguła Value (`typer/value_pl.py`): tylko wynik meczu i podwójna szansa (`1, X, 2, 1X, X2, 12`), polski kurs ≥10% powyżej uczciwego kursu Pinnacle, kurs 1,30–5,0, EV ≤40%, różnica szans ≤15 pkt. Pozostałe kandydaty zapisywane jako obserwacja (`obserwacja=1`). Tenis/walki bez zmian (pasmo 1,50–1,90). Zbieracz zapisuje też kursy na dokładny wynik (`'w'`). W Laboratorium: obserwacja „Outsiderzy w pucharach” od 2026-12-04 (`centrum.outsiderzy_puchary`).
 - **71**: 36 dodatkowych lig (`LIGI_DODATKOWE` w `core.py`, nazwy w `NAZWY_LIG` w `run_daily.py`) – lista meczów z darmowej listy The Odds API, kursy zawsze z darmowego Pinnacle (zero kredytów), wyniki z darmowych źródeł (`wynik_z_danych`). Pierwszego dnia: 13 meczów zamiast 2. Do tego bezpiecznik AI (`_PRZECIAZENIE` w `ai_raport.py`): przy przeciążeniu Google (503/brak odpowiedzi) dwa modele w jednym pytaniu → koniec pytania; dwa takie pytania z rzędu → 10 min przerwy; w GitHubie AI ma łącznie maks. 12 min na uruchomienie. Wcześniej przeciążone AI zawieszało całe liczenie.
 
+- **72**: (1) karta typu bez ostrzeżeń AI i etykiet ryzyka – test na 427 rozliczonych typach dnia: z „ryzykiem” AI weszło 86%, ze „zgodą” 85%, bez AI 80% (z kursów 77%) – ostrzeżenia nie przewidywały porażek; zostaje jeden procent. (2) **Niespodzianki** (`typer/niespodzianki.py`, zakładka w Typach, `docs/data/niespodzianki.json`, dziennik `typy_niespodzianki.csv`, powiadomienie Telegram): cała oferta Fortuny i Superbetu z serwera (`archiwum/kursy/<dzień>_*.json.gz`, godziny w UTC) dopasowana do bieżącej oferty Pinnacle; typ = 1/X/2 przy kursie 4–15 i kursie PL ≥15% ponad uczciwy Pinnacle. Liczone w `kursy_pl.main` (co ok. 2 h). Archiwum 62 dni: 298 typów, weszło 23%, średni kurs ~7, ROI +42% na kursie porannym (90%: +15…+66%), obie połowy okresu na plusie; do meczu kursy spadają średnio o 14% (ROI na kursie przed meczem ~+19%) – grać od razu. Kurs 14–25 już nie zarabiał.
+
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.
 - Reguła „Pinnacle-edge” (polski kurs poranny na 1X2/podwójną szansę ≥10% nad uczciwym Pinnacle): ROI **+14%** (90% przedział +4…+24%) na 1086 zakładach; przy ≥15%: +29% na 486. Najmocniej przy kursach 3,2–5.
 - Rynki goli: brak przewagi.
 - Outsiderzy po kursach 8–20 wygrywają 5,2% (kurs sugeruje 9,6%). Outsiderzy w pucharach (kursy 5–15): 12% vs 13,9%, ROI −21% (535 zakładów).
 
+- **Duży test 3.12.2026 (wersja 72)** – football-data.co.uk: 20 lig × 10 sezonów (73 tys. meczów, Pinnacle otwarcie/zamknięcie, najlepszy kurs), uczenie 2015–2022, test 2022–2026; OddsPortal (lista wyników, szybki skrypt Playwright – GitHub Actions jest tam blokowany): 17 pucharów krajowych + LM/LE/LK × 16 sezonów (5,3 tys. meczów). Wynik: forma, zmęczenie faworyta, końcówka sezonu, ruch kursu, gospodarz-outsider w pucharze, model LightGBM poprawiający rynek – **żadne nie zarabia w teście** (wiele wyglądało świetnie w uczeniu i padało w teście, np. „szansa outsidera rośnie” +13% → −24%). Outsiderzy 8–15 po kursach Pinnacle: −25%; w pucharach Europy −59%. Trop „gospodarz-outsider w pucharze +18%” z 2 miesięcy archiwum nie potwierdził się na 16 sezonach (−4…−17%). Jedyne stałe źródło zysku: błędy wyceny polskich bukmacherów względem Pinnacle (Value i Niespodzianki).
+
 ## Do zrobienia
 1. Po kilku tygodniach: przeanalizować zebrane kursy na dokładny wynik (`'w'` w archiwum) – właściciel pytał, czy dokładny wynik nie da lepszych typów.
 2. Sprawdzić obserwację „Outsiderzy w pucharach” (od 4.12.2026).
 3. Obserwować, ile typów Value daje reguła z wersji 70 przy większej liczbie lig (pierwszy dzień: 0 na 13 meczów – w weekendy powinno być więcej).
 4. Pilnować czasu liczenia (teraz ok. 25 min przy limicie 50).
+5. Niespodzianki: po ok. 100 rozliczonych typach porównać wynik z testem (+42% rano / +19% przed meczem); rozważyć dopasowanie kursów STS/Betclic z serwera i częstsze odczyty całej oferty (świeższe kursy = mniej typów, które już zniknęły).
