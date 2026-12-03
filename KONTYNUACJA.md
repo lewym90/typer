@@ -1,4 +1,4 @@
-# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 81)
+# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 82)
 
 Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na innym koncie. Przeczytaj go w całości przed pierwszą zmianą.
 
@@ -19,7 +19,7 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - Liczenie: Python w `typer/*.py`, uruchamiane przez `.github/workflows/typer.yml` co 30 min. Dane w `docs/data/*.json|csv`, archiwum w `docs/data/archiwum/` (kursy PL, Pinnacle rano/zamknięcie, rozliczone, składy, wyniki).
 - Serwer (VPS, Ubuntu): https://188-68-247-201.sslip.io (adres **.201**, nie .55). Usługa `typer-ai.service` (`typer/serwer_ai.py`): analizy AI na żądanie jako zadania w tle (`POST /analiza` z `zadanie:1` → id, aplikacja odpytuje `GET /analiza/<id>` co 4 s do 8 min), kopia ustawień `/typer-kopia/<kod>`. Na serwerze działa też zbieracz kursów polskich bukmacherów (`zbieracz.py`, `kursy_vps.py` – pobierane z repo) → `docs/data/kursy_vps.json` dla listy `docs/data/lista_vps.json`.
 - Źródła kursów: The Odds API (darmowe 500 kredytów/mies., `LIGI_DO_SKANU`, `budzet_dzienny`), Pinnacle guest API (darmowe, `typer/pinnacle.py`), polscy bukmacherzy z serwera.
-- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **81**.
+- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **82**.
 
 ## Praca z repozytorium
 - Serwer i bot `typer-bot` same zapisują do repo (czasem przepisując historię). Przed zmianą zawsze: `git fetch` → `git reset --hard origin/main` (swoje zmiany odłóż `git stash` i przywróć `git stash pop`). Nigdy force-push.
@@ -57,6 +57,8 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - **80**: (1) serwer: 4 dodatkowe szybkie odczyty piłki z Fortuny (11:30, 13:30, 18:30, 20:30; mecze w ciągu 12 h, do 10 min) → `archiwum/kursy/<dzień>_pilka<HHMM>.json.gz` (`kursy_vps.PILKA_GODZ`, `zbieracz.pilka_szybko`). (2) **Powiadomienia push z serwera**: `typer/push_serwer.py` (serwer sam doinstalowuje pywebpush, tworzy klucze VAPID w /opt/typer/push/, co 2 min czyta kolejkę `docs/data/powiadomienia.json` i wysyła nowe pozycje), trasy `/push/klucz`, `/push/zapisz`, `/push/test`, `/push/wypisz` w `serwer_ai.py`; aplikacja: `docs/sw.js` + Ustawienia → „Włącz powiadomienia”. Program dodaje powiadomienia przez `powiadomienia.dodaj_push(tytul, tresc, url, tag)` – na razie nowe Niespodzianki; co ma przychodzić – do ustalenia z właścicielem. Serwer pobiera nowy kod przy restarcie o 5:30 (start.sh + `_dociagnij`).
 
 - **81**: 🔬 **Odkrywca** (`typer/odkrywca.py`, krok w typer.yml, raz dziennie): dopasowuje WSZYSTKIE rozliczone kursy PL (piłka: 1X2, DC, gole, handicapy, gole drużyn; tenis; hokej; ręczna; siatkówka; koszykówka handicap/suma) do porannego Pinnacle → `archiwum/przewagi/<dzień>.csv.gz`, skanuje sport × rynek × pasmo kursu × próg przewagi, kandydat = n≥80, zysk w obu połowach, dolna granica 90% (bootstrap) > 0 → `docs/data/odkrycia.json`, Laboratorium w aplikacji, Telegram + push przy nowym kandydacie. Pierwszy przebieg (62 dni, 408 tys. kursów): kandydaci tylko w piłce 1X2 (3,2–5 ≥20%: +84%; 1,6–2,2 ≥5%: +24%; 5–8 ≥20%: +60%; 2,2–3,2 ≥10%: +15%). Także sprawdzone 3.12: skaner składów (11 949 meczów) – osłabienia są w kursie, gra na rywala −9…−13%; niezależny model siły drużyn (Elo + celne strzały, 10 sezonów) – im mocniej model widzi niespodziankę, tym rzadziej ona wchodzi.
+
+- **82**: filtr „druga firma przeczy” (Niespodzianki 1X2 i Value): gdy druga z pary Fortuna/Superbet ma ten sam wynik wyceniony < 5% ponad Pinnacle, typ odpada. Test na późniejszych dniach (model uczony na wcześniejszych): odrzucane typy 1,3–5: 26, weszło 19%, −41%; 4–15: 23, 13%, −30%. Po filtrze 1,3–5: 135 typów, weszło 46%, +48% (było 42%, +34%); 4–15: 126, weszło 25%, +30% (było 23%, +21%). Sprawdzone też: arbitraż Fortuna/Superbet – ok. 1 dziennie, mediana +2,3% przed podatkiem (za mało).
 
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.

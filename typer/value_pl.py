@@ -100,6 +100,8 @@ def value_pilka(dzis, kursy, vps, KP):
                                              bool(_re.search(r'U\d\d|II\b|\(K\)|Women', f"{m.get('gospodarz', '')} {m.get('gosc', '')}")), m['start'], z)
                     except Exception: oc = None
                     if not oc or oc < 0.7: continue
+                para = {'fortuna': 'superbet', 'superbet': 'fortuna'}.get(b)      # wersja 82: druga firma nie może przeczyć
+                if para and kk.get(para) and float(kk[para]) * p - 1 < 0.05: ROZB['sprzeciw'] = ROZB.get('sprzeciw', 0) + 1; continue
                 med = float(np.median(list(kk.values())))
                 if e > WYNIK_MAX_EV or abs(p - 1 / (med * MARZA_PL)) > WYNIK_MAX_ROZN:      # zbyt duża różnica = zwykle błąd danych
                     ROZB['n'] += 1; ROZB['przyklady'].append(f"{m['gospodarz']} – {m['gosc']}: {z} {p:.0%} vs kurs {med:.2f}"); continue

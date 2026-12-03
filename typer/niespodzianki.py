@@ -219,6 +219,9 @@ def zapisz_ruch_pinnacle(pin):
     except Exception as e: _blad(f'ruch pinnacle: {e}')
 
 
+KURSY_FIRM = {}      # (mecz Pinnacle, wynik) → {bukmacher: przewaga} – do sprawdzenia, czy druga firma nie przeczy
+
+
 def licz(teraz=None, oferta_sb=None):
     """Lista niespodzianek na dziś (od teraz do końca doby) – dopasowanie do bieżącej oferty Pinnacle.
     Test 3.12: im świeższy kurs Pinnacle, tym lepiej (kurs PL rano vs zamknięcie Pinnacle: 4–15, ≥20% → +56% na 312 typach)."""
@@ -259,6 +262,10 @@ def licz(teraz=None, oferta_sb=None):
         if not naj: continue
         STAN['dopasowane'] += 1
         ml = naj[3]; inv = {z: 1 / ml[x] for z, x in (('1', 'home'), ('X', 'draw'), ('2', 'away'))}; S = sum(inv.values())
+        pkey = (naj[1], naj[2], start[:13])
+        for z in ('1', 'X', '2'):
+            try: KURSY_FIRM.setdefault((pkey, z), {})[buk] = float(k[z]) * (inv[z] / S) - 1
+            except Exception: pass
         lacz = k.get('laczone') or {}
         if lacz:
             try:
@@ -291,7 +298,15 @@ def licz(teraz=None, oferta_sb=None):
                                  zaklad=z, opis={'1': f'wygra {h}', 'X': 'remis', '2': f'wygra {a}'}[z], buk=buk,
                                  kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), przewaga=round(przew, 3),
                                  pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas'),
-                                 ocena=round(ocena, 3) if ocena is not None else None, eid=k.get('eid')))
+                                 ocena=round(ocena, 3) if ocena is not None else None, eid=k.get('eid'), _pkey=pkey))
+    # wersja 82: druga polska firma „przeczy” – ma ten sam wynik wyceniony blisko Pinnacle lub niżej (przewaga < 5%).
+    # Test na późniejszych dniach (uczenie na wcześniejszych): typy z „sprzeciwem” 1,3–5: 26 typów, weszło 19%, −41%;
+    # 4–15: 23 typy, 13%, −30%. Bez nich: 1,3–5 +48% (było +34%), 4–15 +30% (było +21%) – wyższa trafność, więc je odrzucamy.
+    przed = len(typy)
+    typy = [x for x in typy if x['zaklad'] not in ('1', 'X', '2') or
+            not any(b2 != x['buk'] and b2 in ('fortuna', 'superbet') and e2 < 0.05 for b2, e2 in KURSY_FIRM.get((x.get('_pkey'), x['zaklad']), {}).items())]
+    STAN['sprzeciw_drugiej_firmy'] = przed - len(typy)
+    for x in typy: x.pop('_pkey', None)
     # jeden typ na mecz (najwyższa przewaga), najlepszy bukmacher
     najl = {}
     for x in sorted(typy, key=lambda x: -x['przewaga']):
