@@ -196,6 +196,29 @@ def oferta_superbet_na_zywo(oferta):
     return out
 
 
+def zapisz_ruch_pinnacle(pin):
+    """Wersja 78: kursy 1X2 Pinnacle przy każdym liczeniu (co ~30 min) → archiwum/pinnacle_ruch/<dzień>.json.gz.
+    Materiał do metody „ruch Pinnacle w ciągu dnia” (polski kurs nie nadąża za ostrym rynkiem) – po kilku tygodniach test."""
+    try:
+        kat = os.path.join(OUT, 'archiwum', 'pinnacle_ruch'); os.makedirs(kat, exist_ok=True)
+        teraz = pd.Timestamp.now(tz='UTC'); f = os.path.join(kat, teraz.strftime('%Y-%m-%d') + '.json.gz')
+        try: d = json.load(gzip.open(f))
+        except Exception: d = {}
+        hm = teraz.strftime('%H:%M')
+        for h, a, t, r in pin:
+            ml = r.get('ml|0') or {}
+            if not all(ml.get(z) for z in ('home', 'draw', 'away')): continue
+            tt = pd.Timestamp(t)
+            if tt.tzinfo is None: tt = tt.tz_localize('UTC')
+            if not (teraz <= tt <= teraz + pd.Timedelta(hours=36)): continue
+            kl = f"{h} – {a} @ {tt.strftime('%Y-%m-%d %H:%M')}"
+            rek = [hm, ml['home'], ml['draw'], ml['away']]
+            if not d.get(kl) or d[kl][-1][1:] != rek[1:]: d.setdefault(kl, []).append(rek)
+        json.dump(d, gzip.open(f, 'wt'), separators=(',', ':'))
+        STAN['ruch_pinnacle'] = len(d)
+    except Exception as e: _blad(f'ruch pinnacle: {e}')
+
+
 def licz(teraz=None, oferta_sb=None):
     """Lista niespodzianek na dziś (od teraz do końca doby) – dopasowanie do bieżącej oferty Pinnacle.
     Test 3.12: im świeższy kurs Pinnacle, tym lepiej (kurs PL rano vs zamknięcie Pinnacle: 4–15, ≥20% → +56% na 312 typach)."""
@@ -212,6 +235,7 @@ def licz(teraz=None, oferta_sb=None):
                 if stary.get('laczone'): v = dict(v, laczone=stary['laczone'], czas_laczone=stary.get('czas_laczone'))
             pl[k] = v
     pin = pinnacle.oferta('pilka'); STAN['pinnacle'] = len(pin)
+    zapisz_ruch_pinnacle(pin)
     # kubełki po godzinie startu (wszystko w UTC)
     wawa = lambda t: pd.Timestamp(t).tz_convert('UTC').tz_localize(None).to_pydatetime() if pd.Timestamp(t).tzinfo else t
     kub = {}

@@ -50,6 +50,8 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 
 - **78**: 🏀 koszykówka – handicap z dogrywką vs Pinnacle (ta sama linia), przewaga ≥12% (`licz_kosz` w niespodzianki.py, `pinnacle.SPORT_PIN` + basketball). Test: 3698 meczów dopasowanych, ≥12%: 69 typów, weszło 55%, +22% (obie połowy +24%/+20%); ≥8%: 118, +10%; sumy punktów bez zysku. Rozliczenie z `rozliczone_inne`. Superbet sprawdzany na żywo.
 
+- Od 3.12 wieczór: zapis kursów 1X2 Pinnacle przy każdym liczeniu Niespodzianek → `archiwum/pinnacle_ruch/<dzień>.json.gz` (materiał do metody „ruch Pinnacle w ciągu dnia”; test po kilku tygodniach). Pewne (427 typów dnia): trafność 83% w paśmie 76–80% szansy; żadna cecha (rynek, kurs PL vs uczciwy, AI) nie podnosi trafności istotnie – wyższa trafność = wyższa szansa = niższy kurs.
+
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.
 - Reguła „Pinnacle-edge” (polski kurs poranny na 1X2/podwójną szansę ≥10% nad uczciwym Pinnacle): ROI **+14%** (90% przedział +4…+24%) na 1086 zakładach; przy ≥15%: +29% na 486. Najmocniej przy kursach 3,2–5.
