@@ -496,7 +496,7 @@ def main():
     except Exception: st = {}
     if not czy_teraz(st): print('Kursy PL: za wcześnie (co ~2 h)'); return
     ses = _sesja(); stan = dict(ok=False, zdarzen=0, dopasowane=0, typow=0)
-    kursy = {}
+    kursy = {}; oferta = []
     try:
         oferta = oferta_superbet(ses); stan['zdarzen'] = len(oferta)
         kursy = dopasuj_wszystko(ses, oferta); stan['dopasowane'] = len(kursy); stan['ok'] = True
@@ -508,7 +508,7 @@ def main():
     except Exception as e: DIAG['bledy'].append(f'Value: {type(e).__name__}: {str(e)[:150]}')
     try:                            # wersja 72: Niespodzianki – kursy 4–15 min. 15% ponad uczciwy kurs Pinnacle (cała oferta PL)
         import niespodzianki
-        niespodzianki.main(); DIAG['niespodzianki'] = dict(niespodzianki.STAN)
+        niespodzianki.main(oferta_sb=oferta); DIAG['niespodzianki'] = dict(niespodzianki.STAN)
     except Exception as e: DIAG['bledy'].append(f'Niespodzianki: {type(e).__name__}: {str(e)[:150]}')
     try:                            # dzienniki: najlepszy polski kurs z rana i ostatni przed meczem (CLV) – wersja 33
         import dziennik_kursy

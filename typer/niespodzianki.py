@@ -53,11 +53,42 @@ def oferta_pl(dzien=None):
     return out
 
 
-def licz(teraz=None):
-    """Lista niespodzianek na dziś (od teraz do końca doby) – dopasowanie do bieżącej oferty Pinnacle."""
+def oferta_superbet_na_zywo(oferta):
+    """Świeże kursy 1X2 z oferty Superbetu pobranej w tym uruchomieniu (kursy_pl.oferta_superbet) – nadpisują poranne pliki."""
+    import kursy_pl as K
+    out = {}
+    for e in oferta or []:
+        if str(e.get('sportId')) != '5': continue
+        nazwa = str(e.get('matchName') or '')
+        if '·' not in nazwa: continue
+        h, a = [x.strip() for x in nazwa.split('·', 1)]
+        txt = f"{nazwa} {e.get('tournamentName', '')}".lower()
+        if any(z in txt for z in ZAKAZANE): continue
+        t = K._czas_sb(e)
+        if not t: continue
+        k = {}
+        for o in e.get('odds') or []:
+            n = str(o.get('name') or o.get('code') or '').upper(); c = K._cena(o)
+            if n in ('1', 'X', '2') and c: k.setdefault(n, c)
+        if len(k) == 3:
+            out[('superbet', h, a, t.strftime('%Y-%m-%d %H:%M'))] = dict(k, tur=e.get('tournamentName') or '', czas=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'))
+    STAN['superbet_na_zywo'] = len(out)
+    return out
+
+
+def licz(teraz=None, oferta_sb=None):
+    """Lista niespodzianek na dziś (od teraz do końca doby) – dopasowanie do bieżącej oferty Pinnacle.
+    Test 3.12: im świeższy kurs Pinnacle, tym lepiej (kurs PL rano vs zamknięcie Pinnacle: 4–15, ≥20% → +56% na 312 typach)."""
     import pinnacle, kursy_pl as K
     teraz = teraz or pd.Timestamp.now(tz='UTC').tz_localize(None).to_pydatetime()     # godziny w plikach ofert są w UTC
     pl = oferta_pl(pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d'))
+    if oferta_sb:                                   # świeży Superbet zastępuje poranny odczyt tego samego meczu
+        nowe = oferta_superbet_na_zywo(oferta_sb)
+        stare_sb = {(k[3], k[1][:6].lower()) : k for k in pl if k[0] == 'superbet'}
+        for k, v in nowe.items():
+            st = stare_sb.get((k[3], k[1][:6].lower()))
+            if st: pl.pop(st, None)
+            pl[k] = v
     pin = pinnacle.oferta('pilka'); STAN['pinnacle'] = len(pin)
     # kubełki po godzinie startu (wszystko w UTC)
     wawa = lambda t: pd.Timestamp(t).tz_convert('UTC').tz_localize(None).to_pydatetime() if pd.Timestamp(t).tzinfo else t
@@ -147,9 +178,9 @@ def podsumowanie():
                 wynik_10zl=round(float(r.zysk.sum()) * 10, 2), sredni_kurs=round(float(r.kurs.mean()), 2), czeka=int(d.trafiony.isna().sum()))
 
 
-def main(wyslij=True):
+def main(wyslij=True, oferta_sb=None):
     """Liczenie + dziennik + rozliczenie + powiadomienie o nowych typach; wynik do docs/data/niespodzianki.json."""
-    try: typy = licz()
+    try: typy = licz(oferta_sb=oferta_sb)
     except Exception as e: _blad(f'licz: {type(e).__name__}: {e}'); typy = []
     nowe = zapisz(typy) if typy else []
     try: rozlicz()

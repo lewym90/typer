@@ -1,4 +1,4 @@
-# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 72)
+# Typer – notatka do kontynuacji pracy (stan na 3.12.2026, wersja 73)
 
 Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na innym koncie. Przeczytaj go w całości przed pierwszą zmianą.
 
@@ -19,7 +19,7 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - Liczenie: Python w `typer/*.py`, uruchamiane przez `.github/workflows/typer.yml` co 30 min. Dane w `docs/data/*.json|csv`, archiwum w `docs/data/archiwum/` (kursy PL, Pinnacle rano/zamknięcie, rozliczone, składy, wyniki).
 - Serwer (VPS, Ubuntu): https://188-68-247-201.sslip.io (adres **.201**, nie .55). Usługa `typer-ai.service` (`typer/serwer_ai.py`): analizy AI na żądanie jako zadania w tle (`POST /analiza` z `zadanie:1` → id, aplikacja odpytuje `GET /analiza/<id>` co 4 s do 8 min), kopia ustawień `/typer-kopia/<kod>`. Na serwerze działa też zbieracz kursów polskich bukmacherów (`zbieracz.py`, `kursy_vps.py` – pobierane z repo) → `docs/data/kursy_vps.json` dla listy `docs/data/lista_vps.json`.
 - Źródła kursów: The Odds API (darmowe 500 kredytów/mies., `LIGI_DO_SKANU`, `budzet_dzienny`), Pinnacle guest API (darmowe, `typer/pinnacle.py`), polscy bukmacherzy z serwera.
-- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **72**.
+- Numer wersji: `WERSJA` w `typer/core.py` i `WERSJA_APLIKACJI` w `docs/index.html` – zawsze zmieniać oba naraz. Teraz: **73**.
 
 ## Praca z repozytorium
 - Serwer i bot `typer-bot` same zapisują do repo (czasem przepisując historię). Przed zmianą zawsze: `git fetch` → `git reset --hard origin/main` (swoje zmiany odłóż `git stash` i przywróć `git stash pop`). Nigdy force-push.
@@ -38,6 +38,8 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 - **71**: 36 dodatkowych lig (`LIGI_DODATKOWE` w `core.py`, nazwy w `NAZWY_LIG` w `run_daily.py`) – lista meczów z darmowej listy The Odds API, kursy zawsze z darmowego Pinnacle (zero kredytów), wyniki z darmowych źródeł (`wynik_z_danych`). Pierwszego dnia: 13 meczów zamiast 2. Do tego bezpiecznik AI (`_PRZECIAZENIE` w `ai_raport.py`): przy przeciążeniu Google (503/brak odpowiedzi) dwa modele w jednym pytaniu → koniec pytania; dwa takie pytania z rzędu → 10 min przerwy; w GitHubie AI ma łącznie maks. 12 min na uruchomienie. Wcześniej przeciążone AI zawieszało całe liczenie.
 
 - **72**: (1) karta typu bez ostrzeżeń AI i etykiet ryzyka – test na 427 rozliczonych typach dnia: z „ryzykiem” AI weszło 86%, ze „zgodą” 85%, bez AI 80% (z kursów 77%) – ostrzeżenia nie przewidywały porażek; zostaje jeden procent. (2) **Niespodzianki** (`typer/niespodzianki.py`, zakładka w Typach, `docs/data/niespodzianki.json`, dziennik `typy_niespodzianki.csv`, powiadomienie Telegram): cała oferta Fortuny i Superbetu z serwera (`archiwum/kursy/<dzień>_*.json.gz`, godziny w UTC) dopasowana do bieżącej oferty Pinnacle; typ = 1/X/2 przy kursie 4–15 i kursie PL ≥15% ponad uczciwy Pinnacle. Liczone w `kursy_pl.main` (co ok. 2 h). Archiwum 62 dni: 298 typów, weszło 23%, średni kurs ~7, ROI +42% na kursie porannym (90%: +15…+66%), obie połowy okresu na plusie; do meczu kursy spadają średnio o 14% (ROI na kursie przed meczem ~+19%) – grać od razu. Kurs 14–25 już nie zarabiał.
+
+- **73**: Niespodzianki biorą świeżą ofertę Superbetu pobieraną w każdym liczeniu (ok. 1300 meczów piłki zamiast porannego pliku) – test 3.12: kurs PL porównany z późniejszym (zamknięcie) kursem Pinnacle zarabia najwięcej (4–15, ≥20%: +56% na 312), więc liczy się świeżość obu stron. Sprawdzone i odrzucone tego dnia: rynki goli (brak przewagi), sama różnica Fortuna vs Superbet bez Pinnacle (niestabilna), tenis/hokej/siatkówka/ręczna vs Pinnacle (za mało przypadków, bez stałego zysku), kursy tuż przed meczem vs zamknięcie Pinnacle (strata).
 
 ## Wnioski z analizy danych (archiwum)
 - Model LightGBM na samych kursach nie daje zysku.
