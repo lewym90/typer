@@ -1,52 +1,92 @@
 {
- "czas": "2026-12-02 13:30 UTC",
+ "czas": "2026-12-03 10:09 UTC",
  "wersja": "radar-1",
- "nasze_mecze": 29,
+ "nasze_mecze": 3,
  "zrodla": {
   "blogabet": {
    "rodzaj": "weryfikowane",
-   "sekund": 1,
+   "sekund": 15,
    "blad": null,
    "requests": [
     [
      200,
-     182915,
+     174201,
      false,
      0,
      0
     ],
     [
      200,
-     159511,
+     150934,
      false,
      0,
      0
     ],
     [
      200,
-     51714,
+     51579,
      false,
-     1,
+     0,
      0
     ]
    ],
-   "przegladarka": [],
-   "glebiej": [],
-   "max_naszych": 1,
+   "przegladarka": [
+    [
+     200,
+     false,
+     0,
+     1,
+     0
+    ],
+    [
+     200,
+     false,
+     0,
+     0,
+     0
+    ]
+   ],
+   "glebiej": [
+    [
+     "https://blogabet.com/tips/football",
+     200,
+     0,
+     0
+    ],
+    [
+     "https://blogabet.com/tips/football/338",
+     200,
+     0,
+     0
+    ],
+    [
+     "https://blogabet.com/tips/football/821",
+     200,
+     0,
+     0
+    ],
+    [
+     "https://blogabet.com/tips/football/190",
+     200,
+     0,
+     0
+    ]
+   ],
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/blogabet_0.html.gz",
-     "url": "https://blogabet.com/",
-     "metoda": "requests"
-    },
-    {
-     "plik": "surowe/radar/strony/blogabet_1.html.gz",
      "url": "https://blogabet.com/tips",
      "metoda": "requests"
     },
     {
-     "plik": "surowe/radar/strony/blogabet_2.html.gz",
+     "plik": "surowe/radar/strony/blogabet_1.html.gz",
      "url": "https://blogabet.com/tipsters",
+     "metoda": "requests"
+    },
+    {
+     "plik": "surowe/radar/strony/blogabet_2.html.gz",
+     "url": "https://blogabet.com/",
      "metoda": "requests"
     }
    ]
@@ -58,7 +98,7 @@
    "requests": [
     [
      403,
-     5701,
+     5680,
      true,
      0,
      0
@@ -82,14 +122,14 @@
     [
      200,
      false,
-     2,
+     0,
      0,
      0
     ],
     [
      200,
      false,
-     2,
+     0,
      0,
      0
     ]
@@ -104,7 +144,7 @@
     [
      "https://tipstrr.com/tipstrr-frontend-main-26275517886.main.b9c7b3a494a172cc.js",
      200,
-     2,
+     1,
      56
     ],
     [
@@ -120,7 +160,7 @@
      0
     ]
    ],
-   "max_naszych": 2,
+   "max_naszych": 1,
    "pliki": [
     {
      "plik": "surowe/radar/strony/tipstrr_0.html.gz",
@@ -146,24 +186,24 @@
    "requests": [
     [
      200,
-     496423,
+     496311,
      false,
-     12,
+     1,
      16
     ],
     [
      200,
-     348635,
+     328070,
      false,
      0,
      0
     ],
     [
      200,
-     408198,
+     429781,
      false,
-     10,
-     0
+     1,
+     1
     ]
    ],
    "przegladarka": [],
@@ -183,17 +223,17 @@
     [
      "https://www.olbg.com/betting-tips/Horse_Racing/2",
      200,
-     1,
+     0,
      0
     ],
     [
      "https://www.olbg.com/best-tipsters",
      200,
      0,
-     7
+     6
     ]
    ],
-   "max_naszych": 12,
+   "max_naszych": 1,
    "pliki": [
     {
      "plik": "surowe/radar/strony/olbg_0.html.gz",
@@ -207,29 +247,29 @@
     },
     {
      "plik": "surowe/radar/strony/olbg_2.html.gz",
-     "url": "https://www.olbg.com/betting-tips/Horse_Racing/2",
+     "url": "https://www.olbg.com/best-tipsters",
      "metoda": "requests"
     }
    ]
   },
   "bettingexpert": {
    "rodzaj": "weryfikowane",
-   "sekund": 2,
+   "sekund": 4,
    "blad": null,
    "requests": [
     [
      200,
-     541400,
+     542269,
      false,
-     6,
+     1,
      11
     ],
     [
      200,
-     827906,
+     831972,
      false,
-     9,
-     32
+     2,
+     37
     ]
    ],
    "przegladarka": [],
@@ -237,13 +277,13 @@
     [
      "https://www.bettingexpert.com/about/tipster-competitions-pause",
      200,
-     1,
+     0,
      0
     ],
     [
      "https://www.bettingexpert.com/prediction-markets",
      200,
-     1,
+     0,
      2
     ],
     [
@@ -255,11 +295,11 @@
     [
      "https://www.bettingexpert.com/tips/tomorrow",
      200,
-     3,
-     12
+     1,
+     13
     ]
    ],
-   "max_naszych": 9,
+   "max_naszych": 2,
    "pliki": [
     {
      "plik": "surowe/radar/strony/bettingexpert_0.html.gz",
@@ -268,12 +308,12 @@
     },
     {
      "plik": "surowe/radar/strony/bettingexpert_1.html.gz",
-     "url": "https://www.bettingexpert.com/tips",
+     "url": "https://www.bettingexpert.com/tips/tomorrow",
      "metoda": "requests"
     },
     {
      "plik": "surowe/radar/strony/bettingexpert_2.html.gz",
-     "url": "https://www.bettingexpert.com/tips/tomorrow",
+     "url": "https://www.bettingexpert.com/tips",
      "metoda": "requests"
     }
    ]
@@ -292,7 +332,7 @@
     ],
     [
      200,
-     386452,
+     383502,
      false,
      0,
      4
@@ -302,16 +342,16 @@
     [
      200,
      false,
-     8,
-     11,
+     1,
+     10,
      0
     ],
     [
      200,
      false,
-     5,
+     1,
      10,
-     1
+     0
     ]
    ],
    "glebiej": [
@@ -334,7 +374,7 @@
      4
     ]
    ],
-   "max_naszych": 8,
+   "max_naszych": 1,
    "pliki": [
     {
      "plik": "surowe/radar/strony/oddsportal_0.html.gz",
@@ -355,21 +395,21 @@
   },
   "bet2invest": {
    "rodzaj": "weryfikowane",
-   "sekund": 1,
+   "sekund": 2,
    "blad": null,
    "requests": [
     [
      200,
-     1620466,
+     1621230,
      false,
      0,
      171
     ],
     [
      200,
-     625811,
+     626030,
      false,
-     1,
+     0,
      3
     ]
    ],
@@ -382,53 +422,53 @@
      0
     ],
     [
-     "https://bet2invest.com/_nuxt/TipsterNickname.D1S0V7Jp.css",
-     200,
-     0,
-     0
-    ],
-    [
      "https://bet2invest.com/_nuxt/Tooltip.Df-uETyC.css",
      200,
      0,
      0
     ],
     [
-     "https://bet2invest.com/en/tips/all",
+     "https://bet2invest.com/en-gb/tipsters",
      200,
      0,
-     22
+     171
+    ],
+    [
+     "https://bet2invest.com/es/tipsters",
+     200,
+     0,
+     171
     ]
    ],
-   "max_naszych": 1,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/bet2invest_0.html.gz",
-     "url": "https://bet2invest.com/en",
-     "metoda": "requests"
-    },
-    {
-     "plik": "surowe/radar/strony/bet2invest_1.html.gz",
      "url": "https://bet2invest.com/en/tipsters",
      "metoda": "requests"
     },
     {
+     "plik": "surowe/radar/strony/bet2invest_1.html.gz",
+     "url": "https://bet2invest.com/en-gb/tipsters",
+     "metoda": "requests"
+    },
+    {
      "plik": "surowe/radar/strony/bet2invest_2.html.gz",
-     "url": "https://bet2invest.com/en/tips/all",
+     "url": "https://bet2invest.com/es/tipsters",
      "metoda": "requests"
     }
    ]
   },
   "tipsto": {
    "rodzaj": "weryfikowane",
-   "sekund": 15,
+   "sekund": 14,
    "blad": null,
    "requests": [
     [
      200,
      1983036,
      true,
-     1,
+     0,
      0
     ],
     [
@@ -443,9 +483,9 @@
     [
      200,
      true,
-     1,
-     14,
-     1
+     0,
+     13,
+     0
     ],
     [
      404,
@@ -459,17 +499,17 @@
     [
      "https://www.tipsto.io/resources/football-bet-types",
      200,
-     1,
+     0,
      0
     ],
     [
      "https://www.tipsto.io/resources/demystifying-sports-tipsters",
      200,
-     1,
+     0,
      1
     ]
    ],
-   "max_naszych": 1,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/tipsto_0.html.gz",
@@ -485,15 +525,15 @@
   },
   "betrush": {
    "rodzaj": "weryfikowane",
-   "sekund": 1,
+   "sekund": 2,
    "blad": null,
    "requests": [
     [
      200,
-     33650,
+     29209,
      false,
-     3,
-     30
+     0,
+     19
     ],
     [
      404,
@@ -508,8 +548,8 @@
     [
      "https://www.betrush.com/picks.html",
      200,
-     3,
-     50
+     0,
+     44
     ],
     [
      "https://www.betrush.com/tipsters.html",
@@ -530,7 +570,7 @@
      2
     ]
    ],
-   "max_naszych": 3,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/betrush_0.html.gz",
@@ -556,24 +596,24 @@
    "requests": [
     [
      200,
-     117542,
+     117691,
      false,
-     6,
-     47
+     0,
+     50
     ],
     [
      200,
-     66739,
+     68191,
      false,
-     2,
-     15
+     0,
+     18
     ],
     [
      200,
-     137879,
+     153184,
      false,
-     1,
-     89
+     0,
+     105
     ]
    ],
    "przegladarka": [],
@@ -588,66 +628,81 @@
      "https://typersi.pl/ranking",
      200,
      0,
-     14
+     28
     ],
     [
      "https://typersi.pl/typer/35996/YOSSARIAN",
      200,
      0,
-     11
+     18
     ],
     [
      "https://typersi.pl/typer/65292/Elec",
      200,
      0,
-     14
+     21
     ]
    ],
-   "max_naszych": 6,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/typersi_0.html.gz",
-     "url": "https://typersi.pl/",
+     "url": "https://typersi.pl/wczoraj/yesterday",
      "metoda": "requests"
     },
     {
      "plik": "surowe/radar/strony/typersi_1.html.gz",
-     "url": "https://typersi.pl/jutro/tomorrow",
+     "url": "https://typersi.pl/",
      "metoda": "requests"
     },
     {
      "plik": "surowe/radar/strony/typersi_2.html.gz",
-     "url": "https://typersi.pl/wczoraj/yesterday",
+     "url": "https://typersi.pl/ranking",
      "metoda": "requests"
     }
    ]
   },
   "zagranie": {
    "rodzaj": "spolecznosc",
-   "sekund": 2,
+   "sekund": 17,
    "blad": null,
    "requests": [
     [
      200,
      140664,
      false,
-     1,
+     0,
      3
     ],
     [
      200,
      172302,
      false,
-     1,
+     0,
      4
     ]
    ],
-   "przegladarka": [],
+   "przegladarka": [
+    [
+     200,
+     false,
+     0,
+     6,
+     0
+    ],
+    [
+     200,
+     false,
+     0,
+     4,
+     0
+    ]
+   ],
    "glebiej": [
     [
      "https://zagranie.com/typy/",
      200,
-     1,
+     0,
      3
     ],
     [
@@ -669,21 +724,21 @@
      9
     ]
    ],
-   "max_naszych": 1,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/zagranie_0.html.gz",
-     "url": "https://zagranie.com/",
+     "url": "https://zagranie.com/typy/rakow-czestochowa-pogon-szczecin-typy-i-kursy-2-11-2026/",
      "metoda": "requests"
     },
     {
      "plik": "surowe/radar/strony/zagranie_1.html.gz",
-     "url": "https://zagranie.com/typy/",
+     "url": "https://zagranie.com/typy/switolina-swiatek-typy-kursy-12082026/",
      "metoda": "requests"
     },
     {
      "plik": "surowe/radar/strony/zagranie_2.html.gz",
-     "url": "https://zagranie.com/typy/",
+     "url": "https://zagranie.com/",
      "metoda": "requests"
     }
    ]
@@ -695,10 +750,10 @@
    "requests": [
     [
      200,
-     120850,
+     110941,
      false,
-     6,
-     29
+     0,
+     14
     ],
     [
      404,
@@ -713,29 +768,29 @@
     [
      "https://betonline.net.pl/typy",
      200,
-     6,
-     29
+     0,
+     14
     ],
     [
-     "https://www.betonline.net.pl/typy/pilka-nozna",
+     "https://betonline.net.pl/typy/pilka-nozna",
      200,
-     6,
-     29
+     0,
+     14
     ],
     [
-     "https://www.betonline.net.pl/typy/siatkowka",
+     "https://betonline.net.pl/typy/siatkowka",
      200,
-     6,
-     29
+     0,
+     14
     ],
     [
-     "https://www.betonline.net.pl/typy/koszykowka",
+     "https://betonline.net.pl/typy/koszykowka",
      200,
-     6,
-     29
+     0,
+     14
     ]
    ],
-   "max_naszych": 6,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/betonline_0.html.gz",
@@ -749,7 +804,7 @@
     },
     {
      "plik": "surowe/radar/strony/betonline_2.html.gz",
-     "url": "https://www.betonline.net.pl/typy/pilka-nozna",
+     "url": "https://betonline.net.pl/typy/pilka-nozna",
      "metoda": "requests"
     }
    ]
@@ -771,9 +826,9 @@
     [
      200,
      false,
+     1,
      4,
-     4,
-     3
+     1
     ]
    ],
    "glebiej": [
@@ -802,7 +857,7 @@
      0
     ]
    ],
-   "max_naszych": 4,
+   "max_naszych": 1,
    "pliki": [
     {
      "plik": "surowe/radar/strony/legalni_0.html.gz",
@@ -823,21 +878,21 @@
   },
   "meczyki": {
    "rodzaj": "eksperci",
-   "sekund": 21,
+   "sekund": 1,
    "blad": null,
    "requests": [
     [
      200,
-     238017,
+     226526,
      false,
-     2,
-     25
+     0,
+     24
     ],
     [
      404,
-     62085,
+     59558,
      false,
-     1,
+     0,
      0
     ]
    ],
@@ -845,9 +900,9 @@
    "glebiej": [
     [
      "https://pliki.meczyki.pl/_nuxt/_nuxt/CompetitionRankingTable.vrmXYFfE.css",
-     null,
-     null,
-     null
+     200,
+     0,
+     0
     ],
     [
      "://pliki.meczyki.pl/_nuxt/_nuxt/SoccerRankingTimetablePlayersWidget.CvYz5JeB.css",
@@ -868,7 +923,7 @@
      3
     ]
    ],
-   "max_naszych": 2,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/meczyki_0.html.gz",
@@ -889,25 +944,40 @@
   },
   "zawodtyper": {
    "rodzaj": "eksperci",
-   "sekund": 1,
+   "sekund": 19,
    "blad": null,
    "requests": [
     [
      200,
-     399594,
+     398016,
      false,
-     1,
+     0,
      0
     ],
     [
      200,
-     205976,
+     203420,
      false,
      0,
      1
     ]
    ],
-   "przegladarka": [],
+   "przegladarka": [
+    [
+     200,
+     false,
+     1,
+     7,
+     1
+    ],
+    [
+     200,
+     false,
+     0,
+     1,
+     0
+    ]
+   ],
    "glebiej": [
     [
      "https://zawodtyper.pl/wp-content/themes/zawodtyper/manifest.json",
@@ -939,30 +1009,30 @@
     {
      "plik": "surowe/radar/strony/zawodtyper_0.html.gz",
      "url": "https://zawodtyper.pl/",
-     "metoda": "requests"
+     "metoda": "przegladarka"
     },
     {
      "plik": "surowe/radar/strony/zawodtyper_1.html.gz",
      "url": "https://zawodtyper.pl/typy-bukmacherskie-na-igrzyska-olimpijskie-2024/",
-     "metoda": "requests"
+     "metoda": "przegladarka"
     },
     {
      "plik": "surowe/radar/strony/zawodtyper_2.html.gz",
-     "url": "https://zawodtyper.pl/wp-content/themes/zawodtyper/manifest.json",
+     "url": "https://zawodtyper.pl/typy-bukmacherskie-na-igrzyska-olimpijskie-2024/",
      "metoda": "requests"
     }
    ]
   },
   "goal": {
    "rodzaj": "eksperci",
-   "sekund": 10,
+   "sekund": 12,
    "blad": null,
    "requests": [
     [
      404,
      95518,
      false,
-     1,
+     0,
      0
     ]
    ],
@@ -970,41 +1040,41 @@
     [
      404,
      false,
-     1,
+     0,
      8,
-     1
+     0
     ]
    ],
    "glebiej": [
     [
      "https://www.goal.pl/fifa-ranking/",
      200,
-     6,
+     0,
      0
     ],
     [
      "https://www.goal.pl/poradnik-typera/",
      200,
-     1,
+     0,
      0
     ],
     [
      "https://www.goal.pl/typy/",
      200,
-     3,
+     0,
      12
     ]
    ],
-   "max_naszych": 6,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/goal_0.html.gz",
-     "url": "https://www.goal.pl/fifa-ranking/",
+     "url": "https://www.goal.pl/typy/",
      "metoda": "requests"
     },
     {
      "plik": "surowe/radar/strony/goal_1.html.gz",
-     "url": "https://www.goal.pl/typy/",
+     "url": "https://www.goal.pl/fifa-ranking/",
      "metoda": "requests"
     },
     {
@@ -1021,10 +1091,10 @@
    "requests": [
     [
      200,
-     184188,
+     140653,
      false,
-     10,
-     24
+     1,
+     14
     ]
    ],
    "przegladarka": [],
@@ -1032,29 +1102,29 @@
     [
      "https://typydnia.net.pl/typy",
      200,
-     10,
+     1,
      100
     ],
     [
      "https://typydnia.net.pl/kupony",
      200,
-     8,
-     36
+     0,
+     9
     ],
     [
-     "https://typydnia.net.pl/typy/real-sociedad-vs-real-madrid-2026-12-02",
+     "https://typydnia.net.pl/typy/tottenham-vs-fulham-2026-12-03",
      200,
-     2,
+     1,
      3
     ],
     [
-     "https://typydnia.net.pl/typy/liverpool-vs-sunderland-2026-12-02",
+     "https://typydnia.net.pl/typy/wieczysta-krakow-vs-korona-kielce-2026-12-04",
      200,
-     5,
-     6
+     0,
+     2
     ]
    ],
-   "max_naszych": 10,
+   "max_naszych": 1,
    "pliki": [
     {
      "plik": "surowe/radar/strony/typydnia_0.html.gz",
@@ -1068,7 +1138,7 @@
     },
     {
      "plik": "surowe/radar/strony/typydnia_2.html.gz",
-     "url": "https://typydnia.net.pl/kupony",
+     "url": "https://typydnia.net.pl/typy/tottenham-vs-fulham-2026-12-03",
      "metoda": "requests"
     }
    ]
@@ -1101,7 +1171,7 @@
   },
   "sportytrader": {
    "rodzaj": "eksperci",
-   "sekund": 10,
+   "sekund": 8,
    "blad": null,
    "requests": [
     [
@@ -1123,7 +1193,7 @@
     [
      200,
      false,
-     15,
+     1,
      1,
      0
     ],
@@ -1161,7 +1231,7 @@
      0
     ]
    ],
-   "max_naszych": 15,
+   "max_naszych": 1,
    "pliki": [
     {
      "plik": "surowe/radar/strony/sportytrader_0.html.gz",
@@ -1204,7 +1274,7 @@
     [
      200,
      false,
-     6,
+     0,
      2,
      0
     ],
@@ -1242,7 +1312,7 @@
      0
     ]
    ],
-   "max_naszych": 6,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/forebet_0.html.gz",
@@ -1253,7 +1323,7 @@
   },
   "predictz": {
    "rodzaj": "algorytm",
-   "sekund": 14,
+   "sekund": 15,
    "blad": null,
    "requests": [
     [
@@ -1275,27 +1345,27 @@
     [
      200,
      false,
-     14,
+     1,
      0,
      0
     ],
     [
      200,
      false,
-     11,
+     1,
      0,
      0
     ]
    ],
    "glebiej": [
     [
-     "https://www.predictz.com/us/picks/",
+     "https://www.predictz.com/us/picks/tomorrow/",
      403,
      0,
      0
     ],
     [
-     "https://www.predictz.com/de/tipps/",
+     "https://www.predictz.com/de/tipps/morgen/",
      403,
      0,
      0
@@ -1313,23 +1383,23 @@
      0
     ]
    ],
-   "max_naszych": 14,
+   "max_naszych": 1,
    "pliki": [
     {
      "plik": "surowe/radar/strony/predictz_0.html.gz",
-     "url": "https://www.predictz.com/predictions/",
+     "url": "https://www.predictz.com/predictions/tomorrow/",
      "metoda": "przegladarka"
     },
     {
      "plik": "surowe/radar/strony/predictz_1.html.gz",
-     "url": "https://www.predictz.com/predictions/tomorrow/",
+     "url": "https://www.predictz.com/predictions/",
      "metoda": "przegladarka"
     }
    ]
   },
   "windrawwin": {
    "rodzaj": "algorytm",
-   "sekund": 15,
+   "sekund": 16,
    "blad": null,
    "requests": [
     [
@@ -1351,14 +1421,14 @@
     [
      200,
      false,
-     14,
+     1,
      0,
      0
     ],
     [
      200,
      false,
-     21,
+     2,
      0,
      0
     ]
@@ -1377,19 +1447,19 @@
      0
     ],
     [
-     "://www.windrawwin.com/tips/england-premier-league/bournemouth-v-brighton/875778/",
+     "s://www.windrawwin.com/tips/england-national-league/gateshead-v-tamworth/887247/",
      403,
      0,
      0
     ],
     [
-     "://www.windrawwin.com/tips/england-premier-league/liverpool-v-sunderland/875783/",
+     "ttps://www.windrawwin.com/tips/england-premier-league/tottenham-v-fulham/875786/",
      403,
      0,
      0
     ]
    ],
-   "max_naszych": 21,
+   "max_naszych": 2,
    "pliki": [
     {
      "plik": "surowe/radar/strony/windrawwin_0.html.gz",
@@ -1410,10 +1480,10 @@
    "requests": [
     [
      200,
-     1015127,
+     711862,
      false,
-     16,
-     46
+     1,
+     44
     ]
    ],
    "przegladarka": [],
@@ -1421,29 +1491,29 @@
     [
      "https://www.vitibet.com/football/tips/premier-league/england/39/",
      200,
-     9,
-     24
+     1,
+     25
     ],
     [
      "https://www.vitibet.com/football/tips/laliga/spain/140/",
      200,
-     2,
-     27
+     0,
+     29
     ],
     [
      "https://www.vitibet.com/football/tips/bundesliga/germany/78/",
      200,
-     2,
+     0,
      24
     ],
     [
      "https://www.vitibet.com/football/tips/serie-a/italy/135/",
      200,
-     1,
+     0,
      28
     ]
    ],
-   "max_naszych": 16,
+   "max_naszych": 1,
    "pliki": [
     {
      "plik": "surowe/radar/strony/vitibet_0.html.gz",
@@ -1464,7 +1534,7 @@
   },
   "betensured": {
    "rodzaj": "algorytm",
-   "sekund": 8,
+   "sekund": 9,
    "blad": null,
    "requests": [
     [
@@ -1479,7 +1549,7 @@
     [
      200,
      false,
-     4,
+     0,
      0,
      0
     ]
@@ -1510,7 +1580,7 @@
      0
     ]
    ],
-   "max_naszych": 4,
+   "max_naszych": 0,
    "pliki": [
     {
      "plik": "surowe/radar/strony/betensured_0.html.gz",
@@ -1521,12 +1591,12 @@
   }
  },
  "przegladarka": "ok",
- "do_zbierania": 51,
- "sekund": 343,
+ "do_zbierania": 32,
+ "sekund": 389,
  "archiwum": {
-  "dni": 58,
+  "dni": 59,
   "od": "2026-10-05",
-  "plikow": 7249,
-  "mb": 415.2
+  "plikow": 7351,
+  "mb": 421.8
  }
 }
