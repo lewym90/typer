@@ -592,12 +592,17 @@ def main(wyslij=True, oferta_sb=None):
     except Exception: pass
     # Kupon podwójny: 2 niespodzianki z największą przewagą (różne mecze). Test archiwum: 1301 par z tego samego dnia,
     # weszło 86 (6,6%), średni kurs ok. 52, zysk +132% (kupon „top 2 dnia”: 39 dni, weszły 2 – kursy 44 i 24, zysk +74%).
-    kupon = None
-    if len(typy) >= 2:
-        t2 = sorted(typy, key=lambda x: -x['przewaga'])[:2]
+    # Wersja 83: dwa kupony – „większa szansa” (2 typy z najwyższą szansą Pinnacle; test na późniejszych dniach: średni kurs ~24)
+    # i „większy kurs” (2 typy z największą przewagą; średni kurs ~50). Oba złożone tylko z typów 1X2 po wszystkich filtrach.
+    def _kupon(klucz):
+        k1 = [x for x in typy if x['zaklad'] in ('1', 'X', '2')]
+        if len(k1) < 2: return None
+        t2 = sorted(k1, key=klucz)[:2]
         kurs = round(t2[0]['kurs'] * t2[1]['kurs'], 2); p = t2[0]['szansa'] * t2[1]['szansa']
-        kupon = dict(typy=t2, kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 1))
-    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, koszykowka=kosz, wczesniejsze=wczes, historia=hist, kupon=kupon,
+        return dict(typy=t2, kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 1))
+    kupon = _kupon(lambda x: -x['przewaga'])
+    kupon_szansa = _kupon(lambda x: -x['szansa'])
+    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, koszykowka=kosz, wczesniejsze=wczes, historia=hist, kupon=kupon, kupon_szansa=kupon_szansa,
                    dziennik=podsumowanie(), stan=STAN, zasada=dict(kurs_min=KURS_MIN, kurs_max=KURS_MAX, przewaga_min=PRZEWAGA_MIN)),
               open(os.path.join(OUT, 'niespodzianki.json'), 'w'), ensure_ascii=False, indent=1)
     if wyslij and nowe:
