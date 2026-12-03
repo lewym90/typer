@@ -7,7 +7,7 @@ Uczciwa szansa z rynku Pinnacle/Betfair (bez marży):
  - KSW (bez Pinnacle) – bez zmian, liczone w sporty.py z rynku polskiego (rynek_pl).
 Zakład = najwyższy kurs spośród polskich bukmacherów; przewaga min. 5%, kurs 1,30–2,60 (wersja 57). Przewaga ponad 25% = prawie zawsze błąd
 odczytu kursu → pomijana. Mecze już rozpoczęte: Value zostaje taka, jak była przed startem."""
-import os, json, datetime as dt
+import os, re, json, datetime as dt
 import numpy as np, pandas as pd
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data')
@@ -100,6 +100,8 @@ def value_pilka(dzis, kursy, vps, KP):
                                              bool(_re.search(r'U\d\d|II\b|\(K\)|Women', f"{m.get('gospodarz', '')} {m.get('gosc', '')}")), m['start'], z)
                     except Exception: oc = None
                     if not oc or oc < 0.7: continue
+                if z == 'X' or re.search(r'U\d\d|II\b|\(K\)|Women|Kobiety|Reserves| B$', f"{m.get('gospodarz', '')} {m.get('gosc', '')} {m.get('liga', '')}"):
+                    continue                                                   # wersja 85: bez remisów i młodzieży/kobiet (w archiwum na minusie)
                 para = {'fortuna': 'superbet', 'superbet': 'fortuna'}.get(b)      # wersja 82: druga firma nie może przeczyć
                 if para and kk.get(para) and float(kk[para]) * p - 1 < 0.05: ROZB['sprzeciw'] = ROZB.get('sprzeciw', 0) + 1; continue
                 med = float(np.median(list(kk.values())))

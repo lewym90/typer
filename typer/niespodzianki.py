@@ -302,6 +302,11 @@ def licz(teraz=None, oferta_sb=None):
     # wersja 82: druga polska firma „przeczy” – ma ten sam wynik wyceniony blisko Pinnacle lub niżej (przewaga < 5%).
     # Test na późniejszych dniach (uczenie na wcześniejszych): typy z „sprzeciwem” 1,3–5: 26 typów, weszło 19%, −41%;
     # 4–15: 23 typy, 13%, −30%. Bez nich: 1,3–5 +48% (było +34%), 4–15 +30% (było +21%) – wyższa trafność, więc je odrzucamy.
+    # wersja 85: bez remisów i bez meczów młodzieżowych / kobiecych / rezerw – w archiwum przegrywały (remis −25%, młodzież −14%);
+    # po ich odrzuceniu: uczenie +34% (było +18%), test +53% (było +41%), trafność wyższa o 2–3 pkt w obu okresach.
+    import re as _re
+    typy = [x for x in typy if x['zaklad'] != 'X' and
+            not _re.search(r'U\d\d|II\b|\(K\)|Women|Kobiety|Reserves|Rezerwy| B$', f"{x['gospodarz']} {x['gosc']} {x.get('rozgrywki', '')}")]
     przed = len(typy)
     typy = [x for x in typy if x['zaklad'] not in ('1', 'X', '2') or
             not any(b2 != x['buk'] and b2 in ('fortuna', 'superbet') and e2 < 0.05 for b2, e2 in KURSY_FIRM.get((x.get('_pkey'), x['zaklad']), {}).items())]
