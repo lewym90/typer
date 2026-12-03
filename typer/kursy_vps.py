@@ -1075,13 +1075,14 @@ def _zbieracz_noc_zajety(teraz):
 
 
 def _oddsportal_cron(stan, teraz):
-    """Wersja 86: nocą (1:00–5:30) jeden krok zbierania historii kursów z OddsPortal (z polskiego IP). True = uruchomiono."""
-    if not (1 <= teraz.hour < 5 or (teraz.hour == 5 and teraz.minute < 30)): return False
-    if time.time() - stan.get('op_ostatnio', 0) < 50 * 60: return False
+    """Wersja 86/87: nocą (0:15–6:30) jeden krok zbierania historii kursów z OddsPortal (z polskiego IP). True = uruchomiono."""
+    # wersja 87: okno 0:15–6:30 (po nocnej wysyłce Zbieracza o 23:30), kroki jeden po drugim, najniższy priorytet procesora (nice 19)
+    if not ((teraz.hour == 0 and teraz.minute >= 15) or 1 <= teraz.hour < 6 or (teraz.hour == 6 and teraz.minute < 30)): return False
+    if time.time() - stan.get('op_ostatnio', 0) < 3 * 60: return False
     stan['op_ostatnio'] = time.time(); json.dump(stan, open(STAN_CRON, 'w'))
     import subprocess
     try:
-        r = subprocess.run([sys.executable, os.path.abspath(__file__), '--oddsportal'], capture_output=True, text=True, timeout=3300)
+        r = subprocess.run(['nice', '-n', '19', sys.executable, os.path.abspath(__file__), '--oddsportal'], capture_output=True, text=True, timeout=3300)
         print(teraz.strftime('%H:%M'), 'OddsPortal:', (r.stdout or '')[-300:], (r.stderr or '')[-300:])
     except Exception as e: print('OddsPortal:', e)
     return True

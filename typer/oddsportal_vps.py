@@ -16,6 +16,7 @@ VENV = '/opt/typer/op'
 PY = os.path.join(VENV, 'bin', 'python')
 STAN = os.path.join(KAT, 'stan.json')
 LIMIT_S = 45 * 60
+CZAS_KROKU = 40 * 60          # wersja 87: w jednym kroku kolejne pary liga × sezon, aż minie 40 min
 # Ligi, w których archiwum Niespodzianek znajdowało najwięcej błędów polskich firm + kontrolnie duże ligi
 LIGI = ['football/romania/liga-2', 'football/czech-republic/division-2', 'football/indonesia/liga-1', 'football/saudi-arabia/saudi-professional-league',
         'football/jordan/premier-league', 'football/china/super-league', 'football/denmark/1st-division', 'football/poland/division-1',
@@ -70,8 +71,8 @@ def _instaluj(s):
 
 
 def _zbierz(liga, sezon, plik, max_strony=None):
-    cmd = [os.path.join(VENV, 'bin', 'oddsharvester'), 'historic', '-s', 'football', '-l', liga, '--season', sezon, '-m', '1x2',
-           '--headless', '--full-scrape', '--locale', 'pl-PL', '--timezone', 'Europe/Warsaw', '-c', '3', '-f', 'json', '-o', plik]
+    cmd = ['nice', '-n', '19', os.path.join(VENV, 'bin', 'oddsharvester'), 'historic', '-s', 'football', '-l', liga, '--season', sezon, '-m', '1x2',
+           '--headless', '--full-scrape', '--locale', 'pl-PL', '--timezone', 'Europe/Warsaw', '-c', '4', '-f', 'json', '-o', plik]
     if max_strony: cmd += ['--max-pages', str(max_strony)]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=LIMIT_S)
     return r.returncode, (r.stderr or r.stdout or '')[-600:]
@@ -104,14 +105,14 @@ def krok(V):
         s['rozpoznanie'] = dict(czas=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'), meczow=len(d), firmy=firmy.most_common(60), kod=kod, log=log[-300:])
         _wyslij(V, 'surowe/oddsportal/rozpoznanie.json', s['rozpoznanie'])
         _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s)
-        return
     firmy = [f for f, n in (s['rozpoznanie'].get('firmy') or [])]
     if len(firmy) < 3: return                                   # z polskiego IP też za mało firm – nie ma sensu zbierać
-    for liga in LIGI:
-        for sz in (SEZONY_ROK if any(x in liga for x in ROK_KALENDARZOWY) else SEZONY):
+    kolejka = [(liga, (SEZONY_ROK if any(x in liga for x in ROK_KALENDARZOWY) else SEZONY)[i]) for i in range(3) for liga in LIGI]   # najpierw ostatni sezon wszystkich lig
+    for liga, sz in kolejka:
+        if True:
             kl = f'{liga}|{sz}'
             if kl in s.get('zrobione', []): continue
-            if time.time() - t0 > 60: _zapisz_stan(s); return          # jedna para na wywołanie
+            if time.time() - t0 > CZAS_KROKU: _zapisz_stan(s); return
             plik = os.path.join(KAT, 'wynik.json')
             try: os.remove(plik)
             except Exception: pass
@@ -124,4 +125,3 @@ def krok(V):
             s.setdefault('wyniki', {})[kl] = dict(meczow=len(d), kod=kod)
             if not d: s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl}: {log[-200:]}']
             _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s)
-            return
