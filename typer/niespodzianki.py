@@ -150,7 +150,8 @@ def oferta_pl(dzien=None):
                 for nazwa, sel in m['r']:
                     if nazwa == 'Mecz': k = {s[0]: s[2] for s in sel if s[0] in ('1', 'X', '2')}; break
             if not k or not all(k.get(z) for z in ('1', 'X', '2')): continue
-            out[(buk, m['h'], m['a'], m['t'])] = dict(k, tur=m.get('tur'), czas=m.get('czas'), laczone=_laczone(m))
+            out[(buk, m['h'], m['a'], m['t'])] = dict(k, tur=m.get('tur'), czas=m.get('czas'), laczone=_laczone(m),
+                                                      eid=m.get('id') if buk == 'superbet' else None, czas_laczone=m.get('czas'))
     # STS, Betclic (i świeża Fortuna) z serwera – tylko mecze z listy Typera (kursy_vps.json), godziny listy są polskie
     try:
         kv = json.load(open(os.path.join(OUT, 'kursy_vps.json'))); lv = json.load(open(os.path.join(OUT, 'lista_vps.json')))
@@ -187,7 +188,8 @@ def oferta_superbet_na_zywo(oferta):
             n = str(o.get('name') or o.get('code') or '').upper(); c = K._cena(o)
             if n in ('1', 'X', '2') and c: k.setdefault(n, c)
         if len(k) == 3:
-            out[('superbet', h, a, t.strftime('%Y-%m-%d %H:%M'))] = dict(k, tur=e.get('tournamentName') or '', czas=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'))
+            out[('superbet', h, a, t.strftime('%Y-%m-%d %H:%M'))] = dict(k, tur=e.get('tournamentName') or '', czas=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'),
+                                                                     eid=e.get('eventId'))
     STAN['superbet_na_zywo'] = len(out)
     return out
 
@@ -200,12 +202,12 @@ def licz(teraz=None, oferta_sb=None):
     pl = oferta_pl(pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d'))
     if oferta_sb:                                   # świeży Superbet zastępuje poranny odczyt tego samego meczu
         nowe = oferta_superbet_na_zywo(oferta_sb)
-        stare_sb = {(k[3], k[1][:6].lower()) : k for k in pl if k[0] == 'superbet'}
+        stare_sb = {(k[3], k[1].lower(), k[2].lower()): k for k in pl if k[0] == 'superbet'}
         for k, v in nowe.items():
-            st = stare_sb.get((k[3], k[1][:6].lower()))
+            st = stare_sb.get((k[3], k[1].lower(), k[2].lower()))
             if st:
                 stary = pl.pop(st, None) or {}
-                if stary.get('laczone'): v = dict(v, laczone=stary['laczone'])     # rynki łączone z pliku (świeży Superbet ma tylko 1X2)
+                if stary.get('laczone'): v = dict(v, laczone=stary['laczone'], czas_laczone=stary.get('czas_laczone'))
             pl[k] = v
     pin = pinnacle.oferta('pilka'); STAN['pinnacle'] = len(pin)
     # kubełki po godzinie startu (wszystko w UTC)
@@ -248,7 +250,7 @@ def licz(teraz=None, oferta_sb=None):
                                              start=pd.Timestamp(start).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d %H:%M'),
                                              rozgrywki=str(k.get('tur') or ''), zaklad=z, opis=_opis(z, h, a), buk=buk, kurs=kurs,
                                              szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), przewaga=round(przew, 3),
-                                             pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas'), rynek='łączony'))
+                                             pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas_laczone') or k.get('czas'), rynek='łączony', eid=k.get('eid')))
             except Exception as e: _blad(f'łączone {h}: {e}')
         tur = str(k.get('tur') or ''); start_pl = pd.Timestamp(start).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d %H:%M')
         import re as _re
@@ -263,7 +265,7 @@ def licz(teraz=None, oferta_sb=None):
                                  zaklad=z, opis={'1': f'wygra {h}', 'X': 'remis', '2': f'wygra {a}'}[z], buk=buk,
                                  kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), przewaga=round(przew, 3),
                                  pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas'),
-                                 ocena=round(ocena, 3) if ocena is not None else None))
+                                 ocena=round(ocena, 3) if ocena is not None else None, eid=k.get('eid')))
     # jeden typ na mecz (najwyższa przewaga), najlepszy bukmacher
     najl = {}
     for x in sorted(typy, key=lambda x: -x['przewaga']):
@@ -271,8 +273,48 @@ def licz(teraz=None, oferta_sb=None):
         if kl not in najl and not any(v['start'] == x['start'] and K.podobne_w(x['gospodarz'], v['gospodarz']) >= 0.8 for v in najl.values()):
             najl[kl] = x
     wynik = sorted(najl.values(), key=lambda x: x['start'])
+    wynik = sprawdz_na_zywo(wynik)
+    for x in wynik:                       # godzina odczytu kursu po polsku (pliki i odczyty są w UTC)
+        try: x['odczyt_pl'] = pd.Timestamp(str(x.get('kurs_odczyt'))[:16]).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%H:%M')
+        except Exception: x['odczyt_pl'] = None
     STAN['typy'] = len(wynik)
     return wynik
+
+
+def sprawdz_na_zywo(typy):
+    """Wersja 77: każdy typ Superbetu sprawdzany na żywo w ofercie meczu tuż przed publikacją (kurs + przewaga liczone od nowa).
+    Typ bez aktualnego kursu albo z przewagą poniżej progu wypada. Fortuny nie da się sprawdzić z GitHuba – zostaje z godziną odczytu."""
+    import kursy_pl as K
+    ses, out = None, []
+    for x in typy:
+        if x.get('buk') != 'superbet':
+            out.append(x); continue
+        try:
+            ses = ses or K._sesja()
+            odds = K.rynki_meczu(ses, x.get('eid')) if x.get('eid') else []
+        except Exception as e: _blad(f"na żywo {x['mecz']}: {e}"); odds = []
+        akt = None
+        for o in odds:
+            c = K._cena(o); rn = str(o.get('marketName') or ''); nz = str(o.get('name') or '').strip()
+            if not c: continue
+            z = x['zaklad']
+            if z in ('1', 'X', '2') and rn == 'Mecz' and nz.upper() == z: akt = c
+            elif z in ('BTTS Tak', 'BTTS Nie') and rn == 'Obie drużyny strzelą' and nz.lower() == ('tak' if z == 'BTTS Tak' else 'nie'): akt = c
+            elif z == 'BTTS & o2.5' and rn == 'Obie drużyny strzelą gola & powyżej 2.5 gola' and nz.lower() == 'tak': akt = c
+            elif ' & ' in z and z[0] in '12X' and rn == f"Mecz & liczba goli ({z.split(' & ')[1][1:]})":
+                kto, ou = nz.split(' & ')[0].strip(), ('powyżej' if z.split(' & ')[1][0] == 'o' else 'poniżej')
+                st = 'X' if kto.lower() == 'remis' else '1' if K.podobne_w(kto, x['gospodarz']) >= 0.8 else '2' if K.podobne_w(kto, x['gosc']) >= 0.8 else None
+                if st == z[0] and ou in nz: akt = c
+            if akt: break
+        if not akt:
+            STAN['odrzucone_na_zywo'] = STAN.get('odrzucone_na_zywo', 0) + 1; continue
+        przew = akt * x['szansa'] - 1
+        prog = PRZEWAGA_MIN if x.get('rynek') != 'łączony' else 0.20
+        if x.get('rynek') != 'łączony' and (x.get('ocena') or 0) >= 0.6: prog = 0.10
+        if przew < prog:
+            STAN['odrzucone_na_zywo'] = STAN.get('odrzucone_na_zywo', 0) + 1; continue
+        out.append(dict(x, kurs=float(akt), przewaga=round(przew, 3), kurs_odczyt=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'), sprawdzony=True))
+    return out
 
 
 def zapisz(typy):

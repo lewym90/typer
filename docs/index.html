@@ -399,7 +399,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 76;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 77;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1805,7 +1805,7 @@ function widokNiesp(){
       <div class="typbox"><div class="gl"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="lab">Niespodzianka</span><div class="zak">${esc(x.opis)}${kupBtn({event_id: 'n_' + x.mecz + x.start, mecz: x.mecz, zaklad: x.opis, szansa: x.szansa})}</div></div>
       <div class="pc">${num(x.kurs)}<small>${esc(BUKN[x.buk] || x.buk)}</small></div></div>
       <div class="meta2"><span>Szansa <b>${pct(x.szansa)}</b> · uczciwy kurs <b>${num(x.kurs_uczciwy)}</b></span><span>Graj od <b>${num(x.kurs_uczciwy * 1.15)}</b></span></div></div>
-      <p class="note">Kurs ${esc(BUKN[x.buk] || x.buk)} o ${Math.round(x.przewaga * 100)}% wyższy niż uczciwy${x.ocena != null ? ` · model: ${pct(x.ocena)} szans, że to prawdziwy błąd bukmachera` : ''}${x.kurs_odczyt ? ` · odczyt ${esc(String(x.kurs_odczyt).slice(11, 16))} UTC` : ''}. Sprawdź kurs u bukmachera – jeśli spadł poniżej „graj od”, odpuść.</p></article>`;
+      <p class="note">Kurs ${esc(BUKN[x.buk] || x.buk)} o ${Math.round(x.przewaga * 100)}% wyższy niż uczciwy${x.ocena != null ? ` · model: ${pct(x.ocena)} szans, że to prawdziwy błąd bukmachera` : ''}${x.sprawdzony ? ` · kurs sprawdzony na żywo o ${esc(x.odczyt_pl || '')}` : x.odczyt_pl ? ` · kurs z odczytu o ${esc(x.odczyt_pl)} – mógł się zmienić` : ''}. Sprawdź kurs u bukmachera – jeśli spadł poniżej „graj od”, odpuść.</p></article>`;
   }
   const H = N.historia || [];
   if(H.length) h += `<section class="sekcja"><h2 style="margin-top:0">Ostatnie rozliczone</h2>` + H.slice(0, 25).map(x => `<div class="row3"><span>${x.trafiony ? '✅' : '❌'} ${esc(x.mecz)} · ${esc(x.opis)}</span><span class="r">${num(x.kurs)} · ${esc(x.wynik || '')}</span></div>`).join('') + `</section>`;
