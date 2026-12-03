@@ -395,11 +395,11 @@ async function laduj(){
   if (osadz){ const d = JSON.parse(osadz); Object.assign(S, d); S.demo = !!d.demo; return; }
   const get = async f => { const r = await fetch('data/' + f + '?t=' + Date.now()); if(!r.ok) throw new Error(f); return r.json(); };
   const [a, b, c, k, st, inn, gl, zd] = await Promise.allSettled([get('dzis.json'), get('modele.json'), get('dziennik.json'), get('kalibracja.json'), get('status.json'), get('inne.json'), get('glowne.json'), get('zdrowie.json')]);
-  S.zdrowie = zd.value || null; CEN = await g2('centrum.json');
+  S.zdrowie = zd.value || null; CEN = await g2('centrum.json'); S.niesp = await g2('niespodzianki.json');
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 71;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 72;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -937,19 +937,16 @@ function kartaTypu(sp, m, nr){
   const kiedy = (pil ? '' : (m.dzien + ' ')) + m.godzina;
   const A = pil ? plN(m.gospodarz) : m.a, B = pil ? plN(m.gosc) : m.b;
   const tt = pil ? t : Object.assign({}, t);
-  let h = `<article class="bet${werdyktKarty(m) === 'odradza' ? ' odr' : ''}">${naglowekKarty(sp, gdzie, kiedy, A, B)}${typBox(tt, nr, pm)}${chipyTypu(sp, m, t)}${S.tab === 'mecz' ? '' : `<button class="otw" data-mecz="${sp}|${esc(m.event_id)}">Otwórz analizę meczu ›</button>`}`;
+  let h = `<article class="bet">${naglowekKarty(sp, gdzie, kiedy, A, B)}${typBox(tt, nr, pm)}${chipyTypu(sp, m, t)}${S.tab === 'mecz' ? '' : `<button class="otw" data-mecz="${sp}|${esc(m.event_id)}">Otwórz analizę meczu ›</button>`}`;
   if(m.alarm) h += kartaAlarmu({sp, m, a: m.alarm});   // wersja 51
-  { const ai = ((m.raport || {}).ai) || {};   // wersja 54: jedna szansa po analizie (drogi do porażki zważone), ryzyko tylko gdy obniżyło werdykt
-    if(ai.szansa_koncowa != null) h += `<p class="note">🧠 Po analizie AI: <b>${pct(ai.szansa_koncowa)}</b>${ai.szansa_rynek ? ` · z kursów ${pct(ai.szansa_rynek)}` : ''}</p>`;
-    const dr = (ai.drogi || []).filter(x => (x.procent || 0) >= 15);
-    if(ai.werdykt === 'ryzyko' && dr.length) h += `<div class="flag" style="white-space:normal">⚠️ Główne ryzyko (ok. ${dr[0].procent}%): ${esc(dr[0].jak)}</div>`;
-    const cz = ai.czlowiek || {}; if(cz.a || cz.b) h += `<p class="note">👤 ${esc([cz.a, cz.b].filter(Boolean).join(' · '))}</p>`; }
+  // wersja 72: ostrzeżenia AI zdjęte z karty – test na 427 rozliczonych typach: typy z „ryzykiem” AI weszły w 86%, z „zgodą” w 85%,
+  //   bez AI w 80% (szansa z kursów 77%). Ostrzeżenia nie przewidywały porażek, więc procent na karcie jest jedyną liczbą do decyzji.
   if(m.nizsza_pewnosc) h += `<span class="flag">Poniżej 70% – dobrany, żeby było 5 typów; liczony w dzienniku osobno</span>`;
   if(m.rynek_pl) h += `<span class="flag" style="color:var(--muted)">KSW: szanse z kursów polskich bukmacherów (mniej pewne niż Pinnacle)</span>`;
-  h += ksiazka(t) + aiSkrot(m);
+  h += ksiazka(t);
   h += `<div>${wierszPoziomu(m.lepszy_kurs, 'Wyższy kurs', pil ? m : pm)}${wierszPoziomu(m.ryzykowny, 'Ryzykowny', pil ? m : pm)}</div>`;
   const szcz = (pil ? obrazMeczu(m) + przedmeczoweHTML(m.przedmeczowe, m) + kafelkiWynikow(m.wyniki) : szczegolyInne(m, sp)) + wynikKarty(sp, m);
-  h += `<details class="rap"${nr ? '' : ' open'}><summary>Pełna analiza i raport AI</summary><div style="display:flex;flex-direction:column;gap:14px;padding:10px 0 12px">${aiPelny(m, sp)}${szcz}</div></details>`;
+  h += `<details class="rap"${nr ? '' : ' open'}><summary>Szczegóły meczu (składy, statystyki, opis AI)</summary><div style="display:flex;flex-direction:column;gap:14px;padding:10px 0 12px">${aiPelny(m, sp)}${szcz}</div></details>`;
   return h + `</article>`;
 }
 function kartaPewnaPilka(t, nr){ return kartaTypu('pilka', t, nr); }
@@ -1791,8 +1788,27 @@ function sekRaport(){ const r = (CEN || {}).raport; return r && r.tekst ? `<div 
 function widokPulpit(){ const m = {hero:sekHero, moduly:sekModuly, alerty:sekAlerty, live:sekLive, dziennik:sekDziennik, kondycja:sekKondycja, raport:sekRaport}; return kolPulpitu().map(k => m[k]()).join(''); }
 
 /* ---------- Typy i Analiza ---------- */
-function widokTypy(){ const t = S.tab === 'value' ? 'value' : 'pewne';
-  return `<div class="seg"><button data-go="pewne" class="${t === 'pewne' ? 'on' : ''}">Pewne</button><button data-go="value" class="${t === 'value' ? 'on' : ''}">Value</button></div>` + (t === 'pewne' ? widokPewne() : widokValue()); }
+function widokTypy(){ const t = S.tab === 'value' ? 'value' : S.tab === 'niesp' ? 'niesp' : 'pewne';
+  return `<div class="seg" style="grid-template-columns:1fr 1fr 1fr"><button data-go="pewne" class="${t === 'pewne' ? 'on' : ''}">Pewne</button><button data-go="value" class="${t === 'value' ? 'on' : ''}">Value</button><button data-go="niesp" class="${t === 'niesp' ? 'on' : ''}">Niespodzianki</button></div>` + (t === 'pewne' ? widokPewne() : t === 'value' ? widokValue() : widokNiesp()); }
+/* wersja 72: Niespodzianki – kursy 4–15, polski bukmacher min. 15% ponad uczciwy kurs Pinnacle (niespodzianki.py) */
+function widokNiesp(){
+  const N = S.niesp || {}, T = N.typy || [], dz = N.dziennik || {};
+  const BUKN = {fortuna:'Fortuna', superbet:'Superbet'};
+  let h = `<p class="lead">Wysokie kursy na niespodziankę, które polski bukmacher wycenił za wysoko – min. 15% ponad uczciwy kurs z Pinnacle. Wchodzi mniej więcej co 4.–5. typ, ale kurs to zwykle 5–10, więc na dłuższą metę zarabia. <b>Graj od razu</b> – do meczu bukmacherzy obcinają te kursy średnio o 14%.</p>`;
+  h += `<div class="row3"><span>Test na archiwum (62 dni, 298 typów)</span><span class="r">weszło 23% · średni kurs 7 · zysk +42%</span></div>`;
+  if(dz.n) h += `<div class="row3"><span>Od włączenia w aplikacji · ${dz.n} rozliczonych</span><span class="r">weszło ${dz.weszlo} · ROI ${sgn(dz.roi)} · ${num(dz.wynik_10zl)} zł przy 10 zł</span></div>`;
+  if(!T.length) h += `<div class="empty">Teraz brak niespodzianek. Najwięcej pojawia się przed południem, gdy serwer pobierze całą ofertę Superbetu i Fortuny${N.czas ? ` (ostatnie sprawdzenie ${esc(N.czas.slice(11))})` : ''}.</div>`;
+  for(const x of T){
+    h += `<article class="bet"><div class="top"><span>${DOT('pilka')}Piłka · ${esc(x.rozgrywki && !/^\d+$/.test(x.rozgrywki) ? x.rozgrywki : 'mecz')}</span><b>${esc(x.start.slice(11))}</b></div><h3 class="match">${esc(x.gospodarz)}<span>${esc(x.gosc)}</span></h3>
+      <div class="typbox"><div class="gl"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="lab">Niespodzianka</span><div class="zak">${esc(x.opis)}${kupBtn({event_id: 'n_' + x.mecz + x.start, mecz: x.mecz, zaklad: x.opis, szansa: x.szansa})}</div></div>
+      <div class="pc">${num(x.kurs)}<small>${esc(BUKN[x.buk] || x.buk)}</small></div></div>
+      <div class="meta2"><span>Szansa <b>${pct(x.szansa)}</b> · uczciwy kurs <b>${num(x.kurs_uczciwy)}</b></span><span>Graj od <b>${num(x.kurs_uczciwy * 1.15)}</b></span></div></div>
+      <p class="note">Kurs ${esc(BUKN[x.buk] || x.buk)} o ${Math.round(x.przewaga * 100)}% wyższy niż uczciwy${x.kurs_odczyt ? ` · odczyt ${esc(String(x.kurs_odczyt).slice(11, 16))} UTC` : ''}. Sprawdź kurs u bukmachera – jeśli spadł poniżej „graj od”, odpuść.</p></article>`;
+  }
+  const H = N.historia || [];
+  if(H.length) h += `<section class="sekcja"><h2 style="margin-top:0">Ostatnie rozliczone</h2>` + H.slice(0, 25).map(x => `<div class="row3"><span>${x.trafiony ? '✅' : '❌'} ${esc(x.mecz)} · ${esc(x.opis)}</span><span class="r">${num(x.kurs)} · ${esc(x.wynik || '')}</span></div>`).join('') + `</section>`;
+  return h;
+}
 function widokAnaliza(){
   const sp = store.get('anSp', 'pilka'); const dz = meczeSportu(sp).slice(0, 12);
   let h = `<div class="seg2">${SPORTY.map(([k, , n]) => `<button data-set="anSp:${k}" class="${k === sp ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
@@ -1809,8 +1825,8 @@ const inic = n => esc(String(n || '?').split(/\s+/).filter(Boolean).map(x => x[0
 function jakoscDanych(m, sp){ const pro = proKarty(m), au = pro && pro.audyt; const r = m.raport || {}, ai = aiKarty(m);
   if(au) return au.jakosc; let n = 0; if(sp === 'pilka' ? (r.braki || m.przedmeczowe) : (m.naglowki && (m.naglowki.a || []).length)) n++; if(ai) n++; if(m.zrodlo && /pinnacle|betfair/i.test(m.zrodlo)) n++; return n >= 3 ? 'dobra' : n === 2 ? 'srednia' : 'niska'; }
 function ryzykoTypu(p){ return p >= .75 ? ['d', 'Ryzyko niższe'] : p >= .6 ? ['s', 'Ryzyko średnie'] : ['n', 'Ryzyko wysokie']; }
-function chipyTypu(sp, m, t){ const j = jakoscDanych(m, sp), r = ryzykoTypu(t.szansa), mk = 1 / t.szansa;
-  return `<div><span class="chipr ${r[0]}">${r[1]}</span><span class="chipr ${j === 'dobra' ? 'd' : j === 'srednia' ? 's' : 'n'}">Dane: ${({dobra:'dobre', srednia:'średnie', niska:'słabe'})[j]}</span><span class="chipr">Min. kurs ${num(mk)}</span></div>`; }
+function chipyTypu(sp, m, t){ const mk = 1 / t.szansa;   // wersja 72: bez etykiet „ryzyko/dane” – liczy się tylko procent
+  return ''; }
 function wykresKursu(e){ if(!e || e.p.length < 2) return '<p class="note">Wykres pojawi się po drugim odczycie kursu.</p>';
   const v = e.p.map(p => Math.max(...Object.values(p[1]))), lo = Math.min(...v), hi = Math.max(...v), W = 320, H = 58, x = i => 4 + i * (W - 8) / (v.length - 1), y = a => hi === lo ? H / 2 : H - 6 - (a - lo) * (H - 12) / (hi - lo);
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ruch najlepszego kursu"><polyline fill="none" stroke="#F2B544" stroke-width="2.5" points="${v.map((a, i) => x(i).toFixed(1) + ',' + y(a).toFixed(1)).join(' ')}"/></svg><div class="top"><span>${esc(e.p[0][0])}: ${num(v[0])}</span><span>teraz: <b>${num(v[v.length - 1])}</b></span></div>`; }
@@ -1971,14 +1987,14 @@ document.addEventListener('change', e => { const t = e.target;
 document.addEventListener('input', e => { if(e.target.id === 'ludzieQ'){ store.set('ludzieQ', e.target.value); const pos = e.target.selectionStart; renderuj(); const q = $('#ludzieQ'); if(q){ q.focus(); q.setSelectionRange(pos, pos); } } if(e.target.id === 'szukQ') $('#szukW').innerHTML = szukajWynik(e.target.value); });
 function podepnijUst(){ const b = $('#kodB'); if(b) b.onclick = async () => { try{ await przywroc($('#kodP').value.trim()); b.textContent = 'Przywrócono'; renderuj(); }catch(e){ b.textContent = 'Nie znalazłem kopii'; } }; }
 function renderuj(){
-  const WID = {pulpit:widokPulpit, pewne:widokTypy, value:widokTypy, typy:widokTypy, analiza:widokAnaliza, kupon:widokKuponTab, dziennik:widokDziennikTab, live:widokLive, sporty:widokSporty, mecz:widokKartyMeczu};
+  const WID = {pulpit:widokPulpit, pewne:widokTypy, value:widokTypy, niesp:widokTypy, typy:widokTypy, analiza:widokAnaliza, kupon:widokKuponTab, dziennik:widokDziennikTab, live:widokLive, sporty:widokSporty, mecz:widokKartyMeczu};
   if(!WID[S.tab]) S.tab = 'pulpit'; if(S.tab === 'typy') S.tab = 'pewne';
   S.walkiF = S.tab === 'sporty' ? store.get('walkiF', null) : null;
   const pz = window.scrollY, odsw = S._odsw; S._odsw = false;
   const v = WID[S.tab]();
   if(S.tab === 'live' || S.tab === 'pulpit'){ if(!LIVE.timer) startLive(); } else stopLive();
   $('#view').innerHTML = (['live','pulpit','mecz'].includes(S.tab) ? '' : bannerZdrowia()) + v;
-  const NAV = {pewne:'typy', value:'typy', live:'pulpit', sporty:'pulpit', mecz:'pulpit'}[S.tab] || S.tab;
+  const NAV = {pewne:'typy', value:'typy', niesp:'typy', live:'pulpit', sporty:'pulpit', mecz:'pulpit'}[S.tab] || S.tab;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === NAV));
   podepnijAnalize(); podepnijKupon(); odswiezKupon();
   if($('#alKr')) $('#alKr').hidden = !alarmy().length;
@@ -1989,7 +2005,7 @@ function renderuj(){
   }
   window.scrollTo(0, odsw ? pz : 0);
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab === 'typy' ? (S.tab === 'value' ? 'value' : 'pewne') : b.dataset.tab; store.set('tab', S.tab); renderuj(); });
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab === 'typy' ? (['value', 'niesp'].includes(S.tab) ? S.tab : 'pewne') : b.dataset.tab; store.set('tab', S.tab); renderuj(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-set]'); if(!b) return;
   const i = b.dataset.set.indexOf(':'), k = b.dataset.set.slice(0, i), v = b.dataset.set.slice(i + 1);
   store.set(k, v || null); if(k === 'liveSp'){ stopLive(); LIVE2.czas = null; } renderuj(); });

@@ -1,0 +1,183 @@
+"""Wersja 72 – NIESPODZIANKI: wysokie kursy (4–15) na zwycięzcę / remis, gdy polski bukmacher wycenia outsidera
+o min. 15% wyżej niż uczciwy kurs Pinnacle (najostrzejszy rynek świata).
+
+Skąd ta reguła (archiwum Typera 2.10–3.12.2026: 62 dni, 908 tys. kursów Fortuny i Superbetu z wynikami, dopasowane do Pinnacle):
+  kurs 4–15, przewaga ≥15%: 298 typów, weszło 70 (23%), średni kurs ok. 7, zysk +42% na kursie porannym
+  (90% przedział ufności ok. +15…+66%), obie połowy okresu na plusie (+26% i +49%).
+  Do meczu bukmacherzy obcinają te kursy średnio o 14% – na kursie tuż przed meczem zysk spada do ok. +19%. Grać od razu.
+Sprawdzone i odrzucone (10 sezonów × 20 lig, 73 tys. meczów, uczenie 2015–2022, test 2022–2026): forma, zmęczenie faworyta,
+końcówka sezonu, ruch kursu, model uczony na niespodziankach – w teście nie dawały zysku (patrz centrum/METODOLOGIA).
+Przy samych kursach Pinnacle outsiderzy 8–15 tracą ok. 25%; zysk bierze się wyłącznie z błędów wyceny polskich firm.
+"""
+import os, json, gzip, glob, datetime as dt
+import pandas as pd
+
+OUT = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data')
+KAT_K = os.path.join(OUT, 'archiwum', 'kursy')
+PLIK = os.path.join(OUT, 'typy_niespodzianki.csv')
+KURS_MIN, KURS_MAX, PRZEWAGA_MIN, PRZEWAGA_MAX = 4.0, 15.0, 0.15, 1.0
+DOPASOWANIE_MIN = 1.8           # suma podobieństwa nazw (gospodarz + gość), jak w teście
+ZAKAZANE = ('esport', 'cyber', 'futsal', 'e-football', 'efootball', '2x4 min', 'ebasketball', 'volta', 'virtual')
+STAN = dict(ofert=0, pinnacle=0, dopasowane=0, typy=0, bledy=[])
+
+
+def _blad(t): STAN['bledy'].append(str(t)[:160])
+
+
+def _czas(s):
+    try: return dt.datetime.strptime(str(s)[:16], '%Y-%m-%d %H:%M')
+    except Exception: return None
+
+
+def oferta_pl(dzien=None):
+    """Najnowsze kursy 1X2 Fortuny i Superbetu na dziś (pliki z serwera w archiwum/kursy). {(buk, h, a, start): {'1','X','2'}}."""
+    dzien = dzien or pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d')
+    out = {}
+    for p in sorted(glob.glob(os.path.join(KAT_K, f'{dzien}_*.json.gz')), key=os.path.getmtime):
+        if p.endswith('_zamk.json.gz'): continue
+        try: d = json.load(gzip.open(p))
+        except Exception as e: _blad(f'{os.path.basename(p)}: {e}'); continue
+        buk = d.get('buk') or 'fortuna'
+        for m in d.get('mecze') or []:
+            if m.get('sp') != 'pilka': continue
+            txt = f"{m.get('tur', '')} {m.get('h', '')} {m.get('a', '')}".lower()
+            if any(z in txt for z in ZAKAZANE) or '(' in str(m.get('h', '')) and ')' in str(m.get('h', '')) and 'esport' in txt: continue
+            k = None
+            if isinstance(m.get('k'), dict): k = {z: m['k'].get(z) for z in ('1', 'X', '2')}
+            elif m.get('r'):
+                for nazwa, sel in m['r']:
+                    if nazwa == 'Mecz': k = {s[0]: s[2] for s in sel if s[0] in ('1', 'X', '2')}; break
+            if not k or not all(k.get(z) for z in ('1', 'X', '2')): continue
+            out[(buk, m['h'], m['a'], m['t'])] = dict(k, tur=m.get('tur'), czas=m.get('czas'))
+    STAN['ofert'] = len(out)
+    return out
+
+
+def licz(teraz=None):
+    """Lista niespodzianek na dziś (od teraz do końca doby) – dopasowanie do bieżącej oferty Pinnacle."""
+    import pinnacle, kursy_pl as K
+    teraz = teraz or pd.Timestamp.now(tz='UTC').tz_localize(None).to_pydatetime()     # godziny w plikach ofert są w UTC
+    pl = oferta_pl(pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d'))
+    pin = pinnacle.oferta('pilka'); STAN['pinnacle'] = len(pin)
+    # kubełki po godzinie startu (wszystko w UTC)
+    wawa = lambda t: pd.Timestamp(t).tz_convert('UTC').tz_localize(None).to_pydatetime() if pd.Timestamp(t).tzinfo else t
+    kub = {}
+    for h, a, t, r in pin:
+        ml = r.get('ml|0') or {}
+        if not all(ml.get(z) for z in ('home', 'draw', 'away')): continue
+        tw = wawa(t); kub.setdefault(tw.strftime('%Y-%m-%d %H'), []).append((h, a, tw, ml))
+    typy = []
+    for (buk, h, a, start), k in pl.items():
+        t = _czas(start)
+        if not t or t < teraz + dt.timedelta(minutes=10): continue
+        naj = None
+        for dh in (-3, -2, -1, 0, 1):
+            for ph, pa, pt, ml in kub.get((t + dt.timedelta(hours=dh)).strftime('%Y-%m-%d %H'), []):
+                rozn = (t - pt).total_seconds() / 60
+                if not (-30 <= rozn <= 170): continue
+                s1 = K.podobne_w(h, ph)
+                if s1 < 0.55: continue
+                s = s1 + K.podobne_w(a, pa)
+                if s >= DOPASOWANIE_MIN and (naj is None or s > naj[0]): naj = (s, ph, pa, ml)
+        if not naj: continue
+        STAN['dopasowane'] += 1
+        ml = naj[3]; inv = {z: 1 / ml[x] for z, x in (('1', 'home'), ('X', 'draw'), ('2', 'away'))}; S = sum(inv.values())
+        for z in ('1', 'X', '2'):
+            p = inv[z] / S; kurs = float(k[z]); przew = kurs * p - 1
+            if KURS_MIN <= kurs <= KURS_MAX and PRZEWAGA_MIN <= przew < PRZEWAGA_MAX:
+                typy.append(dict(mecz=f'{h} – {a}', gospodarz=h, gosc=a, start_utc=start,
+                                 start=pd.Timestamp(start).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), rozgrywki=str(k.get('tur') or ''),
+                                 zaklad=z, opis={'1': f'wygra {h}', 'X': 'remis', '2': f'wygra {a}'}[z], buk=buk,
+                                 kurs=kurs, szansa=round(p, 4), kurs_uczciwy=round(1 / p, 2), przewaga=round(przew, 3),
+                                 pinnacle=f'{naj[1]} – {naj[2]}', dopasowanie=round(naj[0], 2), kurs_odczyt=k.get('czas')))
+    # jeden typ na mecz (najwyższa przewaga), najlepszy bukmacher
+    najl = {}
+    for x in sorted(typy, key=lambda x: -x['przewaga']):
+        kl = (x['start'], round(x['szansa'], 2), x['zaklad'])
+        if kl not in najl and not any(v['start'] == x['start'] and K.podobne_w(x['gospodarz'], v['gospodarz']) >= 0.8 for v in najl.values()):
+            najl[kl] = x
+    wynik = sorted(najl.values(), key=lambda x: x['start'])
+    STAN['typy'] = len(wynik)
+    return wynik
+
+
+def zapisz(typy):
+    """Dziennik (pierwszy kurs typu zostaje – tak jak przy Value). Zwraca nowe typy (do powiadomienia)."""
+    try: d = pd.read_csv(PLIK, dtype=str)
+    except FileNotFoundError: d = pd.DataFrame()
+    stare = set(zip(d.get('mecz', []), d.get('start', []), d.get('zaklad', []))) if len(d) else set()
+    teraz = pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M')
+    nowe = [dict(x, data_zapisu=teraz) for x in typy if (x['mecz'], x['start'], x['zaklad']) not in stare]
+    if nowe:
+        pd.concat([d, pd.DataFrame(nowe)], ignore_index=True).to_csv(PLIK, index=False)
+    return nowe
+
+
+def rozlicz():
+    """Wyniki z darmowych źródeł programu (FotMob / Flashscore – archiwum.wynik_meczu)."""
+    try: d = pd.read_csv(PLIK, dtype=str)
+    except FileNotFoundError: return None
+    if not len(d): return None
+    import archiwum
+    teraz = pd.Timestamp.now(tz='Europe/Warsaw').tz_localize(None)
+    for c in ('wynik', 'trafiony', 'zysk'):
+        if c not in d: d[c] = None
+    zm = 0
+    for i, r in d.iterrows():
+        if isinstance(r.get('wynik'), str) and r['wynik']: continue
+        st = pd.Timestamp(r['start'])
+        if st > teraz - pd.Timedelta(hours=2.5) or st < teraz - pd.Timedelta(days=6): continue
+        try: w = archiwum.wynik_meczu(r['gospodarz'], r['gosc'], st)
+        except Exception as e: _blad(f"wynik {r['mecz']}: {e}"); w = None
+        if not w or None in w[:2]: continue
+        hg, ag = int(w[0]), int(w[1]); z = r['zaklad']
+        traf = (hg > ag) if z == '1' else (hg < ag) if z == '2' else (hg == ag)
+        d.loc[i, 'wynik'] = f'{hg}:{ag}'; d.loc[i, 'trafiony'] = int(traf)
+        d.loc[i, 'zysk'] = round(float(r['kurs']) - 1, 3) if traf else -1.0; zm += 1
+    if zm: d.to_csv(PLIK, index=False)
+    return d
+
+
+def podsumowanie():
+    try: d = pd.read_csv(PLIK)
+    except FileNotFoundError: return dict(n=0)
+    r = d[d.trafiony.notna()] if 'trafiony' in d else d.iloc[:0]
+    if not len(r): return dict(n=0, czeka=len(d))
+    return dict(n=int(len(r)), weszlo=int(r.trafiony.sum()), roi=round(float(r.zysk.mean()), 4),
+                wynik_10zl=round(float(r.zysk.sum()) * 10, 2), sredni_kurs=round(float(r.kurs.mean()), 2), czeka=int(d.trafiony.isna().sum()))
+
+
+def main(wyslij=True):
+    """Liczenie + dziennik + rozliczenie + powiadomienie o nowych typach; wynik do docs/data/niespodzianki.json."""
+    try: typy = licz()
+    except Exception as e: _blad(f'licz: {type(e).__name__}: {e}'); typy = []
+    nowe = zapisz(typy) if typy else []
+    try: rozlicz()
+    except Exception as e: _blad(f'rozlicz: {e}')
+    hist = []
+    try:
+        d = pd.read_csv(PLIK)
+        if 'trafiony' in d:
+            h = d[d.trafiony.notna()].sort_values('start', ascending=False).head(40)
+            hist = json.loads(h[['mecz', 'start', 'opis', 'kurs', 'buk', 'wynik', 'trafiony']].to_json(orient='records', force_ascii=False))
+    except Exception: pass
+    json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, historia=hist,
+                   dziennik=podsumowanie(), stan=STAN, zasada=dict(kurs_min=KURS_MIN, kurs_max=KURS_MAX, przewaga_min=PRZEWAGA_MIN)),
+              open(os.path.join(OUT, 'niespodzianki.json'), 'w'), ensure_ascii=False, indent=1)
+    if wyslij and nowe:
+        try:
+            import powiadomienia as tg
+            if tg.alert_dozwolony('niespodzianki'):
+                L = ['💥 <b>Niespodzianki</b> – polski kurs min. 15% wyżej niż uczciwy (graj od razu, do meczu kursy zwykle spadają):']
+                for x in nowe[:8]:
+                    L.append(f"• {x['start'][11:16]} {tg.esc(x['mecz'])}: <b>{tg.esc(x['opis'])}</b> @ {x['kurs']:.2f} ({tg.esc(x['buk'])}), "
+                             f"szansa {round(x['szansa'] * 100)}%, uczciwy {x['kurs_uczciwy']:.2f}")
+                tg.wyslij('\n'.join(L))
+        except Exception as e: _blad(f'telegram: {e}')
+    return typy
+
+
+if __name__ == '__main__':
+    import sys; sys.path.insert(0, os.path.dirname(__file__))
+    t = main(wyslij=False); print(len(t), STAN)
+    for x in t[:15]: print(x['start'], x['mecz'], x['opis'], x['kurs'], x['buk'], x['szansa'], x['przewaga'], x['pinnacle'])

@@ -506,6 +506,10 @@ def main():
         import value_pl
         DIAG['value'] = value_pl.licz(kursy, _kursy_vps())
     except Exception as e: DIAG['bledy'].append(f'Value: {type(e).__name__}: {str(e)[:150]}')
+    try:                            # wersja 72: Niespodzianki – kursy 4–15 min. 15% ponad uczciwy kurs Pinnacle (cała oferta PL)
+        import niespodzianki
+        niespodzianki.main(); DIAG['niespodzianki'] = dict(niespodzianki.STAN)
+    except Exception as e: DIAG['bledy'].append(f'Niespodzianki: {type(e).__name__}: {str(e)[:150]}')
     try:                            # dzienniki: najlepszy polski kurs z rana i ostatni przed meczem (CLV) – wersja 33
         import dziennik_kursy
         DIAG['dziennik_kursy'] = dziennik_kursy.aktualizuj(OUT)
