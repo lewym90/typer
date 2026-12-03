@@ -311,6 +311,10 @@ _modele = {}
 _proby = {}             # ponowienia po błędzie 503 (przeciążenie)
 PLIK_LIMITOW = os.path.join(_KAT, 'ai_limity.json')
 _chwilowo = {}          # model -> czas, do kiedy omijać go w tym uruchomieniu (limit na minutę)
+# Wersja 71: Google przeciążony (503 / brak odpowiedzi) – nie męczymy całej kaskady przy każdym meczu.
+# 2 kolejne nieudane pytania z powodu przeciążenia → przerwa 10 min; w GitHubie AI ma łącznie najwyżej 12 min na uruchomienie.
+_PRZECIAZENIE = {'porazki': 0, 'do': 0.0, 'czas': 0.0}
+CZAS_AI_GITHUB = 12 * 60
 
 def _dzien_google():
     """Dzienne limity darmowego planu odnawiają się o północy czasu pacyficznego."""
@@ -373,6 +377,14 @@ def _opoznienie_429(r):
 def _pytaj(tekst, temperatura=0.2, maks=12000, jako_json=False, timeout=150):
     """(tekst, model) albo (None, None). Idzie modelami od najmocniejszego; wyczerpany limit to normalny stan, nie awaria."""
     if _BLOK_RUN['stop'] or not KLUCZ: return None, None
+    if time.time() < _PRZECIAZENIE['do']: STAN['przeciazenie'] = True; return None, None
+    if os.environ.get('GITHUB_ACTIONS') and _PRZECIAZENIE['czas'] > CZAS_AI_GITHUB: STAN['przeciazenie'] = True; return None, None
+    t0 = time.time()
+    try: return _pytaj_kaskada(tekst, temperatura, maks, jako_json, timeout)
+    finally: _PRZECIAZENIE['czas'] += time.time() - t0
+
+def _pytaj_kaskada(tekst, temperatura, maks, jako_json, timeout):
+    przec = False
     cfg = {'temperature': temperatura, 'maxOutputTokens': maks}
     if jako_json: cfg['responseMimeType'] = 'application/json'
     body = {'contents': [{'parts': [{'text': tekst}]}], 'generationConfig': cfg}
@@ -381,7 +393,10 @@ def _pytaj(tekst, temperatura=0.2, maks=12000, jako_json=False, timeout=150):
             try:
                 STAN['zapytania'] += 1; _licznik(1)
                 r = requests.post(URL.format(m=m), json=body, timeout=timeout, headers={'x-goog-api-key': KLUCZ})
-            except Exception as e: _blad(f'{m}: {e}'); break
+            except Exception as e:
+                _blad(f'{m}: {e}')
+                if isinstance(e, requests.exceptions.Timeout): przec = True; _chwilowo[m] = time.time() + 300
+                break
             if r.status_code in (401, 402):            # zły klucz albo projekt rozliczeniowy bez środków – inny model nic nie da
                 _licznik(-1); _blad(f'{m}: HTTP {r.status_code} {re.sub(chr(10), " ", r.text)[:200]}'); ustaw_blokade(r.status_code, r.text)
                 return None, None
@@ -391,7 +406,7 @@ def _pytaj(tekst, temperatura=0.2, maks=12000, jako_json=False, timeout=150):
                 txt = ''.join(p.get('text', '') for p in (c.get('content') or {}).get('parts', []))
                 if not txt.strip(): _blad(f'{m}: pusta odpowiedź ({c.get("finishReason")})'); break
                 d = _limity(); d['udane'][m] = d['udane'].get(m, 0) + 1; _zapisz_limity(d)
-                STAN['model'] = m; time.sleep(1)
+                STAN['model'] = m; time.sleep(1); _PRZECIAZENIE['porazki'] = 0
                 return txt, m
             if r.status_code == 429:
                 _licznik(-1); dzienny, sek = _opoznienie_429(r)
@@ -401,9 +416,16 @@ def _pytaj(tekst, temperatura=0.2, maks=12000, jako_json=False, timeout=150):
             if r.status_code == 400: _blad(f'{m}: HTTP 400 {re.sub(chr(10), " ", r.text)[:160]}'); break
             if r.status_code in (403, 404): _licznik(-1); _oznacz_wyczerpany(m, f'niedostępny (HTTP {r.status_code})'); break
             _blad(f'{m}: HTTP {r.status_code} {re.sub(chr(10), " ", r.text)[:200]}')
-            if r.status_code in (500, 503) and proba < 1: time.sleep(15); continue
+            if r.status_code in (500, 503):
+                przec = True
+                if proba < 1: time.sleep(15); continue
+                _chwilowo[m] = time.time() + 300
             break
-    if not dostepne_modele(): STAN['limit_dzienny'] = True
+    if przec:
+        _PRZECIAZENIE['porazki'] += 1
+        if _PRZECIAZENIE['porazki'] >= 2: _PRZECIAZENIE['do'] = time.time() + 600; _PRZECIAZENIE['porazki'] = 0; STAN['przeciazenie'] = True
+    wyc = _limity()['wyczerpane']
+    if not [m for m in modele() if m not in wyc]: STAN['limit_dzienny'] = True   # tylko prawdziwy limit dzienny (nie chwilowe przeciążenie)
     return None, None
 
 def _zapytaj(tekst_szukaj, tekst_bez):
