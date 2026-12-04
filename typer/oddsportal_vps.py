@@ -95,37 +95,28 @@ def _skroc(d):
 
 
 DIAG = r"""
-import sys, json, asyncio
+import sys, json, asyncio, re
 from playwright.async_api import async_playwright
 URL = 'https://www.oddsportal.com/football/romania/liga-2-2024-2025/results/'
+FIRMY = ['STS', 'Fortuna', 'Superbet', 'Betclic', 'Betfan', 'eToto', 'Totalbet', 'LV BET', 'Betters', 'ComeOn', 'forBET', 'Fuksiarz', 'Noktowin', 'Pinnacle', 'bet365', 'Betfair', 'Unibet', '1xBet']
 async def main(png, plik_ciastek):
     out = {}
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
-        # 1) zwykłe wejście
-        c = await b.new_context(locale='pl-PL', timezone_id='Europe/Warsaw'); pg = await c.new_page()
+        c = await b.new_context(locale='pl-PL', timezone_id='Europe/Warsaw', viewport={'width': 1366, 'height': 1800}); pg = await c.new_page()
         try:
-            await pg.goto(URL, timeout=60000, wait_until='domcontentloaded'); await pg.wait_for_timeout(5000); out['1_zwykle'] = pg.url
-            out['tytul'] = await pg.title(); out['linkow_h2h'] = await pg.locator('a[href*="/h2h/"]').count()
-            await pg.screenshot(path=png)
-            # 2) przełączenie strony na English i ponowne wejście
-            try:
-                await pg.locator('a:has-text("English")').first.click(timeout=8000, force=True); await pg.wait_for_timeout(4000)
-            except Exception as e: out['2_klik_blad'] = str(e)[:200]
-            await pg.goto(URL, timeout=60000, wait_until='domcontentloaded'); await pg.wait_for_timeout(3000); out['2_po_english'] = pg.url
-            ck = [k for k in await c.cookies() if 'oddsportal' in k['domain']]
-            out['ciastka'] = [(k['name'], k['value'][:60]) for k in ck]
-            if '/pl/' not in pg.url: json.dump(ck, open(plik_ciastek, 'w'))
-        except Exception as e: out['blad1'] = f'{type(e).__name__}: {e}'[:300]
-        await c.close()
-        # 3) ciasteczko z lokalizacją US
-        c = await b.new_context(locale='en-GB', timezone_id='Europe/Warsaw')
-        await c.add_cookies([{'name': 'op_resolvedGeo', 'value': 'US', 'domain': '.oddsportal.com', 'path': '/'}]); pg = await c.new_page()
-        try:
-            await pg.goto(URL, timeout=60000, wait_until='domcontentloaded'); await pg.wait_for_timeout(3000); out['3_geo_us'] = pg.url
-            if '/pl/' not in pg.url and '/pl/' in out.get('2_po_english', '/pl/'):
-                json.dump([{'name': 'op_resolvedGeo', 'value': 'US', 'domain': '.oddsportal.com', 'path': '/'}], open(plik_ciastek, 'w'))
-        except Exception as e: out['blad3'] = f'{type(e).__name__}: {e}'[:300]
+            await pg.goto(URL, timeout=60000, wait_until='domcontentloaded'); await pg.wait_for_timeout(5000); out['lista_url'] = pg.url
+            linki = [await a.get_attribute('href') for a in await pg.locator('a[href*="/h2h/"]').all()]
+            out['linkow_h2h'] = len(linki); out['przyklad_linku'] = linki[:2]
+            if linki:
+                u = linki[0] if linki[0].startswith('http') else 'https://www.oddsportal.com' + linki[0]
+                await pg.goto(u, timeout=60000, wait_until='domcontentloaded'); await pg.wait_for_timeout(9000)
+                out['mecz_url'] = pg.url; t = await pg.inner_text('body')
+                out['firmy_na_stronie'] = [f for f in FIRMY if f.lower() in t.lower()]
+                i = t.find('Bukmacher'); out['mecz_tekst'] = t[max(0, i - 200): i + 2500] if i >= 0 else t[:2500]
+                out['liczb_kursow'] = len(re.findall(r'\b\d{1,2}\.\d{2}\b', t))
+                await pg.screenshot(path=png, full_page=False)
+        except Exception as e: out['blad'] = f'{type(e).__name__}: {e}'[:300]
         await b.close()
     print(json.dumps(out, ensure_ascii=False))
 asyncio.run(main(sys.argv[1], sys.argv[2]))
@@ -151,6 +142,9 @@ def _latka():
             t = t.replace("        await context.add_init_script(VIEW_DATA_HOOK_JS)\n", "        await context.add_init_script(VIEW_DATA_HOOK_JS)\n" + LATKA, 1); open(f, 'w').write(t)
     for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'core', 'odds_portal_scraper.py')):
         t = open(f).read()
+        st2 = 'if await page.locator(f"a[href=\'/{sport}/{country}/\']").count():'
+        if st2 in t:
+            t = t.replace(st2, 'if await page.locator(f"a[href=\'/{sport}/{country}/\'], a[href=\'/pl/{sport}/{country}/\']").count():', 1); open(f, 'w').write(t)
         st = 'if urlparse(requested_url).path.rstrip("/") == urlparse(landed_url).path.rstrip("/"):'
         if st in t:
             t = t.replace(st, 'if urlparse(requested_url).path.rstrip("/") == urlparse(landed_url).path.rstrip("/").replace("/pl/", "/", 1):', 1); open(f, 'w').write(t)
