@@ -41,7 +41,8 @@ def _wyslij(V, sciezka, dane, gz=False):
     try: token = open(V.TOKEN_PLIK).read().strip()
     except Exception: return False
     import requests
-    tresc = gzip.compress(json.dumps(dane, ensure_ascii=False, separators=(',', ':')).encode()) if gz else json.dumps(dane, ensure_ascii=False, indent=1).encode()
+    if isinstance(dane, bytes): tresc = dane
+    else: tresc = gzip.compress(json.dumps(dane, ensure_ascii=False, separators=(',', ':')).encode()) if gz else json.dumps(dane, ensure_ascii=False, indent=1).encode()
     h = {'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json', 'User-Agent': 'typer-vps'}
     api = f'https://api.github.com/repos/{V.REPO}/contents/{sciezka}'
     for _ in range(3):
@@ -75,7 +76,9 @@ def _zbierz(liga, sezon, plik, max_strony=None):
            '--headless', '--full-scrape', '--locale', 'pl-PL', '--timezone', 'Europe/Warsaw', '-c', '4', '-f', 'json', '-o', plik]
     if max_strony: cmd += ['--max-pages', str(max_strony)]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=LIMIT_S)
-    return r.returncode, (r.stderr or r.stdout or '')[-600:]
+    cale = (r.stderr or '') + (r.stdout or '')
+    wazne = [l for l in cale.splitlines() if any(k in l for k in ('ERROR', 'WARNING', 'Error', 'Traceback', 'Found', 'found', 'combos', 'scraped', 'links', 'Navigat', 'consent', 'Cookie'))]
+    return r.returncode, '\n'.join(wazne[-60:] + ['--- koniec ---'] + cale.splitlines()[-25:])[-6000:]
 
 
 def _skroc(d):
@@ -92,20 +95,65 @@ def _skroc(d):
     return out
 
 
+DIAG = r"""
+import sys, json, asyncio
+from playwright.async_api import async_playwright
+async def main(url, png):
+    async with async_playwright() as p:
+        b = await p.chromium.launch(headless=True)
+        pg = await b.new_page(locale='pl-PL', timezone_id='Europe/Warsaw', viewport={'width': 1280, 'height': 1600})
+        out = {}
+        try:
+            r = await pg.goto(url, timeout=60000, wait_until='domcontentloaded'); out['status'] = r.status if r else None
+            await pg.wait_for_timeout(8000)
+            out['url'] = pg.url; out['tytul'] = await pg.title()
+            out['tekst'] = (await pg.inner_text('body'))[:3000]
+            out['wierszy_meczow'] = await pg.locator('div.eventRow').count()
+            out['linkow_h2h'] = await pg.locator('a[href*="/h2h/"]').count()
+            await pg.screenshot(path=png)
+        except Exception as e: out['blad'] = f'{type(e).__name__}: {e}'[:500]
+        await b.close()
+    print(json.dumps(out, ensure_ascii=False))
+asyncio.run(main(sys.argv[1], sys.argv[2]))
+"""
+
+
+def _diagnoza(V):
+    """Wersja 89: co widzi przeglądarka serwera na OddsPortal (z polskiego IP) – tekst strony + zrzut ekranu do repozytorium."""
+    skr = os.path.join(KAT, 'diag.py'); png = os.path.join(KAT, 'diag.png'); open(skr, 'w').write(DIAG)
+    try:
+        r = subprocess.run(['nice', '-n', '19', PY, skr, 'https://www.oddsportal.com/football/romania/liga-2-2024-2025/results/', png], capture_output=True, text=True, timeout=300)
+        try: out = json.loads((r.stdout or '').strip().splitlines()[-1])
+        except Exception: out = dict(blad=((r.stderr or '') + (r.stdout or ''))[-2000:])
+    except Exception as e: out = dict(blad=str(e)[:500])
+    out['czas'] = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    _wyslij(V, 'surowe/oddsportal/diagnoza.json', out)
+    try: _wyslij(V, 'surowe/oddsportal/diagnoza.png', open(png, 'rb').read())
+    except Exception: pass
+    return out
+
+
 def krok(V):
     s = _stan(); t0 = time.time()
     os.makedirs(KAT, exist_ok=True)
     if not _instaluj(s): _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s); return
-    if not s.get('rozpoznanie'):
+    rp = s.get('rozpoznanie') or {}
+    if not rp.get('meczow') and len(s.get('proby_rozp') or []) < 8:     # wersja 89: pusta próba nie blokuje już całej nocy
+        s.setdefault('proby_rozp', []).append(dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M'))
+        s['diagnoza'] = _diagnoza(V)
         plik = os.path.join(KAT, 'rozpoznanie.json')
         kod, log = _zbierz('football/romania/liga-2', '2024-2025', plik, max_strony=1)
         try: d = json.load(open(plik))
         except Exception: d = []
         firmy = collections.Counter(o.get('bookmaker_name') for m in d for o in (m.get('1x2_market') or []))
-        s['rozpoznanie'] = dict(czas=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'), meczow=len(d), firmy=firmy.most_common(60), kod=kod, log=log[-300:])
+        s['rozpoznanie'] = dict(czas=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'), meczow=len(d), firmy=firmy.most_common(60), kod=kod, log=log)
         _wyslij(V, 'surowe/oddsportal/rozpoznanie.json', s['rozpoznanie'])
         _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s)
-    firmy = [f for f, n in (s['rozpoznanie'].get('firmy') or [])]
+    try:
+        from zoneinfo import ZoneInfo; g = dt.datetime.now(ZoneInfo('Europe/Warsaw')).hour
+    except Exception: g = 3
+    if 7 <= g < 23: _zapisz_stan(s); return                     # wersja 89: w dzień tylko test, zbieranie lig wyłącznie nocą
+    firmy = [f for f, n in ((s.get('rozpoznanie') or {}).get('firmy') or [])]
     if len(firmy) < 3: return                                   # z polskiego IP też za mało firm – nie ma sensu zbierać
     kolejka = [(liga, (SEZONY_ROK if any(x in liga for x in ROK_KALENDARZOWY) else SEZONY)[i]) for i in range(3) for liga in LIGI]   # najpierw ostatni sezon wszystkich lig
     for liga, sz in kolejka:

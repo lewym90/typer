@@ -1077,7 +1077,13 @@ def _zbieracz_noc_zajety(teraz):
 def _oddsportal_cron(stan, teraz):
     """Wersja 86/87: nocą (0:15–6:30) jeden krok zbierania historii kursów z OddsPortal (z polskiego IP). True = uruchomiono."""
     # wersja 87: okno 0:15–6:30 (po nocnej wysyłce Zbieracza o 23:30), kroki jeden po drugim, najniższy priorytet procesora (nice 19)
-    if not ((teraz.hour == 0 and teraz.minute >= 15) or 1 <= teraz.hour < 6 or (teraz.hour == 6 and teraz.minute < 30)): return False
+    noc = (teraz.hour == 0 and teraz.minute >= 15) or 1 <= teraz.hour < 6 or (teraz.hour == 6 and teraz.minute < 30)
+    if not noc:
+        # wersja 89: w dzień tylko krótki test (rozpoznanie + diagnoza, ok. 2 min), co 90 min, dopóki test nie wyjdzie; 7:00–23:00
+        try: op = json.load(open('/opt/typer/oddsportal/stan.json'))
+        except Exception: op = {}
+        if (op.get('rozpoznanie') or {}).get('meczow') or len(op.get('proby_rozp') or []) >= 8: return False
+        if not (7 <= teraz.hour < 23) or time.time() - stan.get('op_ostatnio', 0) < 90 * 60: return False
     if time.time() - stan.get('op_ostatnio', 0) < 3 * 60: return False
     stan['op_ostatnio'] = time.time(); json.dump(stan, open(STAN_CRON, 'w'))
     import subprocess

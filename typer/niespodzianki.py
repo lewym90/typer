@@ -15,7 +15,9 @@ import pandas as pd
 OUT = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data')
 KAT_K = os.path.join(OUT, 'archiwum', 'kursy')
 PLIK = os.path.join(OUT, 'typy_niespodzianki.csv')
-KURS_MIN, KURS_MAX, PRZEWAGA_MIN, PRZEWAGA_MAX = 4.0, 15.0, 0.15, 1.0
+# wersja 89: 3,2–5 zamiast 4–15. Odkrywca (62 dni, 408 tys. kursów): 3,2–5 przy ≥15% – weszło 41%, zysk +69%, obie połowy okresu na plus
+# (+63% / +78%), dolna granica +37%; 8–15 – weszło 13%, pierwsza połowa na minusie, dolna granica −32%; 5–8 – pierwsza połowa −9%.
+KURS_MIN, KURS_MAX, PRZEWAGA_MIN, PRZEWAGA_MAX = 3.2, 5.0, 0.15, 1.0
 DOPASOWANIE_MIN = 1.8           # suma podobieństwa nazw (gospodarz + gość), jak w teście
 ZAKAZANE = ('esport', 'cyber', 'futsal', 'e-football', 'efootball', '2x4 min', 'ebasketball', 'volta', 'virtual')
 STAN = dict(ofert=0, pinnacle=0, dopasowane=0, typy=0, bledy=[])

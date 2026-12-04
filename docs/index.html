@@ -340,6 +340,7 @@ nav button[aria-selected="true"]{color:#fff;background:linear-gradient(180deg,#F
 @media (min-width:1100px){.hero2{margin:0;border-radius:18px}#view>.pan,#view>.modul,#view>.tyt,#view>.sporty2,#view>.hero2{grid-column:1/-1}}
 
 /* wersja 88: porządki wyglądu */
+header{background:#060608!important;box-shadow:0 1px 0 var(--line)}   /* wersja 89: pełne tło – przewijana treść nie prześwituje pod nagłówkiem */
 :root{padding:0}                                   /* odstęp od notcha daje już nagłówek – bez podwójnej pustej belki u góry */
 html,body{min-height:100%}
 body{min-height:100vh;min-height:100dvh}
@@ -425,7 +426,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 88;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 89;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1847,7 +1848,7 @@ function widokNiesp(){
   }
   const WC = N.wczesniejsze || [];
   if(WC.length) h += `<section class="sekcja"><h2 style="margin-top:0">Wcześniej dziś</h2>` +
-    WC.map(x => `<div class="row3"><span>${godz(x)} ${esc(x.mecz)}<br><b>${esc(x.opis)}</b> · ${esc(BUKN[x.buk] || x.buk)}</span><span class="r">${x.kurs_teraz ? `<b>${num(x.kurs_teraz)}</b>` : '–'}<br><small>${x.nadal_warto ? '✅ nadal warto' : x.kurs_teraz ? '❌ kurs spadł' : ''}</small></span></div>`).join('') + `</section>`;
+    WC.map(x => `<div class="row3"><span>${godz(x)} ${esc(x.mecz)}<br><b>${esc(x.opis)}</b> · ${esc(BUKN[x.buk] || x.buk)}</span><span class="r"><b>${num(x.kurs_teraz || x.kurs_zapisany || x.kurs)}</b><br><small>${x.nadal_warto ? '✅ nadal warto' : x.kurs_teraz ? '❌ kurs spadł' : 'kurs z ' + esc(x.odczyt_pl || '')}</small></span></div>`).join('') + `</section>`;
   const H = N.historia || [];
   if(dz.n || H.length) h += `<section class="sekcja"><h2 style="margin-top:0">Wyniki</h2>` +
     (dz.n ? `<div class="row3"><span>${dz.n} rozliczonych · weszło ${dz.weszlo}</span><span class="r"><b class="${dz.roi >= 0 ? 'pos' : 'neg'}">${sgn(dz.roi)}</b></span></div>` : '') +
