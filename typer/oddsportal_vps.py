@@ -5,8 +5,8 @@ tylko firmy z USA), więc serwer może zebrać LATA historii: kursy polskich buk
 z wynikami – w egzotycznych ligach, gdzie Niespodzianki znajdują błędy. To pozwoli sprawdzić i dostroić metody na tysiącach
 meczów zamiast setek.
 
-Bezpieczeństwo: osobne środowisko /opt/typer/op (nie rusza przeglądarki STS w /opt/typer/pw), tylko w nocy (1:00–5:30),
-jedna para liga × sezon na wywołanie, limit 45 min. Najpierw ROZPOZNANIE (jakie firmy widać) → surowe/oddsportal/rozpoznanie.json.
+Bezpieczeństwo: osobne środowisko /opt/typer/op (nie rusza przeglądarki STS w /opt/typer/pw), tylko w nocy (0:15–6:30, wersja 87),
+wersja 92: para liga × sezon w paczkach po 40 meczów z wznawianiem (mecze zapisywane na bieżąco), limit kroku 40 min.
 Wyniki: docs/data/archiwum/oddsportal/<liga>_<sezon>.json.gz. Stan: surowe/oddsportal/stan.json.
 """
 import os, sys, json, gzip, time, base64, subprocess, collections, datetime as dt
@@ -75,10 +75,9 @@ def _zbierz(liga, sezon, plik, max_strony=None):
     cmd = ['nice', '-n', '19', os.path.join(VENV, 'bin', 'oddsharvester'), 'historic', '-s', 'football', '-l', liga, '--season', sezon, '-m', '1x2',
            '--headless', '--full-scrape', '--locale', 'pl-PL', '--timezone', 'Europe/Warsaw', '-c', '4', '-f', 'json', '-o', plik]
     if max_strony: cmd += ['--max-pages', str(max_strony)]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=LIMIT_S, env=dict(os.environ, OP_CIASTKA=CIASTKA))
-    cale = (r.stderr or '') + (r.stdout or '')
+    kod, cale = _uruchom(cmd, limit=LIMIT_S)
     wazne = [l for l in cale.splitlines() if any(k in l for k in ('ERROR', 'WARNING', 'Error', 'Traceback', 'Found', 'found', 'combos', 'scraped', 'links', 'Navigat', 'consent', 'Cookie'))]
-    return r.returncode, '\n'.join(wazne[-60:] + ['--- koniec ---'] + cale.splitlines()[-25:])[-6000:]
+    return kod, '\n'.join(wazne[-60:] + ['--- koniec ---'] + cale.splitlines()[-25:])[-6000:]
 
 
 def _skroc(d):
@@ -172,17 +171,114 @@ def _diagnoza(V):
     return out
 
 
+def _uruchom(cmd, stdout_plik=None, limit=LIMIT_S):
+    """Wersja 92: jedno wywołanie OddsHarvestera we własnej grupie procesów; po przekroczeniu czasu zabijamy całą grupę
+    (razem z Chromium – nic nie zostaje w pamięci serwera), a krok idzie dalej (wcześniej TimeoutExpired przerywał
+    cały krok i para liga × sezon wracała co noc od zera)."""
+    import signal
+    env = dict(os.environ, OP_CIASTKA=CIASTKA)
+    out = open(stdout_plik, 'a') if stdout_plik else subprocess.PIPE
+    p = subprocess.Popen(cmd, stdout=out, stderr=subprocess.PIPE if stdout_plik else subprocess.STDOUT, text=True, env=env,
+                         start_new_session=True)
+    try:
+        so, se = p.communicate(timeout=limit); kod = p.returncode; tekst = se if stdout_plik else so
+    except subprocess.TimeoutExpired:
+        try: os.killpg(p.pid, signal.SIGKILL)
+        except Exception: p.kill()
+        so, se = p.communicate(); kod = -9; tekst = 'przekroczony czas\n' + ((se if stdout_plik else so) or '')
+    finally:
+        if stdout_plik: out.close()
+    return kod, (tekst or '')[-20000:]
+
+
+def _baza():
+    return ['nice', '-n', '19', os.path.join(VENV, 'bin', 'oddsharvester'), 'historic', '-s', 'football',
+            '--headless', '--locale', 'pl-PL', '--timezone', 'Europe/Warsaw']
+
+
+def _linki_z_pliku(plik):
+    try: d = json.load(open(plik))
+    except Exception: return []
+    if isinstance(d, dict): d = d.get('matches') or d.get('data') or d.get('success') or []
+    out = []
+    for r in d or []:
+        l = r if isinstance(r, str) else (r.get('match_link') or r.get('link') or r.get('url')) if isinstance(r, dict) else None
+        if l and l not in out: out.append(l)
+    return out
+
+
+def _rekordy(nd):
+    """Mecze zapisane strumieniowo (jeden JSON na wiersz) – przetrwają przerwanie procesu."""
+    out = {}
+    try:
+        for w in open(nd, encoding='utf-8', errors='replace'):
+            w = w.strip()
+            if not w.startswith('{'): continue
+            try: m = json.loads(w)
+            except Exception: continue
+            if m.get('match_link'): out[m['match_link']] = m
+    except FileNotFoundError: pass
+    return out
+
+
+PACZKA = 40                    # meczów na jedno wywołanie (ok. 3–6 min)
+
+
+def _para(V, s, liga, sz, t0):
+    """Wersja 92: jedna para liga × sezon w kawałkach, z wznawianiem. Zwraca True, gdy para skończona."""
+    kl = f'{liga}|{sz}'; klucz = liga.replace('football/', '').replace('/', '_') + '_' + sz
+    kat = os.path.join(KAT, 'pary'); os.makedirs(kat, exist_ok=True)
+    pl_linki = os.path.join(kat, klucz + '.linki.json'); nd = os.path.join(kat, klucz + '.ndjson')
+    pomin_plik = os.path.join(kat, klucz + '.pominiete.json')
+    linki = _linki_z_pliku(pl_linki) if os.path.exists(pl_linki) else []
+    if not linki:
+        tmp = os.path.join(kat, klucz + '.linki_tmp.json')
+        try: os.remove(tmp)
+        except Exception: pass
+        kod, log = _uruchom(_baza() + ['-l', liga, '--season', sz, '--links-only', '-f', 'json', '-o', tmp], limit=15 * 60)
+        linki = _linki_z_pliku(tmp)
+        if not linki:
+            p = s.setdefault('proby_par', {}); p[kl] = p.get(kl, 0) + 1
+            s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl} lista: kod {kod}: {log[-300:]}']
+            return p[kl] >= 3                       # trzy nieudane listy → pomijamy parę (np. liga nie istnieje)
+        json.dump(linki, open(pl_linki, 'w'))
+    try: pominiete = set(json.load(open(pomin_plik)))
+    except Exception: pominiete = set()
+    while True:
+        gotowe = _rekordy(nd)
+        reszta = [l for l in linki if l not in gotowe and l not in pominiete]
+        s.setdefault('wyniki', {})[kl] = dict(linkow=len(linki), meczow=len(gotowe), pominiete=len(pominiete))
+        if not reszta: break
+        zostalo = CZAS_KROKU - (time.time() - t0)
+        if zostalo < 3 * 60: return False
+        paczka = reszta[:PACZKA]; pp = os.path.join(kat, 'paczka.txt'); open(pp, 'w').write('\n'.join(paczka) + '\n')
+        kod, log = _uruchom(_baza() + ['--match-links-file', pp, '--season', sz, '-m', '1x2', '--full-scrape', '-c', '3',
+                                       '--stream-ndjson'], stdout_plik=nd, limit=int(min(20 * 60, zostalo + 5 * 60)))
+        nowe = len(_rekordy(nd)) - len(gotowe)
+        if nowe <= 0:                               # paczka nic nie dała – pierwszy mecz paczki odkładamy, żeby nie kręcić się w kółko
+            pominiete.add(paczka[0]); json.dump(sorted(pominiete), open(pomin_plik, 'w'))
+            s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl} paczka: kod {kod}: {log[-300:]}']
+            if len(pominiete) > max(30, len(linki) // 3): break      # strona nie oddaje meczów – kończymy z tym, co jest
+        _zapisz_stan(s)
+    d = _skroc(list(_rekordy(nd).values()))
+    if d: _wyslij(V, f'docs/data/archiwum/oddsportal/{klucz}.json.gz', dict(liga=liga, sezon=sz, mecze=d), gz=True)
+    s.setdefault('wyniki', {})[kl] = dict(linkow=len(linki), meczow=len(d), pominiete=len(pominiete))
+    return True
+
+
 def krok(V):
     s = _stan(); t0 = time.time()
     os.makedirs(KAT, exist_ok=True)
     if not _instaluj(s): _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s); return
     _latka()
-    if s.get('wersja_rozp') != '89b': s['wersja_rozp'] = '89b'; s['proby_rozp'] = []
+    if s.get('wersja_rozp') != '92': s['wersja_rozp'] = '92'; s['proby_rozp'] = []
     rp = s.get('rozpoznanie') or {}
     if not rp.get('meczow') and len(s.get('proby_rozp') or []) < 8:     # wersja 89: pusta próba nie blokuje już całej nocy
         s.setdefault('proby_rozp', []).append(dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M'))
         s['diagnoza'] = _diagnoza(V)
         plik = os.path.join(KAT, 'rozpoznanie.json')
+        try: os.remove(plik)
+        except Exception: pass
         kod, log = _zbierz('football/romania/liga-2', '2024-2025', plik, max_strony=1)
         try: d = json.load(open(plik))
         except Exception: d = []
@@ -198,19 +294,12 @@ def krok(V):
     if len(firmy) < 3: return                                   # z polskiego IP też za mało firm – nie ma sensu zbierać
     kolejka = [(liga, (SEZONY_ROK if any(x in liga for x in ROK_KALENDARZOWY) else SEZONY)[i]) for i in range(3) for liga in LIGI]   # najpierw ostatni sezon wszystkich lig
     for liga, sz in kolejka:
-        if True:
-            kl = f'{liga}|{sz}'
-            if kl in s.get('zrobione', []): continue
-            if time.time() - t0 > CZAS_KROKU: _zapisz_stan(s); return
-            plik = os.path.join(KAT, 'wynik.json')
-            try: os.remove(plik)
-            except Exception: pass
-            kod, log = _zbierz(liga, sz, plik)
-            try: d = _skroc(json.load(open(plik)))
-            except Exception: d = []
-            nazwa = liga.replace('football/', '').replace('/', '_') + '_' + sz
-            if d: _wyslij(V, f'docs/data/archiwum/oddsportal/{nazwa}.json.gz', dict(liga=liga, sezon=sz, mecze=d), gz=True)
-            s.setdefault('zrobione', []).append(kl)
-            s.setdefault('wyniki', {})[kl] = dict(meczow=len(d), kod=kod)
-            if not d: s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl}: {log[-200:]}']
-            _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s)
+        kl = f'{liga}|{sz}'
+        if kl in s.get('zrobione', []): continue
+        if time.time() - t0 > CZAS_KROKU - 3 * 60: break
+        try: skonczona = _para(V, s, liga, sz, t0)
+        except Exception as e:
+            s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl}: {type(e).__name__}: {e}'[:300]]; skonczona = False
+        if skonczona: s.setdefault('zrobione', []).append(kl)
+        _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s)
+        if not skonczona: break

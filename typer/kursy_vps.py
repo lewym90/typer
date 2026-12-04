@@ -986,7 +986,7 @@ def tryb_cron():
     if not zmiana and not przed and (minut < 110 or teraz.hour < 7):
         if analityk: _analityk_raz_dziennie(stan, dzis)
         elif not _radar_cron(stan, teraz):
-            if not _zbieracz_noc_zajety(teraz) and _oddsportal_cron(stan, teraz): return
+            if _oddsportal_cron(stan, teraz, _zbieracz_noc_zajety(teraz)): return     # wersja 92: krótki test dzienny nie czeka na okna Zbieracza
             _zbieracz_cron(stan, teraz)
         return
     print(teraz.strftime('%Y-%m-%d %H:%M'), 'cron:', 'nowa lista meczów' if zmiana else ('mecz za chwilę – kursy przed startem' if przed else f'{round(minut)} min od ostatniego odczytu'))
@@ -1074,10 +1074,13 @@ def _zbieracz_noc_zajety(teraz):
     except Exception: return False
 
 
-def _oddsportal_cron(stan, teraz):
-    """Wersja 86/87: nocą (0:15–6:30) jeden krok zbierania historii kursów z OddsPortal (z polskiego IP). True = uruchomiono."""
+def _oddsportal_cron(stan, teraz, zajety=False):
+    """Wersja 86/87: nocą (0:15–6:30) jeden krok zbierania historii kursów z OddsPortal (z polskiego IP). True = uruchomiono.
+    Wersja 92: nocny krok (do ~45 min) czeka, gdy Zbieracz ma mecz w oknie; dzienny test (2–4 min) już nie – w dzień okna
+    Zbieracza nakładają się prawie bez przerwy i test od 8:48 ani razu nie dostał kolejki."""
     # wersja 87: okno 0:15–6:30 (po nocnej wysyłce Zbieracza o 23:30), kroki jeden po drugim, najniższy priorytet procesora (nice 19)
     noc = (teraz.hour == 0 and teraz.minute >= 15) or 1 <= teraz.hour < 6 or (teraz.hour == 6 and teraz.minute < 30)
+    if noc and zajety: return False
     if not noc:
         # wersja 89: w dzień tylko krótki test (rozpoznanie + diagnoza, ok. 2 min), co 20 min, dopóki test nie wyjdzie; 7:00–23:00
         try: op = json.load(open('/opt/typer/oddsportal/stan.json'))
