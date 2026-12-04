@@ -154,6 +154,17 @@ def _latka():
         st = 'if urlparse(requested_url).path.rstrip("/") == urlparse(landed_url).path.rstrip("/"):'
         if st in t:
             t = t.replace(st, 'if urlparse(requested_url).path.rstrip("/") == urlparse(landed_url).path.rstrip("/").replace("/pl/", "/", 1):', 1); open(f, 'w').write(t)
+        # wersja 92: (c) strona ligi z /pl/ linkuje do kraju jako /pl/football/<kraj>/ (sprawdzone 4.12: test dzienny padł na
+        # „League page ... does not exist (no link to its country page)”)
+        st = "a[href='/{sport}/{country}/']\""
+        if st in t:
+            t = t.replace(st, "a[href='/{sport}/{country}/'], a[href='/pl/{sport}/{country}/']\"", 1); open(f, 'w').write(t)
+    # wersja 92: (d) wiersze meczów na liście mają adresy /pl/football/h2h/... – bez tego wszystkie odpadały jako „inny sport”
+    for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'core', 'listing.py')):
+        t = open(f).read()
+        st = 'if self.sport_prefix and not href.startswith(self.sport_prefix):'
+        if st in t:
+            t = t.replace(st, 'if self.sport_prefix and not href.replace("/pl/", "/", 1).startswith(self.sport_prefix):', 1); open(f, 'w').write(t)
 
 
 def _diagnoza(V):
@@ -271,7 +282,7 @@ def krok(V):
     os.makedirs(KAT, exist_ok=True)
     if not _instaluj(s): _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s); return
     _latka()
-    if s.get('wersja_rozp') != '92': s['wersja_rozp'] = '92'; s['proby_rozp'] = []
+    if s.get('wersja_rozp') != '92b': s['wersja_rozp'] = '92b'; s['proby_rozp'] = []
     rp = s.get('rozpoznanie') or {}
     if not rp.get('meczow') and len(s.get('proby_rozp') or []) < 8:     # wersja 89: pusta próba nie blokuje już całej nocy
         s.setdefault('proby_rozp', []).append(dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M'))
