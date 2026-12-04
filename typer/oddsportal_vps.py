@@ -156,7 +156,10 @@ def _latka():
     # wersja 92: (e) dłuższe czekanie na dane meczu (10 s → 30 s) – serwer z nice 19 bywa wolny
     for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'utils', 'constants.py')):
         t = open(f).read(); t2 = t.replace('GOTO_TIMEOUT_MS = 10000', 'GOTO_TIMEOUT_MS = 30000')
-        t2 = t2.replace('MARKET_TAB_TIMEOUT_MS = 10000', 'MARKET_TAB_TIMEOUT_MS = 12000').replace('MARKET_TAB_TIMEOUT_MS = 30000', 'MARKET_TAB_TIMEOUT_MS = 12000')
+        # test 4.12 12:00: z Polski zapytanie o dane widoku nie przychodzi nigdy (działa zapas OH_ZAPAS: 16/16 meczów, 7 firm),
+        # więc czekanie na nie to czysta strata – 4 s zamiast 10–30 s (ok. 17 s → ok. 9 s na mecz)
+        import re as _re
+        t2 = _re.sub(r'MARKET_TAB_TIMEOUT_MS = \d+', 'MARKET_TAB_TIMEOUT_MS = 12000', t2)     # zakładki rynków – z zapasem
         if t2 != t: open(f, 'w').write(t2)
     # wersja 92: (f) test 4.12 11:33–11:52 z serwera: 0/16 – przy jednej karcie i 30 s strona z Polski NIE wysyła zapytania o dane
     # widoku '1X2;2' po zmianie adresu (#…:1X2;2), choć strona meczu ma kursy 7 polskich firm (diagnoza). Najpewniej dane są już
@@ -178,7 +181,9 @@ def _latka():
                     '            pass\n'
                     '        raise MarketDataError(\n'
                     '            f"OddsPortal sent no data for the view {view} within {VIEW_DATA_CAP_MS} ms", url=page.url\n        ) from e\n')
-            open(f, 'w').write(t.replace(st, nowy, 1))
+            t = t.replace(st, nowy, 1); open(f, 'w').write(t)
+        if 'VIEW_DATA_CAP_MS = MARKET_TAB_TIMEOUT_MS' in t:       # tylko czekanie na zapytanie o dane widoku: 4 s
+            open(f, 'w').write(t.replace('VIEW_DATA_CAP_MS = MARKET_TAB_TIMEOUT_MS', 'VIEW_DATA_CAP_MS = 4000', 1))
     # wersja 92: (d) wiersze meczów na liście mają adresy /pl/football/h2h/... – bez tego wszystkie odpadały jako „inny sport”
     for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'core', 'listing.py')):
         t = open(f).read()
@@ -255,7 +260,7 @@ def _rekordy(nd):
 PACZKA = 40                    # meczów na jedno wywołanie (ok. 3–6 min)
 # wersja 92: test 4.12 z serwera – przy 4 kartach naraz 49 z 50 meczów padło na „no data for the view within 10000 ms”
 # (serwer z nice 19 nie nadąża albo OddsPortal przycina szybkie zapytania) → jedna karta, przerwa 2 s, limity 30 s
-TEMPO = ['-c', '1', '--request-delay', '2']
+TEMPO = ['-c', '2', '--request-delay', '1.5']      # 4.12 12:00: przyczyną był brak zapytania o dane (zapas OH_ZAPAS), nie obciążenie → 2 karty
 
 
 def _czysc(log):
@@ -345,7 +350,7 @@ def krok(V):
     os.makedirs(KAT, exist_ok=True)
     if not _instaluj(s): _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s); return
     _latka()
-    if s.get('wersja_rozp') != '92c': s['wersja_rozp'] = '92c'; s['proby_rozp'] = []; s['rozpoznanie'] = {}
+    if s.get('wersja_rozp') != '92d': s['wersja_rozp'] = '92d'; s['proby_rozp'] = []; s['rozpoznanie'] = {}
     rp = s.get('rozpoznanie') or {}
     if not rp.get('ok') and len(s.get('proby_rozp') or []) < 8:     # wersja 89: pusta próba nie blokuje już całej nocy
         s.setdefault('proby_rozp', []).append(dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M'))
