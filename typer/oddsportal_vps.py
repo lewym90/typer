@@ -155,8 +155,30 @@ def _latka():
             t = t.replace(st, "a[href='/{sport}/{country}/'], a[href='/pl/{sport}/{country}/']\"", 1); open(f, 'w').write(t)
     # wersja 92: (e) dłuższe czekanie na dane meczu (10 s → 30 s) – serwer z nice 19 bywa wolny
     for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'utils', 'constants.py')):
-        t = open(f).read(); t2 = t.replace('GOTO_TIMEOUT_MS = 10000', 'GOTO_TIMEOUT_MS = 30000').replace('MARKET_TAB_TIMEOUT_MS = 10000', 'MARKET_TAB_TIMEOUT_MS = 30000')
+        t = open(f).read(); t2 = t.replace('GOTO_TIMEOUT_MS = 10000', 'GOTO_TIMEOUT_MS = 30000')
+        t2 = t2.replace('MARKET_TAB_TIMEOUT_MS = 10000', 'MARKET_TAB_TIMEOUT_MS = 12000').replace('MARKET_TAB_TIMEOUT_MS = 30000', 'MARKET_TAB_TIMEOUT_MS = 12000')
         if t2 != t: open(f, 'w').write(t2)
+    # wersja 92: (f) test 4.12 11:33–11:52 z serwera: 0/16 – przy jednej karcie i 30 s strona z Polski NIE wysyła zapytania o dane
+    # widoku '1X2;2' po zmianie adresu (#…:1X2;2), choć strona meczu ma kursy 7 polskich firm (diagnoza). Najpewniej dane są już
+    # w pamięci strony z pierwszego wczytania. Zapas: gdy zapytania nie ma, ale widok się przerysował z właściwym rynkiem
+    # i okresem w adresie – czytamy tabelę zamiast zgłaszać błąd.
+    for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'core', 'browser', 'market_navigation.py')):
+        t = open(f).read()
+        st = ('    except (PlaywrightTimeoutError, TimeoutError) as e:\n        raise MarketDataError(\n'
+              '            f"OddsPortal sent no data for the view {view} within {VIEW_DATA_CAP_MS} ms", url=page.url\n        ) from e\n')
+        if st in t and 'OH_ZAPAS' not in t:
+            nowy = ('    except (PlaywrightTimeoutError, TimeoutError) as e:\n'
+                    '        try:  # OH_ZAPAS (Typer, wersja 92)\n'
+                    '            await page.wait_for_function(FRESH_VIEW_JS, arg=args, timeout=cap_ms, polling=SIGNAL_POLL_MS)\n'
+                    '            _m = OddsPortalSelectors.MARKET_FEED_IDS.get(code)\n'
+                    '            if _m is not None:\n'
+                    '                logger.warning(f"OH_ZAPAS: no data request for the view {view}; reading the rendered table")\n'
+                    '                return _m\n'
+                    '        except Exception:\n'
+                    '            pass\n'
+                    '        raise MarketDataError(\n'
+                    '            f"OddsPortal sent no data for the view {view} within {VIEW_DATA_CAP_MS} ms", url=page.url\n        ) from e\n')
+            open(f, 'w').write(t.replace(st, nowy, 1))
     # wersja 92: (d) wiersze meczów na liście mają adresy /pl/football/h2h/... – bez tego wszystkie odpadały jako „inny sport”
     for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'core', 'listing.py')):
         t = open(f).read()
