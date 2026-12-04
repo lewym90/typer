@@ -305,10 +305,11 @@ def _para(V, s, liga, sz, t0):
         if zostalo < 3 * 60: return False
         paczka = reszta[:PACZKA]; pp = os.path.join(kat, 'paczka.txt'); open(pp, 'w').write('\n'.join(paczka) + '\n')
         t1 = time.time()
-        kod, log = _uruchom(_baza() + ['--match-links-file', pp, '--season', sz, '-m', '1x2', '--full-scrape'] + TEMPO +
+        kod, log = _uruchom(_baza() + ['--match-links-file', pp, '--season', sz, '-m', '1x2', '--full-scrape', '-c', str(s.get('karty', 2)), '--request-delay', '1.5'] +
                             ['--stream-ndjson'], stdout_plik=nd, limit=int(min(20 * 60, zostalo + 5 * 60)))
         teraz = _rekordy(nd); nowe = [l for l in paczka if l in teraz and l not in gotowe]
         s['tempo'] = dict(meczow=len(nowe), z=len(paczka), sekund=round(time.time() - t1))
+        if len(nowe) < len(paczka) / 2 and s.get('karty', 2) > 1: s['karty'] = 1     # przy 2 kartach słabo → jedna karta
         for l in paczka:                            # mecz, który dwa razy nie dał kursów, odkładamy
             if l not in teraz: proby[l] = proby.get(l, 0) + 1
         json.dump(proby, open(pomin_plik, 'w'))
