@@ -153,6 +153,10 @@ def _latka():
         st = "a[href='/{sport}/{country}/']\""
         if st in t:
             t = t.replace(st, "a[href='/{sport}/{country}/'], a[href='/pl/{sport}/{country}/']\"", 1); open(f, 'w').write(t)
+    # wersja 92: (e) dłuższe czekanie na dane meczu (10 s → 30 s) – serwer z nice 19 bywa wolny
+    for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'utils', 'constants.py')):
+        t = open(f).read(); t2 = t.replace('GOTO_TIMEOUT_MS = 10000', 'GOTO_TIMEOUT_MS = 30000').replace('MARKET_TAB_TIMEOUT_MS = 10000', 'MARKET_TAB_TIMEOUT_MS = 30000')
+        if t2 != t: open(f, 'w').write(t2)
     # wersja 92: (d) wiersze meczów na liście mają adresy /pl/football/h2h/... – bez tego wszystkie odpadały jako „inny sport”
     for f in glob.glob(os.path.join(VENV, 'lib', 'python3*', 'site-packages', 'oddsharvester', 'core', 'listing.py')):
         t = open(f).read()
@@ -227,6 +231,21 @@ def _rekordy(nd):
 
 
 PACZKA = 40                    # meczów na jedno wywołanie (ok. 3–6 min)
+# wersja 92: test 4.12 z serwera – przy 4 kartach naraz 49 z 50 meczów padło na „no data for the view within 10000 ms”
+# (serwer z nice 19 nie nadąża albo OddsPortal przycina szybkie zapytania) → jedna karta, przerwa 2 s, limity 30 s
+TEMPO = ['-c', '1', '--request-delay', '2']
+
+
+def _czysc(log):
+    """Log bez kilometrowych list adresów: każdy wiersz skrócony, powtórzenia policzone."""
+    import re
+    out, licz = [], collections.Counter()
+    for w in (log or '').splitlines():
+        w = re.sub(r"'https://www\.oddsportal\.com/[^']*'", "'…'", w)[:300]
+        k = re.sub(r'^[\d\- :,]+', '', re.sub(r'\(url: [^)]*\)', '', w))
+        licz[k] += 1
+        if licz[k] == 1: out.append(w)
+    return '\n'.join(out[-80:]) + ('\nPOWTÓRZENIA: ' + '; '.join(f'{n}× {k[:120]}' for k, n in licz.most_common(5) if n > 1) if any(n > 1 for n in licz.values()) else '')
 
 
 def _para(V, s, liga, sz, t0):
@@ -247,23 +266,26 @@ def _para(V, s, liga, sz, t0):
             s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl} lista: kod {kod}: {log[-300:]}']
             return p[kl] >= 3                       # trzy nieudane listy → pomijamy parę (np. liga nie istnieje)
         json.dump(linki, open(pl_linki, 'w'))
-    try: pominiete = set(json.load(open(pomin_plik)))
-    except Exception: pominiete = set()
+    try: proby = dict(json.load(open(pomin_plik)))       # nieudane próby danego meczu
+    except Exception: proby = {}
     while True:
         gotowe = _rekordy(nd)
+        pominiete = {l for l, n in proby.items() if n >= 2 and l not in gotowe}
         reszta = [l for l in linki if l not in gotowe and l not in pominiete]
         s.setdefault('wyniki', {})[kl] = dict(linkow=len(linki), meczow=len(gotowe), pominiete=len(pominiete))
         if not reszta: break
         zostalo = CZAS_KROKU - (time.time() - t0)
         if zostalo < 3 * 60: return False
         paczka = reszta[:PACZKA]; pp = os.path.join(kat, 'paczka.txt'); open(pp, 'w').write('\n'.join(paczka) + '\n')
-        kod, log = _uruchom(_baza() + ['--match-links-file', pp, '--season', sz, '-m', '1x2', '--full-scrape', '-c', '3',
-                                       '--stream-ndjson'], stdout_plik=nd, limit=int(min(20 * 60, zostalo + 5 * 60)))
-        nowe = len(_rekordy(nd)) - len(gotowe)
-        if nowe <= 0:                               # paczka nic nie dała – pierwszy mecz paczki odkładamy, żeby nie kręcić się w kółko
-            pominiete.add(paczka[0]); json.dump(sorted(pominiete), open(pomin_plik, 'w'))
-            s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl} paczka: kod {kod}: {log[-300:]}']
-            if len(pominiete) > max(30, len(linki) // 3): break      # strona nie oddaje meczów – kończymy z tym, co jest
+        t1 = time.time()
+        kod, log = _uruchom(_baza() + ['--match-links-file', pp, '--season', sz, '-m', '1x2', '--full-scrape'] + TEMPO +
+                            ['--stream-ndjson'], stdout_plik=nd, limit=int(min(20 * 60, zostalo + 5 * 60)))
+        teraz = _rekordy(nd); nowe = [l for l in paczka if l in teraz and l not in gotowe]
+        s['tempo'] = dict(meczow=len(nowe), z=len(paczka), sekund=round(time.time() - t1))
+        for l in paczka:                            # mecz, który dwa razy nie dał kursów, odkładamy
+            if l not in teraz: proby[l] = proby.get(l, 0) + 1
+        json.dump(proby, open(pomin_plik, 'w'))
+        if not nowe: s['bledy'] = (s.get('bledy') or [])[-20:] + [f'{kl} paczka: kod {kod}: {_czysc(log)[-400:]}']
         _zapisz_stan(s)
     d = _skroc(list(_rekordy(nd).values()))
     if d: _wyslij(V, f'docs/data/archiwum/oddsportal/{klucz}.json.gz', dict(liga=liga, sezon=sz, mecze=d), gz=True)
@@ -271,24 +293,42 @@ def _para(V, s, liga, sz, t0):
     return True
 
 
+def _rozpoznanie():
+    """Wersja 92: krótki test – lista 1 strony Ligi 2 (Rumunia), potem 16 meczów jedną kartą. ok = co najmniej połowa meczów
+    z kursami i ≥3 firmy (dopiero wtedy noc zbiera ligi)."""
+    t1 = time.time(); kat = os.path.join(KAT, 'rozp'); os.makedirs(kat, exist_ok=True)
+    pl = os.path.join(kat, 'linki.json'); wyn = os.path.join(kat, 'mecze.json'); pp = os.path.join(kat, 'paczka.txt')
+    for f in (pl, wyn):
+        try: os.remove(f)
+        except Exception: pass
+    kod, log = _uruchom(_baza() + ['-l', 'football/romania/liga-2', '--season', '2024-2025', '--links-only', '--max-pages', '1',
+                                   '-f', 'json', '-o', pl], limit=10 * 60)
+    linki = _linki_z_pliku(pl)[:16]
+    d = []
+    if linki:
+        open(pp, 'w').write('\n'.join(linki) + '\n')
+        kod, log2 = _uruchom(_baza() + ['--match-links-file', pp, '--season', '2024-2025', '-m', '1x2', '--full-scrape'] + TEMPO +
+                             ['-f', 'json', '-o', wyn], limit=20 * 60)
+        log = log + '\n=== mecze ===\n' + log2
+        try: d = json.load(open(wyn))
+        except Exception: d = []
+    firmy = collections.Counter(o.get('bookmaker_name') for m in d for o in (m.get('1x2_market') or []))
+    return dict(czas=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'), linkow=len(linki), meczow=len(d),
+                ok=bool(linki) and len(d) >= max(3, len(linki) // 2) and len(firmy) >= 3, sekund=round(time.time() - t1),
+                firmy=firmy.most_common(60), kod=kod, log=_czysc(log)[-8000:])
+
+
 def krok(V):
     s = _stan(); t0 = time.time()
     os.makedirs(KAT, exist_ok=True)
     if not _instaluj(s): _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s); return
     _latka()
-    if s.get('wersja_rozp') != '92b': s['wersja_rozp'] = '92b'; s['proby_rozp'] = []
+    if s.get('wersja_rozp') != '92c': s['wersja_rozp'] = '92c'; s['proby_rozp'] = []; s['rozpoznanie'] = {}
     rp = s.get('rozpoznanie') or {}
-    if not rp.get('meczow') and len(s.get('proby_rozp') or []) < 8:     # wersja 89: pusta próba nie blokuje już całej nocy
+    if not rp.get('ok') and len(s.get('proby_rozp') or []) < 8:     # wersja 89: pusta próba nie blokuje już całej nocy
         s.setdefault('proby_rozp', []).append(dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M'))
         s['diagnoza'] = _diagnoza(V)
-        plik = os.path.join(KAT, 'rozpoznanie.json')
-        try: os.remove(plik)
-        except Exception: pass
-        kod, log = _zbierz('football/romania/liga-2', '2024-2025', plik, max_strony=1)
-        try: d = json.load(open(plik))
-        except Exception: d = []
-        firmy = collections.Counter(o.get('bookmaker_name') for m in d for o in (m.get('1x2_market') or []))
-        s['rozpoznanie'] = dict(czas=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'), meczow=len(d), firmy=firmy.most_common(60), kod=kod, log=log)
+        s['rozpoznanie'] = _rozpoznanie()
         _wyslij(V, 'surowe/oddsportal/rozpoznanie.json', s['rozpoznanie'])
         _zapisz_stan(s); _wyslij(V, 'surowe/oddsportal/stan.json', s)
     try:
@@ -296,7 +336,7 @@ def krok(V):
     except Exception: g = 3
     if 7 <= g < 23: _zapisz_stan(s); return                     # wersja 89: w dzień tylko test, zbieranie lig wyłącznie nocą
     firmy = [f for f, n in ((s.get('rozpoznanie') or {}).get('firmy') or [])]
-    if len(firmy) < 3: return                                   # z polskiego IP też za mało firm – nie ma sensu zbierać
+    if len(firmy) < 3 or not (s.get('rozpoznanie') or {}).get('ok'): _zapisz_stan(s); return                                   # z polskiego IP też za mało firm – nie ma sensu zbierać
     kolejka = [(liga, (SEZONY_ROK if any(x in liga for x in ROK_KALENDARZOWY) else SEZONY)[i]) for i in range(3) for liga in LIGI]   # najpierw ostatni sezon wszystkich lig
     for liga, sz in kolejka:
         kl = f'{liga}|{sz}'

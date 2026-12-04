@@ -1085,7 +1085,7 @@ def _oddsportal_cron(stan, teraz, zajety=False):
         # wersja 89: w dzień tylko krótki test (rozpoznanie + diagnoza, ok. 2 min), co 20 min, dopóki test nie wyjdzie; 7:00–23:00
         try: op = json.load(open('/opt/typer/oddsportal/stan.json'))
         except Exception: op = {}
-        if (op.get('rozpoznanie') or {}).get('meczow') or len(op.get('proby_rozp') or []) >= 8: return False
+        if (op.get('rozpoznanie') or {}).get('ok') or len(op.get('proby_rozp') or []) >= 8: return False     # wersja 92: 'ok' zamiast 'meczow'
         if not (7 <= teraz.hour < 23) or time.time() - stan.get("op_ostatnio", 0) < 20 * 60: return False
     if time.time() - stan.get('op_ostatnio', 0) < 3 * 60: return False
     stan['op_ostatnio'] = time.time(); json.dump(stan, open(STAN_CRON, 'w'))
