@@ -583,10 +583,12 @@ def main(wyslij=True, oferta_sb=None):
     """Liczenie + dziennik + rozliczenie + powiadomienie o nowych typach; wynik do docs/data/niespodzianki.json."""
     try: typy = licz(oferta_sb=oferta_sb)
     except Exception as e: _blad(f'licz: {type(e).__name__}: {e}'); typy = []
-    try: kosz = licz_kosz()
-    except Exception as e: _blad(f'kosz: {type(e).__name__}: {e}'); kosz = []
+    # wersja 89b: twarda bramka – w Niespodziankach, kuponie i „Wcześniej dziś” TYLKO kursy 3,2–5 (bez koszykówki po ~2,0,
+    # bez łączonych „obie strzelą” od 2,5 i bez łączonych powyżej 5)
+    typy = [x for x in typy if KURS_MIN <= float(x.get('kurs') or 0) <= KURS_MAX]
+    kosz = []
     nowe = zapisz(typy + kosz) if (typy or kosz) else []
-    try: wczes = dzisiejsze_wczesniejsze(typy + kosz)
+    try: wczes = [x for x in dzisiejsze_wczesniejsze(typy) if KURS_MIN <= float(x.get('kurs_zapisany') or x.get('kurs') or 0) <= KURS_MAX]
     except Exception as e: _blad(f'wcześniejsze: {e}'); wczes = []
     try: rozlicz()
     except Exception as e: _blad(f'rozlicz: {e}')
