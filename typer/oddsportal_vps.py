@@ -335,7 +335,7 @@ def _rozpoznanie():
     d = []
     if linki:
         open(pp, 'w').write('\n'.join(linki) + '\n')
-        kod, log2 = _uruchom(_baza() + ['--match-links-file', pp, '--season', '2024-2025', '-m', '1x2', '--full-scrape'] + TEMPO +
+        kod, log2 = _uruchom(_baza() + ['--match-links-file', pp, '--season', '2024-2025', '-m', '1x2', '--full-scrape', '-c', '1', '--request-delay', '2'] +
                              ['-f', 'json', '-o', wyn], limit=20 * 60)
         log = log + '\n=== mecze ===\n' + log2
         try: d = json.load(open(wyn))
