@@ -409,7 +409,12 @@ def dzisiejsze_wczesniejsze(aktualne):
             if pl is None: pl = oferta_pl()
             for (b, h, a, s_utc), k in pl.items():
                 if b == x.get('buk') and h == x.get('gospodarz') and a == x.get('gosc') and s_utc == x.get('start_utc'):
-                    teraz_k = k.get(x['zaklad']) or (k.get('laczone') or {}).get(x['zaklad']); break
+                    teraz_k = k.get(x['zaklad']) or (k.get('laczone') or {}).get(x['zaklad'])
+                    # wersja 91: „aktualny” kurs tylko ze świeżego odczytu (≤ 45 min) – inaczej nie mówimy „nadal warto”
+                    try:
+                        if pd.Timestamp.now(tz='UTC').tz_localize(None) - pd.Timestamp(str(k.get('czas'))[:16]) > pd.Timedelta(minutes=45): teraz_k = None
+                    except Exception: teraz_k = None
+                    break
         graj_od = round((1 + _prog(x)) / x['szansa'], 2)
         x.update(kurs_zapisany=x['kurs'], kurs_teraz=float(teraz_k) if teraz_k else None, graj_od=graj_od,
                  nadal_warto=bool(teraz_k and float(teraz_k) >= graj_od))
@@ -585,10 +590,16 @@ def main(wyslij=True, oferta_sb=None):
     except Exception as e: _blad(f'licz: {type(e).__name__}: {e}'); typy = []
     # wersja 89b: twarda bramka – w Niespodziankach, kuponie i „Wcześniej dziś” TYLKO kursy 3,2–5 (bez koszykówki po ~2,0,
     # bez łączonych „obie strzelą” od 2,5 i bez łączonych powyżej 5)
-    typy = [x for x in typy if KURS_MIN <= float(x.get('kurs') or 0) <= KURS_MAX]
+    # wersja 91: tylko zwycięzca meczu (1 lub 2). Łączone („wygra i powyżej 1,5” itp.) wycięte: kurs z oferty nie zgadzał się
+    # z tym, co bukmacher daje w kreatorze (Gagra: 4,60 w ofercie z 8:16, w Fortunie 3,03, w Superbecie 3,00).
+    typy = [x for x in typy if str(x.get('zaklad')) in ('1', '2') and KURS_MIN <= float(x.get('kurs') or 0) <= KURS_MAX]
+    def _swiezy(x, minut=60):                # wersja 91: kurs pokazujemy tylko ze świeżego odczytu
+        try: return pd.Timestamp.now(tz='UTC').tz_localize(None) - pd.Timestamp(str(x.get('kurs_odczyt'))[:16]) <= pd.Timedelta(minutes=minut)
+        except Exception: return False
+    typy = [x for x in typy if _swiezy(x)]
     kosz = []
     nowe = zapisz(typy + kosz) if (typy or kosz) else []
-    try: wczes = [x for x in dzisiejsze_wczesniejsze(typy) if KURS_MIN <= float(x.get('kurs_zapisany') or x.get('kurs') or 0) <= KURS_MAX]
+    try: wczes = [x for x in dzisiejsze_wczesniejsze(typy) if str(x.get('zaklad')) in ('1', '2') and KURS_MIN <= float(x.get('kurs_zapisany') or x.get('kurs') or 0) <= KURS_MAX]
     except Exception as e: _blad(f'wcześniejsze: {e}'); wczes = []
     try: rozlicz()
     except Exception as e: _blad(f'rozlicz: {e}')

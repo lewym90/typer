@@ -426,7 +426,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 90;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 91;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1822,8 +1822,8 @@ function widokTypy(){ const t = S.tab === 'value' ? 'value' : S.tab === 'niesp' 
 function kuponDnia(T){
   const N = S.niesp || {}, BUKN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
   T = T || [...(N.typy || [])];
-  const kOK = k => k && (k.typy || []).every(x => +x.kurs >= 3.2 && +x.kurs <= 5);   /* wersja 89b */
-  T = T.filter(x => +x.kurs >= 3.2 && +x.kurs <= 5);
+  const kOK = k => k && (k.typy || []).every(x => ['1', '2'].includes(String(x.zaklad)) && +x.kurs >= 3.2 && +x.kurs <= 5);   /* wersja 89b */
+  T = T.filter(x => ['1', '2'].includes(String(x.zaklad)) && +x.kurs >= 3.2 && +x.kurs <= 5);
   const KD = (kOK(N.kupon_szansa) ? N.kupon_szansa : null) || (T.filter(x => ['1', '2'].includes(x.zaklad)).sort((a, b) => b.szansa - a.szansa).slice(0, 1).map(x => ({typy: [x], kurs: x.kurs, szansa: x.szansa}))[0]);
   if(!KD) return '';
   return `<section class="kd"><div class="kd-h"><span>🎯 Kupon dnia</span><b>${num(KD.kurs)}</b></div>` +
@@ -1834,7 +1834,7 @@ function widokNiesp(){
   /* wersja 88: uporządkowany widok – kupon dnia, typy, wcześniej dziś, wyniki. Bez długich opisów. */
   const N = S.niesp || {}, dz = N.dziennik || {};
   const BUKN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
-  const ZK = (x, k) => k >= 3.2 && k <= 5;   /* wersja 89b: tylko kursy 3,2–5 */
+  const ZK = (x, k) => ['1', '2'].includes(String(x.zaklad)) && k >= 3.2 && k <= 5;   /* wersja 91: tylko zwycięzca meczu */   /* wersja 89b: tylko kursy 3,2–5 */
   const T = [...(N.typy || [])].filter(x => ZK(x, +x.kurs)).sort((a, b) => String(a.start).localeCompare(String(b.start)));
   const godz = x => esc(String(x.start).slice(11, 16));
   const odczyt = x => x.sprawdzony ? `kurs sprawdzony ${esc(x.odczyt_pl || '')}` : x.odczyt_pl ? `kurs z ${esc(x.odczyt_pl)}` : '';
