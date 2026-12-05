@@ -36,11 +36,11 @@ ZRODLA = {
     'tipsto':        ('weryfikowane', ['https://www.tipsto.io/', 'https://www.tipsto.io/tips']),
     'betrush':       ('weryfikowane', ['https://betrush.com/', 'https://betrush.com/tipsters']),
     # --- polskie serwisy i fora
-    'typersi':       ('spolecznosc', ['https://typersi.pl/', 'https://typersi.pl/jutro/tomorrow', 'https://typersi.pl/wczoraj/yesterday']),
+    'typersi':       ('spolecznosc', ['https://typersi.pl/', 'https://typersi.pl/pozostali/remainder', 'https://typersi.pl/jutro/tomorrow', 'https://typersi.pl/wczoraj/yesterday']),   # wersja 95: + reszta typerów
     'zagranie':      ('spolecznosc', ['https://zagranie.com/typy-bukmacherskie/', 'https://zagranie.com/']),
     'betonline':     ('spolecznosc', ['https://betonline.net.pl/', 'https://betonline.net.pl/forum/']),
     'legalni':       ('spolecznosc', ['https://legalnibukmacherzy.pl/typy-bukmacherskie/']),
-    'meczyki':       ('eksperci',    ['https://www.meczyki.pl/typy-bukmacherskie', 'https://www.meczyki.pl/typy']),
+    'meczyki':       ('eksperci',    ['https://www.meczyki.pl/typy-bukmacherskie', 'https://api.meczyki.pl/api/ts-preview-types/get-types-by-day?day={dzis}&page=1']),   # wersja 95: API z typami
     'zawodtyper':    ('eksperci',    ['https://zawodtyper.pl/', 'https://zawodtyper.pl/typy-bukmacherskie/']),
     'goal':          ('eksperci',    ['https://www.goal.pl/typy-bukmacherskie/']),
     'typydnia':      ('spolecznosc', ['https://typydnia.net.pl/']),
@@ -207,6 +207,7 @@ def rozpoznanie(V, KP, s):
     for nazwa, (rodzaj, adresy) in ZRODLA.items():
         if zostalo() < 60: spis['zrodla'][nazwa] = dict(pominiete='brak czasu'); continue
         t0 = time.time()
+        adresy = [u.replace('{dzis}', _teraz_pl().strftime('%Y-%m-%d')) for u in adresy]     # wersja 95
         try: w = rozpoznaj_zrodlo(nazwa, rodzaj, adresy, s, B, A, SL, KP, V)
         except Exception as e: w = dict(zrodlo=nazwa, rodzaj=rodzaj, blad=_blad(e), strony=[], przegladarka=[], glebiej=[])
         w['sekund'] = round(time.time() - t0)
@@ -275,6 +276,7 @@ def migawka(V, KP, s):
     for x in lista:
         if zostalo() < 40: break
         html = None
+        x = dict(x, url=re.sub(r'day=\d{4}-\d{2}-\d{2}', 'day=' + teraz.strftime('%Y-%m-%d'), x['url']))     # wersja 95: API meczyki – dzisiejsza data
         if x['metoda'] == 'przegladarka':
             if B is None: B = A.Przegladarka()
             pg, info, _ = B.strona(x['url'], czekaj=5000, filtr=r'^$', limit_odp=0)

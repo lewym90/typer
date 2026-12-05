@@ -986,6 +986,7 @@ def tryb_cron():
     if not zmiana and not przed and (minut < 110 or teraz.hour < 7):
         if analityk: _analityk_raz_dziennie(stan, dzis)
         elif not _radar_cron(stan, teraz):
+            if _radar_typy_cron(stan, teraz): return
             if _oddsportal_cron(stan, teraz, _zbieracz_noc_zajety(teraz)): return     # wersja 92: krótki test dzienny nie czeka na okna Zbieracza
             _zbieracz_cron(stan, teraz)
         return
@@ -1072,6 +1073,42 @@ def _zbieracz_noc_zajety(teraz):
     """Czy w nocy jest mecz w oknie skanera składów (wtedy pierwszeństwo ma Zbieracz)."""
     try: return bool(_zbieracz_okno())
     except Exception: return False
+
+
+def radar_typy():
+    """Wersja 95: pobiera typer/radar_typy_vps.py i czyta archiwum Radaru (typy z internetu) → repozytorium."""
+    s = ses(); cel = os.path.join(KATALOG, 'radar_typy_vps.py')
+    try:
+        r = s.get(f'{RAW}/typer/radar_typy_vps.py?t={int(time.time())}', timeout=20); r.raise_for_status(); open(cel, 'wb').write(r.content)
+    except Exception as e:
+        if not os.path.exists(cel): print('Radar typy – brak modułu:', e); return
+    if KATALOG not in sys.path: sys.path.insert(0, KATALOG)
+    import radar_typy_vps as R
+    R.krok(sys.modules[__name__])
+
+
+def _radar_typy_cron(stan, teraz):
+    """Wersja 95: czytanie typów z archiwum Radaru po migawkach (11:15, 15:15, 19:15) i wieczorem (22:00); pierwszy raz od razu
+    (całe archiwum, do 25 min). Potem tylko dzień dzisiejszy i wczorajszy – ok. 1 min. True = uruchomiono."""
+    dzis = teraz.strftime('%Y-%m-%d')
+    if not (7 <= teraz.hour < 24): return False
+    slot = None
+    if not stan.get('radar_typy'): slot = 'start'
+    else:
+        for g in (11, 15, 19, 22):
+            if (teraz.hour > g or (teraz.hour == g and teraz.minute >= 15)) and stan.get(f'radar_typy_{g}') != dzis: slot = g
+    if slot is None: return False
+    stan['radar_typy'] = dzis
+    if slot != 'start':
+        for g in (11, 15, 19, 22):
+            if g <= slot: stan[f'radar_typy_{g}'] = dzis
+    json.dump(stan, open(STAN_CRON, 'w'))
+    import subprocess
+    try:
+        r = subprocess.run(['nice', '-n', '19', sys.executable, os.path.abspath(__file__), '--radar-typy'], capture_output=True, text=True, timeout=1800)
+        print(teraz.strftime('%H:%M'), 'Radar typy:', (r.stdout or '')[-300:], (r.stderr or '')[-300:])
+    except Exception as e: print('Radar typy:', e)
+    return True
 
 
 def _oddsportal_cron(stan, teraz, zajety=False):
@@ -2068,6 +2105,8 @@ def main():
         analityk(); return
     if '--zbieracz' in sys.argv:
         i = sys.argv.index('--zbieracz'); zbieracz(sys.argv[i + 1] if len(sys.argv) > i + 1 else 'rano'); return
+    if '--radar-typy' in sys.argv:
+        radar_typy(); return
     if '--oddsportal' in sys.argv:
         oddsportal(); return
     if '--radar' in sys.argv:
