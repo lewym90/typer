@@ -1,0 +1,62 @@
+"""Wersja 96 – BLOGABET z kontem właściciela (sekrety BLOGABET_LOGIN / BLOGABET_HASLO, tylko w GitHub Actions).
+Krok 1 (ten plik): logowanie przeglądarką i zapis stron z typami → surowe/radar/blogabet/*.html.gz + diag.json
+(do napisania czytnika na prawdziwych stronach po zalogowaniu). Hasło nigdy nie trafia do logów ani plików.
+"""
+import os, json, gzip, time, datetime as dt
+
+OUT = os.path.join(os.path.dirname(__file__), '..', 'surowe', 'radar', 'blogabet')
+STRONY = ['https://blogabet.com/tips', 'https://blogabet.com/tips/football']
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    diag = dict(czas=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'), kroki=[])
+    login, haslo = os.environ.get('BLOGABET_LOGIN', ''), os.environ.get('BLOGABET_HASLO', '')
+    diag['sekrety'] = bool(login and haslo)
+    if not diag['sekrety']:
+        json.dump(diag, open(os.path.join(OUT, 'diag.json'), 'w'), indent=1); print('Blogabet: brak sekretów'); return
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        try: b = pw.chromium.launch(channel='chrome', headless=True)
+        except Exception: b = pw.chromium.launch(headless=True)
+        ctx = b.new_context(viewport={'width': 1366, 'height': 900}, locale='en-GB',
+                            user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
+        pg = ctx.new_page()
+        def krok(n, **kw): diag['kroki'].append(dict(n=n, url=pg.url, tytul=(pg.title() if pg else ''), **kw))
+        try:
+            r = pg.goto('https://blogabet.com/', wait_until='domcontentloaded', timeout=60000); pg.wait_for_timeout(4000)
+            krok('start', status=r.status if r else None)
+            for sel in ('#onetrust-accept-btn-handler', 'button:has-text("Accept")', 'button:has-text("AGREE")'):
+                try: pg.locator(sel).first.click(timeout=2000); break
+                except Exception: pass
+            try: pg.locator('a:has-text("LOG IN"), button:has-text("LOG IN"), a:has-text("Log in")').first.click(timeout=8000)
+            except Exception as e: krok('klik_login_blad', blad=str(e)[:150])
+            pg.wait_for_timeout(2500)
+            pola = pg.evaluate("""() => [...document.querySelectorAll('input')].filter(i => i.offsetParent).map(i => [i.name, i.type, i.id])""")
+            krok('formularz', pola=pola)
+            em = pg.locator('input[type=email]:visible, input[name*=email i]:visible, input[name*=user i]:visible, input[name*=login i]:visible').first
+            pw_ = pg.locator('input[type=password]:visible').first
+            em.fill(login, timeout=8000); pw_.fill(haslo, timeout=8000); pw_.press('Enter')
+            pg.wait_for_timeout(6000)
+            tekst = pg.evaluate('() => document.body.innerText')
+            diag['zalogowany'] = ('LOG IN' not in tekst[:3000]) or ('Logout' in tekst) or ('LOG OUT' in tekst.upper())
+            krok('po_logowaniu', zalogowany=diag['zalogowany'], fragment=tekst[:300])
+            for i, u in enumerate(STRONY):
+                r = pg.goto(u, wait_until='domcontentloaded', timeout=60000); pg.wait_for_timeout(5000)
+                for _ in range(6): pg.mouse.wheel(0, 4000); pg.wait_for_timeout(1500)
+                html = pg.content(); t = pg.evaluate('() => document.body.innerText')
+                for x in (haslo, login, login.split('@')[0]):
+                    if x and len(x) > 3: html = html.replace(x, '***'); t = t.replace(x, '***')
+                gzip.open(os.path.join(OUT, f'strona_{i}.html.gz'), 'wb').write(html.encode())
+                krok(f'strona_{i}', status=r.status if r else None, dlugosc=len(html), zaloguj_sie='log in to view' in t.lower(), fragment=t[:400])
+        except Exception as e: krok('blad', blad=f'{type(e).__name__}: {e}'[:300])
+        b.close()
+    s = json.dumps(diag, ensure_ascii=False, indent=1)
+    for x in (haslo, login, login.split('@')[0]):
+        if x and len(x) > 3: s = s.replace(x, '***')
+    open(os.path.join(OUT, 'diag.json'), 'w').write(s)
+    print('Blogabet:', 'zalogowany' if diag.get('zalogowany') else 'NIE zalogowany', [k['n'] for k in diag['kroki']])
+
+
+if __name__ == '__main__':
+    main()
