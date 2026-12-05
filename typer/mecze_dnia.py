@@ -1,0 +1,364 @@
+"""Wersja 94 – MECZE DNIA: każdy dzisiejszy (i jutrzejszy) mecz piłkarski z kursami Pinnacle przeanalizowany „w całości”.
+
+Po co: właściciel chce wejść, kliknąć np. „Polska – Ekstraklasa” i zobaczyć typy ze szczegółami WSZYSTKICH meczów,
+a nie kilka podsuniętych typów i analizę „kto ma niższy kurs, ten wygra”.
+
+Jak (osobny workflow .github/workflows/mecze.yml, co ~40 min, przyrostowo – każdy przebieg dokłada kolejne mecze):
+ 1. Lista meczów dnia z FotMob (kraj, liga, godzina) + kursy Pinnacle (uczciwe szanse rynku bez marży) + Superbet 1X2 (kurs PL).
+ 2. TECZKA każdego meczu z FotMob (przez przeglądarkę – FotMob podpisuje zapytania): forma (5 ostatnich), tabela, braki
+    kadrowe z datą powrotu, H2H, sędzia, statystyki-ciekawostki, wiadomości o meczu, skład (przewidywany/potwierdzony).
+ 3. ANALITYK (jedno zapytanie do darmowego Gemini na mecz, najpierw modele „lite” – mocniejsze zostają dla Analityka 3-krokowego):
+    patrzy na mecz w całości, ZANIM zobaczy kursy ocenia szanse, potem porównuje z rynkiem; zwraca typ, pewność, powody i ryzyka.
+    Ma zakaz „faworyt wygra, bo ma niższy kurs” – musi wskazać konkret z teczki.
+ 4. Rozliczenie: wyniki z listy FotMob → trafność typów i wynik po uczciwym kursie rynku (−5%) – pokazywane w aplikacji.
+Pliki: docs/data/mecze_dnia.json (aplikacja), docs/data/archiwum/mecze/<dzień>.json.gz (pełne rekordy + rozliczenie).
+"""
+import os, re, sys, json, gzip, time, datetime as dt
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(__file__))
+import analityk as A
+import ai_raport as AI
+
+OUT = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data')
+ARCH = os.path.join(OUT, 'archiwum', 'mecze')
+T0 = time.time()
+LIMIT_S = float(os.environ.get('MECZE_LIMIT_S') or 22 * 60)        # cały przebieg
+LIMIT_TECZKI_S = float(os.environ.get('MECZE_TECZKI_S') or 9 * 60)
+AI.CZAS_AI_GITHUB = 16 * 60
+KRAJE_NAJPIERW = ['POL', 'INT', 'ENG', 'ESP', 'ITA', 'GER', 'FRA', 'NED', 'POR', 'TUR', 'BEL', 'SCO']
+NAZWY_KRAJOW = {'POL': 'Polska', 'INT': 'Puchary i reprezentacje', 'ENG': 'Anglia', 'ESP': 'Hiszpania', 'ITA': 'Włochy', 'GER': 'Niemcy',
+                'FRA': 'Francja', 'NED': 'Holandia', 'POR': 'Portugalia', 'TUR': 'Turcja', 'BEL': 'Belgia', 'SCO': 'Szkocja', 'AUT': 'Austria',
+                'SUI': 'Szwajcaria', 'DEN': 'Dania', 'SWE': 'Szwecja', 'NOR': 'Norwegia', 'CZE': 'Czechy', 'SVK': 'Słowacja', 'GRE': 'Grecja',
+                'CRO': 'Chorwacja', 'SRB': 'Serbia', 'ROU': 'Rumunia', 'HUN': 'Węgry', 'UKR': 'Ukraina', 'RUS': 'Rosja', 'CYP': 'Cypr',
+                'ISR': 'Izrael', 'BUL': 'Bułgaria', 'SVN': 'Słowenia', 'IRL': 'Irlandia', 'WAL': 'Walia', 'NIR': 'Irlandia Płn.',
+                'FIN': 'Finlandia', 'ISL': 'Islandia', 'USA': 'USA', 'MEX': 'Meksyk', 'BRA': 'Brazylia', 'ARG': 'Argentyna', 'CHI': 'Chile',
+                'COL': 'Kolumbia', 'URU': 'Urugwaj', 'PAR': 'Paragwaj', 'PER': 'Peru', 'ECU': 'Ekwador', 'JPN': 'Japonia', 'KOR': 'Korea Płd.',
+                'CHN': 'Chiny', 'AUS': 'Australia', 'KSA': 'Arabia Saudyjska', 'UAE': 'ZEA', 'QAT': 'Katar', 'EGY': 'Egipt', 'MAR': 'Maroko',
+                'RSA': 'RPA', 'IND': 'Indie', 'IDN': 'Indonezja', 'THA': 'Tajlandia', 'VIE': 'Wietnam', 'MAS': 'Malezja', 'IRN': 'Iran'}
+TYPY = {'1': 'wygra gospodarz', 'X': 'remis', '2': 'wygra gość', '1X': 'gospodarz lub remis', 'X2': 'gość lub remis', '12': 'bez remisu',
+        'Over 2.5': 'powyżej 2,5 gola', 'Under 2.5': 'poniżej 2,5 gola', 'Over 1.5': 'powyżej 1,5 gola', 'Under 3.5': 'poniżej 3,5 gola',
+        'BTTS Tak': 'obie strzelą – tak', 'BTTS Nie': 'obie strzelą – nie'}
+STAN = dict(meczow=0, z_pinnacle=0, nowych_teczek=0, nowych_analiz=0, bledy=[])
+
+
+def _blad(t):
+    if len(STAN['bledy']) < 20: STAN['bledy'].append(str(t)[:200])
+
+
+def _zostalo(): return LIMIT_S - (time.time() - T0)
+
+
+def _warszawa(): return pd.Timestamp.now(tz='Europe/Warsaw')
+
+
+# ------------------------------------------------------------------ dane bazowe
+def lista_fotmob(ymd):
+    o = A._fm_strona(f'https://www.fotmob.com/?date={ymd}', {'l': '/api/data/matches?'}, {'l'})
+    out = []
+    for lg in ((o.get('l') or {}).get('leagues') or []):
+        for m in lg.get('matches') or []:
+            st = m.get('status') or {}
+            try: t = pd.Timestamp(st.get('utcTime'))
+            except Exception: continue
+            out.append(dict(mid=str(m['id']), kraj=lg.get('ccode') or '', liga=lg.get('name') or '', liga_id=lg.get('primaryId') or lg.get('id'),
+                            ranga=lg.get('internalRank') or 999, h=(m.get('home') or {}).get('name'), a=(m.get('away') or {}).get('name'),
+                            h_id=(m.get('home') or {}).get('id'), a_id=(m.get('away') or {}).get('id'), t=t,
+                            koniec=bool(st.get('finished')), anul=bool(st.get('cancelled')), start=bool(st.get('started')),
+                            wynik=st.get('scoreStr') if st.get('finished') else None, powod=(st.get('reason') or {}).get('short')))
+    return out
+
+
+def _bez_marzy(k):
+    try:
+        p = {s: 1 / float(v) for s, v in k.items() if v}
+        z = sum(p.values()); return {s: v / z for s, v in p.items()} if len(p) == len(k) and z > 0 else None
+    except Exception: return None
+
+
+def pinnacle_mecze():
+    import pinnacle
+    out = []
+    for h, a, t, r in pinnacle.oferta('pilka'):
+        ml = _bez_marzy({k: (r.get('ml|0') or {}).get(k) for k in ('home', 'draw', 'away')})
+        if not ml: continue
+        rn = {'1': ml['home'], 'X': ml['draw'], '2': ml['away']}
+        for l in ('1.5', '2.5', '3.5'):
+            tt = _bez_marzy({k: (r.get(f'tot|0|{l}') or {}).get(k) for k in ('over', 'under')})
+            if tt: rn[f'Over {l}'] = tt['over']; rn[f'Under {l}'] = tt['under']
+        out.append((h, a, pd.Timestamp(t), rn))
+    return out
+
+
+def superbet_1x2():
+    try:
+        import kursy_pl as K, niespodzianki as N
+        ev = K.oferta_superbet(K._sesja())
+        return [(k[1], k[2], pd.Timestamp(k[3]).tz_localize('UTC'), {z: v[z] for z in ('1', 'X', '2')}) for k, v in N.oferta_superbet_na_zywo(ev).items()]
+    except Exception as e: _blad(f'Superbet: {e}'); return []
+
+
+def _dopasuj(m, lista, tol_min=20):
+    best = None
+    for h, a, t, r in lista:
+        if abs((t - m['t']).total_seconds()) > tol_min * 60: continue
+        s = min(A._podobne(m['h'], h), A._podobne(m['a'], a))
+        if s >= 0.6 and (best is None or s > best[0]): best = (s, r)
+    return best[1] if best else None
+
+
+# ------------------------------------------------------------------ teczka
+def _forma(tf, i):
+    try:
+        out = []
+        for g in (tf or [])[i]:
+            tt = g.get('tooltipText') or {}
+            nasz_dom = (g.get('home') or {}).get('isOurTeam')
+            out.append(dict(w=g.get('resultString'), wynik=g.get('score'), rywal=(tt.get('awayTeam') if nasz_dom else tt.get('homeTeam')),
+                            dom=bool(nasz_dom), data=str((g.get('date') or {}).get('utcTime') or '')[:10]))
+        return out
+    except Exception: return []
+
+
+def _tabela(tab, h_id, a_id):
+    try:
+        tb = ((tab or {}).get('data') or {}).get('table') or {}
+        wsz = tb.get('all') or []
+        def poz(tid):
+            for r in wsz:
+                if str(r.get('id')) == str(tid):
+                    return dict(poz=r.get('idx'), pkt=r.get('pts'), mecze=r.get('played'), bramki=r.get('scoresStr'),
+                                bilans=f"{r.get('wins')}-{r.get('draws')}-{r.get('losses')}")
+        return dict(h=poz(h_id), a=poz(a_id), druzyn=len(wsz)) if wsz else None
+    except Exception: return None
+
+
+def teczka(m):
+    """Szczegóły meczu z FotMob → zwięzła teczka (to widzi właściciel i Analityk)."""
+    o = A._fm_strona(f"https://www.fotmob.com/match/{m['mid']}", {'d': 'matchDetails', 'n': 'matchNews', 't': '/api/data/table?'}, {'d'},
+                     czekaj=14, dodatkowo=2.5)
+    d = o.get('d')
+    if not d: return None
+    c = d.get('content') or {}; mf = c.get('matchFacts') or {}; lu = c.get('lineup') or {}
+    t = {}
+    t['forma_h'] = _forma(mf.get('teamForm'), 0); t['forma_a'] = _forma(mf.get('teamForm'), 1)
+    t['tabela'] = _tabela(o.get('t'), m['h_id'], m['a_id'])
+    for s, k in (('homeTeam', 'braki_h'), ('awayTeam', 'braki_a')):
+        b = A.braki_druzyny(lu.get(s)) or {}
+        tl = lu.get(s) or {}
+        wszyscy = []
+        for p in (tl.get('unavailable') or []):
+            u = p.get('unavailability') or {}
+            wszyscy.append(dict(nazwa=p.get('name'), powod={'injury': 'kontuzja', 'suspension': 'kara'}.get(u.get('type'), u.get('type') or ''),
+                                powrot=u.get('expectedReturn') or '', wazny=p.get('name') in [x.get('nazwa') for x in b.get('wazni') or []]))
+        t[k] = wszyscy[:10]
+    t['sklad'] = lu.get('lineupType')
+    h2h = c.get('h2h') or {}
+    t['h2h'] = dict(bilans=h2h.get('summary'),
+                    ostatnie=[dict(data=str((x.get('time') or {}).get('utcTime') or '')[:10], mecz=f"{(x.get('home') or {}).get('name')} – {(x.get('away') or {}).get('name')}",
+                                   wynik=(x.get('status') or {}).get('scoreStr')) for x in (h2h.get('matches') or []) if (x.get('status') or {}).get('finished')][:5])
+    ib = mf.get('infoBox') or {}
+    t['sedzia'] = (ib.get('Referee') or {}).get('text')
+    try:
+        st = {s.get('type'): s.get('value') for s in (ib.get('Referee') or {}).get('stats') or []}
+        if st.get('yellowCards'): t['sedzia'] += f" (żółte {st['yellowCards']}/mecz)"
+    except Exception: pass
+    t['stadion'] = (ib.get('Stadium') or {}).get('name')
+    t['ciekawostki'] = [x.get('text') for x in (mf.get('insights') or []) if x.get('text')][:8]
+    tyt = []
+    def zb(x):
+        if isinstance(x, dict):
+            if isinstance(x.get('title'), str): tyt.append(x['title'])
+            for v in x.values(): zb(v)
+        elif isinstance(x, list):
+            for v in x: zb(v)
+    zb(o.get('n')); t['wiadomosci'] = list(dict.fromkeys(tyt))[:8]
+    t['czas'] = _warszawa().strftime('%Y-%m-%d %H:%M')
+    return t
+
+
+# ------------------------------------------------------------------ Analityk (jedno zapytanie)
+ZASADY = """Jesteś doświadczonym analitykiem piłkarskim. Patrzysz na mecz W CAŁOŚCI: forma i jej jakość (z kim grali), sytuacja
+w tabeli i stawka (walka o tytuł, puchary, utrzymanie, nic do grania), braki kadrowe i ich waga, zmęczenie i terminarz, mecze
+bezpośrednie, gospodarz/gość, sędzia, wiadomości. Zasady:
+- NIE zakładaj, że faworyt wygra. Argument „ma lepszy skład/niższy kurs” bez konkretu z teczki jest zakazany.
+- Każdy powód musi wskazywać konkretny fakt z teczki (liczba, nazwisko, wynik, miejsce w tabeli). Nie zmyślaj faktów spoza teczki.
+- Jeśli teczka jest uboga, napisz to i daj pewność „niska”.
+- Najpierw oceń szanse SAM (szanse_wlasne), dopiero potem spójrz na szanse rynku i wybierz typ.
+- Typ wybierz z listy dozwolonych. Szukaj tam, gdzie Twoja ocena całości różni się od rynku – ale nie na siłę: jeśli rynek
+  dobrze wycenia mecz, wybierz najbardziej prawdopodobny sensowny typ i daj pewność „niska” lub „średnia”.
+Odpowiedz WYŁĄCZNIE JSON-em:
+{"szanse_wlasne":{"1":0.0,"X":0.0,"2":0.0},"powyzej_2_5":0.0,"obie_strzela":0.0,
+ "typ":"<klucz z listy>","szansa_typu":0.0,"pewnosc":"niska|średnia|wysoka",
+ "w_skrocie":"<1 zdanie: o co chodzi w tym meczu>",
+ "powody":["<3-5 konkretnych powodów z teczki>"],"ryzyka":["<1-3 co może pójść inaczej>"],
+ "wynik":"<najbardziej prawdopodobny wynik np. 1:1>"}"""
+
+
+def _pytaj_lekko(tekst):
+    """Darmowy Gemini, najpierw modele lite/flash (duże darmowe limity) – mocniejsze zostają dla Analityka 3-krokowego."""
+    stare = AI.dostepne_modele
+    try:
+        AI.dostepne_modele = lambda: sorted(stare(), key=lambda n: (0 if 'lite' in n else 1 if 'flash' in n else 2, AI._ranga_modelu(n)))
+        return AI._pytaj(tekst, temperatura=0.3, maks=3000, jako_json=True, timeout=90)
+    finally: AI.dostepne_modele = stare
+
+
+def analiza(m):
+    tk = m.get('teczka') or {}
+    rn = m.get('rynek') or {}
+    lista = {k: TYPY[k] for k in TYPY if k in rn or k in ('1X', 'X2', '12', 'BTTS Tak', 'BTTS Nie')}
+    tekst = (ZASADY + f"\n\nMECZ: {m['h']} (gospodarz) – {m['a']} (gość), {NAZWY_KRAJOW.get(m['kraj'], m['kraj'])} – {m['liga']}, "
+             f"{m['t'].tz_convert('Europe/Warsaw').strftime('%d.%m %H:%M')}\nTECZKA (FotMob):\n{json.dumps(tk, ensure_ascii=False)[:9000]}\n\n"
+             f"SZANSE RYNKU (Pinnacle bez marży – zobacz dopiero po własnej ocenie): {json.dumps({k: round(v, 3) for k, v in rn.items()})}\n"
+             f"DOZWOLONE TYPY: {json.dumps(lista, ensure_ascii=False)}")
+    txt, model = _pytaj_lekko(tekst)
+    if not txt: return None
+    try: j = AI._wyciagnij_json(txt)
+    except Exception: j = None
+    if not isinstance(j, dict) or j.get('typ') not in TYPY: return None
+    j['model'] = model; j['czas'] = _warszawa().strftime('%Y-%m-%d %H:%M')
+    return j
+
+
+# ------------------------------------------------------------------ szanse rynku dla typów łączonych
+def rynek_typu(rn, k):
+    if not rn: return None
+    if k in rn: return rn[k]
+    if k == '1X' and '1' in rn: return rn['1'] + rn['X']
+    if k == 'X2' and '2' in rn: return rn['2'] + rn['X']
+    if k == '12' and '1' in rn: return rn['1'] + rn['2']
+    return None
+
+
+def trafiony(k, wynik):
+    try: g1, g2 = [int(x) for x in re.findall(r'\d+', str(wynik))[:2]]
+    except Exception: return None
+    s = g1 + g2
+    return {'1': g1 > g2, 'X': g1 == g2, '2': g2 > g1, '1X': g1 >= g2, 'X2': g2 >= g1, '12': g1 != g2, 'Over 2.5': s > 2, 'Under 2.5': s < 3,
+            'Over 1.5': s > 1, 'Under 3.5': s < 4, 'BTTS Tak': g1 > 0 and g2 > 0, 'BTTS Nie': g1 == 0 or g2 == 0}.get(k)
+
+
+# ------------------------------------------------------------------ pliki
+def _plik(d): return os.path.join(ARCH, f'{d}.json.gz')
+
+
+def wczytaj(d):
+    try: return json.load(gzip.open(_plik(d)))
+    except Exception: return {}
+
+
+def zapisz(d, rek):
+    os.makedirs(ARCH, exist_ok=True)
+    with gzip.open(_plik(d), 'wt', encoding='utf-8') as f: json.dump(rek, f, ensure_ascii=False, default=str)
+
+
+def _priorytet(m):
+    k = m['kraj']
+    return (KRAJE_NAJPIERW.index(k) if k in KRAJE_NAJPIERW else 50, m['ranga'] if isinstance(m['ranga'], int) else 999, m['t'])
+
+
+def main():
+    teraz = _warszawa(); dni = [(teraz - pd.Timedelta(days=1)).strftime('%Y-%m-%d'), teraz.strftime('%Y-%m-%d'),
+                                (teraz + pd.Timedelta(days=1)).strftime('%Y-%m-%d')]
+    rek = {d: wczytaj(d) for d in dni}
+    pin = pinnacle_mecze(); sb = superbet_1x2()
+    STAN['pinnacle'] = len(pin); STAN['superbet'] = len(sb)
+    for d in dni:
+        lst = lista_fotmob(d.replace('-', ''))
+        for m in lst:
+            r = rek[d].get(m['mid'])
+            if r:      # aktualizacja statusu/wyniku, kursów przed meczem
+                r.update(koniec=m['koniec'], anul=m['anul'], start=m['start'], wynik=m['wynik'])
+            elif not m['start'] and not m['koniec'] and m['t'] > pd.Timestamp.now(tz='UTC'):
+                rn = _dopasuj(m, pin)
+                if not rn: continue                       # bez kursów Pinnacle – mecz poza ofertą
+                r = dict(m, t=str(m['t']), rynek=rn); rek[d][m['mid']] = r
+            else: continue
+            if not r.get('koniec') and not r.get('start'):
+                rn = _dopasuj(dict(m, t=pd.Timestamp(r['t'])), pin)
+                if rn: r['rynek'] = rn
+                k = _dopasuj(dict(m, t=pd.Timestamp(r['t'])), sb)
+                if k: r['pl'] = dict(k, buk='Superbet')
+    # kolejka: teczki (najpierw mecze najbliższe i z priorytetowych lig; odświeżenie składu < 2 h przed meczem)
+    teraz_u = pd.Timestamp.now(tz='UTC')
+    kolejka = []
+    for d in dni[1:]:
+        for r in rek[d].values():
+            t = pd.Timestamp(r['t'])
+            if r.get('start') or r.get('koniec') or t < teraz_u or t > teraz_u + pd.Timedelta(hours=30): continue
+            stara = r.get('teczka') and r['teczka'].get('sklad') != 'standard' and t - teraz_u < pd.Timedelta(hours=2) and not r.get('odswiezona')
+            if not r.get('teczka') or stara: kolejka.append((d, r, bool(stara)))
+    kolejka.sort(key=lambda x: (_priorytet(dict(x[1], t=pd.Timestamp(x[1]['t']))), ))
+    t_tecz = time.time()
+    for d, r, odsw in kolejka:
+        if time.time() - t_tecz > LIMIT_TECZKI_S or _zostalo() < 6 * 60: break
+        try:
+            tk = teczka(dict(r, t=pd.Timestamp(r['t'])))
+            if tk:
+                r['teczka'] = tk; STAN['nowych_teczek'] += 1
+                if odsw: r['odswiezona'] = True; r.pop('ai', None)     # potwierdzony skład → nowa analiza
+        except Exception as e: _blad(f"teczka {r['h']}: {type(e).__name__}: {e}")
+    # analizy
+    do_ai = [r for d in dni[1:] for r in rek[d].values() if r.get('teczka') and not r.get('ai') and not r.get('start') and not r.get('koniec')
+             and pd.Timestamp(r['t']) > teraz_u]
+    do_ai.sort(key=lambda r: _priorytet(dict(r, t=pd.Timestamp(r['t']))))
+    for r in do_ai:
+        if _zostalo() < 90: break
+        try:
+            a = analiza(dict(r, t=pd.Timestamp(r['t'])))
+            if a: r['ai'] = a; STAN['nowych_analiz'] += 1
+            elif AI.STAN.get('przeciazenie') or not AI.dostepne_modele(): break
+        except Exception as e: _blad(f"AI {r['h']}: {type(e).__name__}: {e}")
+    for d in dni: zapisz(d, rek[d])
+    eksport(rek, dni)
+
+
+def _karta(r):
+    a = r.get('ai') or {}; rn = r.get('rynek') or {}; k = a.get('typ')
+    pr = rynek_typu(rn, k) if k else None
+    pl = r.get('pl') or {}
+    kurs_pl = pl.get(k) if k in ('1', 'X', '2') else None
+    t = pd.Timestamp(r['t']).tz_convert('Europe/Warsaw')
+    h, g = r['h'], r['a']
+    opis = (TYPY.get(k, k) or '').replace('gospodarz', h).replace('gość', g) if k else None
+    return dict(mid=r['mid'], kraj=r['kraj'], kraj_pl=NAZWY_KRAJOW.get(r['kraj'], r['kraj'] or 'Inne'), liga=r['liga'], godz=t.strftime('%H:%M'),
+                data=t.strftime('%Y-%m-%d'), h=h, a=g, wynik=r.get('wynik'), koniec=r.get('koniec'), start=r.get('start'),
+                rynek={x: round(v, 3) for x, v in rn.items() if x in ('1', 'X', '2', 'Over 2.5', 'Under 2.5')},
+                pl={x: pl.get(x) for x in ('1', 'X', '2') if pl.get(x)}, typ=k, opis=opis, szansa=a.get('szansa_typu'),
+                szansa_rynku=round(pr, 3) if pr else None, kurs_uczciwy=round(1 / pr, 2) if pr else None, kurs_pl=kurs_pl,
+                pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
+                szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None)
+
+
+def eksport(rek, dni):
+    teraz = _warszawa()
+    karty = [_karta(r) for d in dni[1:] for r in rek[d].values()
+             if not r.get('anul') and pd.Timestamp(r['t']).tz_convert('Europe/Warsaw').strftime('%Y-%m-%d') in dni[1:]]
+    karty = list({x['mid']: x for x in karty}.values())
+    karty.sort(key=lambda x: (x['data'], x['godz']))
+    # rozliczenie z archiwum (ostatnie 30 dni)
+    roz = []
+    for f in sorted(os.listdir(ARCH))[-30:] if os.path.isdir(ARCH) else []:
+        try: dd = json.load(gzip.open(os.path.join(ARCH, f)))
+        except Exception: continue
+        for r in dd.values():
+            k = (r.get('ai') or {}).get('typ')
+            if not k or not r.get('koniec'): continue
+            tr = trafiony(k, r.get('wynik')); pr = rynek_typu(r.get('rynek'), k)
+            if tr is None or not pr: continue
+            roz.append(dict(tr=tr, zysk=(0.95 / pr - 1) if tr else -1, pew=(r.get('ai') or {}).get('pewnosc'),
+                            wiecej=(r['ai'].get('szansa_typu') or 0) > pr + 0.03))
+    def st(x):
+        return dict(n=len(x), weszlo=sum(y['tr'] for y in x) / len(x), roi=sum(y['zysk'] for y in x) / len(x)) if x else dict(n=0)
+    wyn = dict(wszystkie=st(roz), wysoka=st([x for x in roz if x['pew'] == 'wysoka']), wiecej_niz_rynek=st([x for x in roz if x['wiecej']]))
+    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn,
+               stan=dict(STAN, ai_model=AI.STAN.get('model'), przegladarka_s=round(A._PW.get('czas', 0)), meczow=len(karty),
+                         z_analiza=sum(1 for x in karty if x['typ'])))
+    with open(os.path.join(OUT, 'mecze_dnia.json'), 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, default=str)
+    print(f"Mecze dnia: {len(karty)} meczów, z analizą {out['stan']['z_analiza']}; nowe teczki {STAN['nowych_teczek']}, nowe analizy {STAN['nowych_analiz']}; "
+          f"rozliczone {wyn['wszystkie'].get('n')}; błędy {STAN['bledy'][:3]}")
+
+
+if __name__ == '__main__':
+    main()

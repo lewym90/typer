@@ -1,0 +1,54 @@
+# Wersja 94: MECZE DNIA – każdy mecz z kursami Pinnacle analizowany „w całości” (typer/mecze_dnia.py), przyrostowo co ~40 min.
+# Uruchamia go Budzik (GitHub gubi zaplanowane uruchomienia); cron poniżej to zapas.
+name: Mecze dnia
+on:
+  schedule:
+    - cron: "20 5-22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mecze:
+    concurrency:
+      group: mecze-dnia
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt && pip install -q playwright
+      - name: Przeglądarka do FotMob
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python -c "from playwright.sync_api import sync_playwright as s; p=s().start(); p.chromium.launch(channel='chrome').close(); p.stop()" || python -m playwright install chromium
+      - name: Analiza meczów dnia
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python typer/mecze_dnia.py
+      - name: Zapisz
+        run: |
+          git config user.name "typer-bot"
+          git config user.email "typer-bot@users.noreply.github.com"
+          git add docs/data/mecze_dnia.json docs/data/archiwum/mecze docs/data/ai_limity.json docs/data/ai_licznik.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "bez zmian"; else
+            git commit -q -m "Mecze dnia $(date -u +%F\ %H:%M)"
+            for i in 1 2 3 4 5; do
+              if git pull -q --rebase; then git push -q && break
+              else
+                pliki=$(git diff --name-only --diff-filter=U)
+                [ -n "$pliki" ] && git checkout --theirs -- $pliki && git add -- $pliki
+                GIT_EDITOR=true git rebase --continue || git rebase --abort
+                git push -q && break
+              fi
+              sleep 7
+            done
+          fi

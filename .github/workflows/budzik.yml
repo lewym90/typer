@@ -56,6 +56,14 @@ jobs:
                       if not trwa and minut >= 30:
                           api('actions/workflows/typer.yml/dispatches', {'ref': 'main'})
                           print(teraz.strftime('%H:%M'), f'uruchomiłem Typera (ostatnie liczenie {round(minut)} min temu)', flush=True)
+                      # wersja 94: Mecze dnia (analiza wszystkich meczów) – co 40 min
+                      md = uruchomienia('mecze.yml')
+                      trwa_m = any(r['status'] in ('queued', 'in_progress', 'waiting', 'pending', 'requested') for r in md)
+                      ost_m = max((dt.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00')) for r in md), default=None)
+                      min_m = (dt.datetime.now(dt.timezone.utc) - ost_m).total_seconds() / 60 if ost_m else 999
+                      if not trwa_m and min_m >= 40:
+                          api('actions/workflows/mecze.yml/dispatches', {'ref': 'main'})
+                          print(teraz.strftime('%H:%M'), 'uruchomiłem Mecze dnia', flush=True)
               except Exception as e: print('błąd:', e, flush=True)
               time.sleep(60)
           try: api('actions/workflows/budzik.yml/dispatches', {'ref': 'main'}); print('następca uruchomiony')

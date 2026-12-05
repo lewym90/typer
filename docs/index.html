@@ -378,7 +378,7 @@ b.pos,b.neg{white-space:nowrap}
 <nav><div class="in" role="tablist">
   <button role="tab" data-tab="pulpit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Pulpit</button>
   <button role="tab" data-tab="typy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>Typy</button>
-  <button role="tab" data-tab="analiza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/></svg>Analiza</button>
+  <button role="tab" data-tab="analiza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/></svg>Mecze</button>
   <button role="tab" data-tab="kupon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Kupon</button>
   <button role="tab" data-tab="dziennik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-7M12 21V9M19 21V4"/></svg>Dziennik</button>
 </div></nav>
@@ -422,11 +422,11 @@ async function laduj(){
   if (osadz){ const d = JSON.parse(osadz); Object.assign(S, d); S.demo = !!d.demo; return; }
   const get = async f => { const r = await fetch('data/' + f + '?t=' + Date.now()); if(!r.ok) throw new Error(f); return r.json(); };
   const [a, b, c, k, st, inn, gl, zd] = await Promise.allSettled([get('dzis.json'), get('modele.json'), get('dziennik.json'), get('kalibracja.json'), get('status.json'), get('inne.json'), get('glowne.json'), get('zdrowie.json')]);
-  S.zdrowie = zd.value || null; CEN = await g2('centrum.json'); S.niesp = await g2('niespodzianki.json'); S.calosc = await g2('calosc.json'); S.odkr = await g2('odkrycia.json');
+  S.zdrowie = zd.value || null; CEN = await g2('centrum.json'); S.niesp = await g2('niespodzianki.json'); S.calosc = await g2('calosc.json'); S.md = await g2('mecze_dnia.json'); S.odkr = await g2('odkrycia.json');
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 93;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 94;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1881,10 +1881,70 @@ function widokNiesp(){
   return h;
 }
 function widokAnaliza(){
-  const sp = store.get('anSp', 'pilka'); const dz = meczeSportu(sp).slice(0, 12);
+  const sp = store.get('anSp', 'pilka');
   let h = `<div class="seg2">${SPORTY.map(([k, , n]) => `<button data-set="anSp:${k}" class="${k === sp ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
+  if(sp === 'pilka') return h + widokMeczeDnia();
+  const dz = meczeSportu(sp).slice(0, 12);
   if(dz.length) h += `<div class="tyt">Dzisiejsze mecze</div><div class="pan">${dz.map(m => { const [A, B] = nazwy(sp, m); return `<div class="lrow" data-mecz="${sp}|${esc(m.event_id)}" style="cursor:pointer"><span>${esc(A)} – ${esc(B)}</span><b>${esc(m.godzina || '')}</b><em>›</em></div>`; }).join('')}</div>`;
-  return h + (sp === 'pilka' ? widokMecz() : widokAnalizaInne(sp));
+  return h + widokAnalizaInne(sp);
+}
+/* ---------- wersja 94: MECZE DNIA – wszystkie mecze z kursami, analiza „w całości” (typer/mecze_dnia.py) ---------- */
+const PEW = {wysoka: ['zgoda', 'Pewność wysoka'], 'średnia': ['ryzyko', 'Pewność średnia'], niska: ['brak', 'Pewność niska']};
+function mdDni(){ const M = (S.md || {}).mecze || []; return [...new Set(M.map(x => x.data))].sort(); }
+function widokMeczeDnia(){
+  const D = S.md || {}, M = D.mecze || [];
+  if(!M.length) return `<div class="empty">Lista meczów pojawi się po pierwszym przebiegu analizy (co ok. 40 minut).</div>`;
+  const dni = mdDni(), dz = dni.includes(store.get('mzDzien', '')) ? store.get('mzDzien') : dni[0];
+  const liga = store.get('mzLiga', '');
+  let h = `<div class="seg2">${dni.map((d, i) => `<button data-set="mzDzien:${d}" class="${d === dz ? 'on' : ''}">${i === 0 && d === new Date().toISOString().slice(0, 10) ? 'Dziś' : esc(d.slice(8, 10) + '.' + d.slice(5, 7))}</button>`).join('')}</div>`;
+  const W = (D.wyniki || {}).wszystkie || {};
+  const dzien = M.filter(x => x.data === dz);
+  if(liga){
+    const L = dzien.filter(x => (x.kraj + '|' + x.liga) === liga);
+    if(L.length){
+      h += `<p class="note" data-set="mzLiga:" style="cursor:pointer;margin:6px 4px 10px">‹ Wszystkie ligi</p>`;
+      h += `<div class="tyt">${esc(L[0].kraj_pl)} – ${esc(L[0].liga)}</div>`;
+      return h + L.map(kartaMd).join('');
+    }
+  }
+  const grupy = {};
+  for(const x of dzien){ const k = x.kraj_pl || 'Inne'; (grupy[k] = grupy[k] || {}); const lk = x.kraj + '|' + x.liga; (grupy[k][lk] = grupy[k][lk] || {nazwa: x.liga, n: 0, a: 0}); grupy[k][lk].n++; if(x.typ) grupy[k][lk].a++; }
+  const KOL = ['Polska', 'Puchary i reprezentacje', 'Anglia', 'Hiszpania', 'Włochy', 'Niemcy', 'Francja'];
+  const kraje = Object.keys(grupy).sort((a, b) => ((KOL.indexOf(a) + 1 || 99) - (KOL.indexOf(b) + 1 || 99)) || a.localeCompare(b, 'pl'));
+  h += `<p class="lead">${dzien.length} meczów z kursami. Każdy analizowany w całości: forma, tabela, braki, mecze bezpośrednie, sędzia, wiadomości – potem kursy.${W.n ? ` Dotychczas: ${W.n} rozliczonych, weszło ${pct(W.weszlo)}, wynik ${sgn(W.roi)}.` : ''}</p>`;
+  for(const k of kraje){
+    h += `<div class="tyt">${esc(k)}</div><div class="pan">` + Object.entries(grupy[k]).map(([lk, g]) =>
+      `<div class="lrow" data-set="mzLiga:${esc(lk)}" style="cursor:pointer"><span>${esc(g.nazwa)}<br><small class="muted" style="font-weight:400">${g.a} z ${g.n} przeanalizowanych</small></span><b>${g.n}</b><em>›</em></div>`).join('') + `</div>`;
+  }
+  return h + (D.czas ? `<p class="note" style="text-align:center">Ostatnia aktualizacja: ${esc(D.czas.slice(11))}</p>` : '');
+}
+const MIES = {January:'stycznia',February:'lutego',March:'marca',April:'kwietnia',May:'maja',June:'czerwca',July:'lipca',August:'sierpnia',September:'września',October:'października',November:'listopada',December:'grudnia'};
+function powrotPl(s){ s = String(s || ''); if(/doubtful/i.test(s)) return 'niepewny'; if(/unknown/i.test(s)) return 'nieznany';
+  return s.replace(/^Early /, 'początek ').replace(/^Mid /, 'połowa ').replace(/^Late /, 'koniec ').replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/, m => MIES[m]); }
+function formaMd(f){ return (f || []).map(g => `<span title="${esc((g.dom ? 'dom ' : 'wyjazd ') + g.rywal + ' ' + g.wynik)}" style="display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:1px 4px;margin-right:3px;font-weight:700;font-size:12px;background:${g.w === 'W' ? 'var(--win-bg)' : g.w === 'L' ? 'var(--loss-bg)' : 'var(--sunk)'};color:${g.w === 'W' ? 'var(--win)' : g.w === 'L' ? 'var(--loss)' : 'var(--muted)'}">${g.w === 'W' ? 'W' : g.w === 'L' ? 'P' : 'R'}</span>`).join(''); }
+function kartaMd(x){
+  const T = x.teczka || {}, tb = T.tabela || {};
+  const lst = (tyt, a) => a && a.length ? `<p class="note" style="margin:8px 2px 2px"><b>${tyt}</b></p><ul style="margin:0 0 0 18px;padding:0">${a.map(s => `<li class="note" style="margin:2px 0">${esc(s)}</li>`).join('')}</ul>` : '';
+  const braki = (b, n) => b && b.length ? `<p class="note" style="margin:6px 2px"><b>Braki – ${esc(n)}:</b> ${b.map(p => `${esc(p.nazwa)}${p.wazny ? ' ⭐' : ''} (${esc(p.powod)}${p.powrot ? ', powrót: ' + esc(powrotPl(p.powrot)) : ''})`).join(', ')}</p>` : '';
+  const kurs = x.kurs_pl || x.kurs_uczciwy;
+  let h = `<article class="bet"><div class="top"><span>${DOT('pilka')}${esc(x.liga)}</span><b>${x.koniec ? esc(x.wynik || '') : esc(x.godz)}</b></div><h3 class="match">${esc(x.h)}<span>${esc(x.a)}</span></h3>`;
+  if(x.typ){
+    h += `<div class="typbox"><div class="gl"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="lab">${x.kurs_pl ? 'Superbet' : 'kurs uczciwy'}</span><div class="zak">${esc(x.opis)}${x.koniec ? '' : kupBtn({event_id: 'md_' + x.mid, mecz: x.h + ' – ' + x.a, zaklad: x.opis, szansa: x.szansa})}</div></div>
+      <div class="pc">${kurs ? num(kurs) : '–'}<small>kurs</small></div></div>
+      <div class="meta2"><span>Analityk <b>${x.szansa != null ? pct(x.szansa) : '–'}</b></span><span>Rynek <b>${x.szansa_rynku != null ? pct(x.szansa_rynku) : '–'}</b></span>${x.wynik_ai ? `<span>Wynik <b>${esc(x.wynik_ai)}</b></span>` : ''}</div></div>`;
+    if(x.koniec && x.trafiony != null) h += `<p style="margin:0 2px;font-weight:700">${x.trafiony ? '✅ Weszło' : '❌ Nie weszło'} · ${esc(x.wynik || '')}</p>`;
+    h += `<div style="display:flex;gap:8px;flex-wrap:wrap">${PEW[x.pewnosc] ? `<span class="chipv ${PEW[x.pewnosc][0]}">${PEW[x.pewnosc][1]}</span>` : ''}</div>`;
+    if(x.skrot) h += `<p style="margin:0 2px;color:var(--text)">${esc(x.skrot)}</p>`;
+  } else h += `<p class="note" style="margin:0 2px">${x.teczka ? 'Analiza w kolejce – pojawi się przy następnym przebiegu.' : 'Zbieram dane o meczu (składy, forma, tabela)…'}</p>`;
+  h += `<details><summary class="note">Szczegóły meczu</summary>${lst('Dlaczego', x.powody)}${lst('Co może pójść inaczej', x.ryzyka)}`;
+  if(T.forma_h) h += `<p class="note" style="margin:10px 2px 2px"><b>Forma (5 ostatnich, najnowszy po prawej)</b></p><div class="row3"><span>${esc(x.h)}</span><span class="r">${formaMd(T.forma_h)}</span></div><div class="row3"><span>${esc(x.a)}</span><span class="r">${formaMd(T.forma_a)}</span></div>`;
+  if(tb.h && tb.a) h += `<p class="note" style="margin:10px 2px 2px"><b>Tabela</b></p><div class="row3"><span>${esc(x.h)}</span><span class="r">${tb.h.poz}. miejsce · ${tb.h.pkt} pkt · ${esc(tb.h.bramki)}</span></div><div class="row3"><span>${esc(x.a)}</span><span class="r">${tb.a.poz}. miejsce · ${tb.a.pkt} pkt · ${esc(tb.a.bramki)}</span></div>`;
+  h += braki(T.braki_h, x.h) + braki(T.braki_a, x.a);
+  const hh = T.h2h || {}; if((hh.ostatnie || []).length) h += `<p class="note" style="margin:10px 2px 2px"><b>Mecze bezpośrednie</b>${hh.bilans ? ` (${hh.bilans[0]}–${hh.bilans[1]}–${hh.bilans[2]})` : ''}</p>` + hh.ostatnie.map(m => `<div class="row3"><span>${esc(m.data)} ${esc(m.mecz)}</span><span class="r">${esc(m.wynik || '')}</span></div>`).join('');
+  if(T.sedzia) h += `<p class="note" style="margin:8px 2px">Sędzia: ${esc(T.sedzia)}</p>`;
+  const r = x.rynek || {}; if(r['1']) h += `<p class="note" style="margin:8px 2px">Szanse rynku: 1 ${pct(r['1'])} · X ${pct(r['X'])} · 2 ${pct(r['2'])}${r['Over 2.5'] ? ` · pow. 2,5: ${pct(r['Over 2.5'])}` : ''}${(x.pl || {})['1'] ? ` · Superbet ${num(x.pl['1'])} / ${num(x.pl['X'])} / ${num(x.pl['2'])}` : ''}</p>`;
+  const sa = x.szanse_ai; if(sa && sa['1'] != null) h += `<p class="note" style="margin:8px 2px">Szanse według Analityka: 1 ${pct(sa['1'])} · X ${pct(sa['X'])} · 2 ${pct(sa['2'])}</p>`;
+  return h + `</details></article>`;
 }
 function szukajWynik(q){ const t = wyc(q); if(t.length < 2) return '<p class="note">Wpisz co najmniej 2 litery.</p>';
   const w = wszystkieKarty().filter(([sp, m]) => wyc(nazwy(sp, m).join(' ') + ' ' + (m.mecz || '') + ' ' + (m.liga || m.turniej || '')).includes(t)).slice(0, 20);
