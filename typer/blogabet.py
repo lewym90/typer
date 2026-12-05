@@ -58,12 +58,36 @@ def main():
                 krok('profil', pola=pola[:40], po=pg.evaluate('() => document.body.innerText')[:400])
             for i, u in enumerate(STRONY):
                 r = pg.goto(u, wait_until='domcontentloaded', timeout=60000); pg.wait_for_timeout(5000)
-                for _ in range(6): pg.mouse.wheel(0, 4000); pg.wait_for_timeout(1500)
+                xhr = []
+                pg.on('request', lambda rq: xhr.append(rq.url[:160]) if rq.resource_type in ('xhr', 'fetch') and 'blogabet' in rq.url else None)
+                for _ in range(25):                 # przewijanie do końca – kanał doładowuje kolejne typy
+                    n0 = pg.locator('li._feedPick').count()
+                    pg.evaluate('() => window.scrollTo(0, document.body.scrollHeight)'); pg.keyboard.press('End'); pg.wait_for_timeout(1800)
+                    for sel in ('a:has-text("Load more")', 'button:has-text("Load more")', 'a:has-text("Show more")', '#_loadMore'):
+                        try:
+                            if pg.locator(sel).first.is_visible(): pg.locator(sel).first.click(timeout=2000); pg.wait_for_timeout(1500)
+                        except Exception: pass
+                    if pg.locator('li._feedPick').count() == n0 and _ > 3: break
+                diag.setdefault('xhr', {})[u] = list(dict.fromkeys(xhr))[:15]
                 html = pg.content(); t = pg.evaluate('() => document.body.innerText')
                 for x in (haslo, login, login.split('@')[0]):
                     if x and len(x) > 3: html = html.replace(x, '***'); t = t.replace(x, '***')
                 gzip.open(os.path.join(OUT, f'strona_{i}.html.gz'), 'wb').write(html.encode())
                 krok(f'strona_{i}', status=r.status if r else None, dlugosc=len(html), zaloguj_sie='log in to view' in t.lower(), fragment=t[:400])
+                try:
+                    import sys; sys.path.insert(0, os.path.dirname(__file__))
+                    import pandas as pd, radar_parsery.blogabet as P
+                    dzien = dt.datetime.now().strftime('%Y-%m-%d')
+                    nowe = pd.DataFrame(P.parse(html, dzien))
+                    if len(nowe):
+                        nowe['dzien'] = dzien; nowe['migawka'] = dt.datetime.utcnow().strftime('%H%M')
+                        kat = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data', 'archiwum', 'radar_typy_blogabet'); os.makedirs(kat, exist_ok=True)
+                        f = os.path.join(kat, f'{dzien}.csv.gz')
+                        try: stare = pd.read_csv(f, dtype=str)
+                        except Exception: stare = pd.DataFrame()
+                        wsz = pd.concat([stare, nowe.astype(str)], ignore_index=True).drop_duplicates('id', keep='first')
+                        wsz.to_csv(f, index=False, compression='gzip'); diag.setdefault('typow', {})[u] = int(len(nowe)); diag['typow_dzien'] = int(len(wsz))
+                except Exception as e: krok('zapis_typow_blad', blad=str(e)[:200])
         except Exception as e: krok('blad', blad=f'{type(e).__name__}: {e}'[:300])
         b.close()
     s = json.dumps(diag, ensure_ascii=False, indent=1)

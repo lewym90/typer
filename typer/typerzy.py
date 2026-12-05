@@ -92,7 +92,7 @@ def dopasuj(typy):
 
 
 def wczytaj_typy():
-    pl = sorted(glob.glob(os.path.join(OUT, 'archiwum', 'radar_typy', '*.csv.gz')))
+    pl = sorted(glob.glob(os.path.join(OUT, 'archiwum', 'radar_typy', '*.csv.gz')) + glob.glob(os.path.join(OUT, 'archiwum', 'radar_typy_blogabet', '*.csv.gz')))
     if not pl: return pd.DataFrame()
     d = pd.concat([pd.read_csv(f, dtype=str) for f in pl], ignore_index=True)
     d = d[d.typ.notna() & d.h.notna() & d.a.notna()]
