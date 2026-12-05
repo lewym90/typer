@@ -452,8 +452,10 @@ def _karta(r):
     nc = _najlepsza_cena(r, k) if k else None
     kurs_pl, buk = (nc if nc else (None, None))
     ceny_typu = sorted([(BUK_N.get(b_, b_), kk[k]) for b_, kk in (r.get('ceny') or {}).items() if k and kk.get(k)], key=lambda x: -x[1])
-    p_ai = a.get('szansa_typu'); p_mix = (p_ai + pr) / 2 if (p_ai and pr) else None      # ostrożnie: średnia Analityka i rynku
-    warto = bool(kurs_pl and p_mix and p_mix * kurs_pl >= 1.03)
+    # ostrożnie: połowa różnicy zdań Analityka i rynku, maks. ±5 pkt (darmowe modele bywają zbyt pewne siebie);
+    # „Warto” tylko gdy polski kurs nie jest gorszy niż uczciwy kurs rynku o więcej niż 3%
+    p_ai = a.get('szansa_typu'); p_mix = (pr + max(-0.10, min(0.10, p_ai - pr)) * 0.5) if (p_ai and pr) else None
+    warto = bool(kurs_pl and p_mix and pr and p_mix * kurs_pl >= 1.03 and kurs_pl >= 0.97 / pr)
     stawka = round(min(0.03, max(0.0, (p_mix * kurs_pl - 1) / (kurs_pl - 1)) * 0.25), 4) if warto else None
     p0 = a.get('rynek_przy_typie')
     clv = round(pr / p0 - 1, 3) if (p0 and pr and (r.get('start') or r.get('koniec'))) else None
