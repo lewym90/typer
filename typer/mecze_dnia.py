@@ -222,6 +222,15 @@ def teczka(m):
     c = d.get('content') or {}; mf = c.get('matchFacts') or {}; lu = c.get('lineup') or {}
     t = {}
     t['forma_h'] = _forma(mf.get('teamForm'), 0); t['forma_a'] = _forma(mf.get('teamForm'), 1)
+    # wersja 98: zmęczenie – dni od ostatniego meczu i liczba meczów w ostatnich 14 dniach (z dat formy)
+    try:
+        dzien_m = pd.Timestamp(m['t']).tz_convert('Europe/Warsaw').tz_localize(None).normalize()
+        for s, f in (('h', t['forma_h']), ('a', t['forma_a'])):
+            dd = sorted(pd.Timestamp(g['data']) for g in f if g.get('data'))
+            if dd:
+                t[f'odpoczynek_{s}'] = dict(dni_od_ostatniego=int((dzien_m - dd[-1]).days),
+                                            meczow_w_14_dniach=sum(1 for x in dd if (dzien_m - x).days <= 14))
+    except Exception: pass
     t['tabela'] = _tabela(o.get('t'), m['h_id'], m['a_id'])
     for s, k in (('homeTeam', 'braki_h'), ('awayTeam', 'braki_a')):
         b = A.braki_druzyny(lu.get(s)) or {}
@@ -264,6 +273,7 @@ bezpośrednie, gospodarz/gość, sędzia, wiadomości. Zasady:
 - NIE zakładaj, że faworyt wygra. Argument „ma lepszy skład/niższy kurs” bez konkretu z teczki jest zakazany.
 - Każdy powód musi wskazywać konkretny fakt z teczki (liczba, nazwisko, wynik, miejsce w tabeli). Nie zmyślaj faktów spoza teczki.
 - Jeśli teczka jest uboga, napisz to i daj pewność „niska”.
+- Zwróć uwagę na zmęczenie („odpoczynek_h/a”: dni od ostatniego meczu, mecze w 14 dniach) i rotację przed ważnymi meczami.
 - Najpierw oceń szanse SAM (szanse_wlasne), dopiero potem spójrz na szanse rynku i wybierz typ.
 - „typy_z_internetu” (jeśli są) to tylko tło: typerzy z internetu jako całość przegrywają z bukmacherem; liczy się najwyżej zgoda
   wielu niezależnych serwisów albo typer z długą dodatnią historią. Nie kopiuj ich – oceń, czy ich argument ma oparcie w teczce.

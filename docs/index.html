@@ -426,7 +426,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 97;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 98;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1941,6 +1941,7 @@ function kartaMd(x){
   } else h += `<p class="note" style="margin:0 2px">${x.teczka ? 'Analiza w kolejce – pojawi się przy następnym przebiegu.' : 'Zbieram dane o meczu (składy, forma, tabela)…'}</p>`;
   h += `<details><summary class="note">Szczegóły meczu</summary>${lst('Dlaczego', x.powody)}${lst('Co może pójść inaczej', x.ryzyka)}`;
   if(T.forma_h) h += `<p class="note" style="margin:10px 2px 2px"><b>Forma (5 ostatnich, najnowszy po prawej)</b></p><div class="row3"><span>${esc(x.h)}</span><span class="r">${formaMd(T.forma_h)}</span></div><div class="row3"><span>${esc(x.a)}</span><span class="r">${formaMd(T.forma_a)}</span></div>`;
+  const oh = T.odpoczynek_h, oa = T.odpoczynek_a; if(oh && oa) h += `<p class="note" style="margin:10px 2px 2px"><b>Odpoczynek</b></p><div class="row3"><span>${esc(x.h)}</span><span class="r">${oh.dni_od_ostatniego} dni · ${oh.meczow_w_14_dniach} mecze w 14 dni</span></div><div class="row3"><span>${esc(x.a)}</span><span class="r">${oa.dni_od_ostatniego} dni · ${oa.meczow_w_14_dniach} mecze w 14 dni</span></div>`;
   if(tb.h && tb.a) h += `<p class="note" style="margin:10px 2px 2px"><b>Tabela</b></p><div class="row3"><span>${esc(x.h)}</span><span class="r">${tb.h.poz}. miejsce · ${tb.h.pkt} pkt · ${esc(tb.h.bramki)}</span></div><div class="row3"><span>${esc(x.a)}</span><span class="r">${tb.a.poz}. miejsce · ${tb.a.pkt} pkt · ${esc(tb.a.bramki)}</span></div>`;
   h += braki(T.braki_h, x.h) + braki(T.braki_a, x.a);
   const hh = T.h2h || {}; if((hh.ostatnie || []).length) h += `<p class="note" style="margin:10px 2px 2px"><b>Mecze bezpośrednie</b>${hh.bilans ? ` (${hh.bilans[0]}–${hh.bilans[1]}–${hh.bilans[2]})` : ''}</p>` + hh.ostatnie.map(m => `<div class="row3"><span>${esc(m.data)} ${esc(m.mecz)}</span><span class="r">${esc(m.wynik || '')}</span></div>`).join('');
