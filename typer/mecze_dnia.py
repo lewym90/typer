@@ -39,6 +39,8 @@ NAZWY_KRAJOW = {'POL': 'Polska', 'INT': 'Puchary i reprezentacje', 'ENG': 'Angli
 TYPY = {'1': 'wygra gospodarz', 'X': 'remis', '2': 'wygra gość', '1X': 'gospodarz lub remis', 'X2': 'gość lub remis', '12': 'bez remisu',
         'Over 2.5': 'powyżej 2,5 gola', 'Under 2.5': 'poniżej 2,5 gola', 'Over 1.5': 'powyżej 1,5 gola', 'Under 3.5': 'poniżej 3,5 gola',
         'BTTS Tak': 'obie strzelą – tak', 'BTTS Nie': 'obie strzelą – nie'}
+TYPY_NET = []
+WYNIKI_LIG = {}
 STAN = dict(meczow=0, z_pinnacle=0, nowych_teczek=0, nowych_analiz=0, bledy=[])
 
 
@@ -96,6 +98,84 @@ def superbet_1x2():
         ev = K.oferta_superbet(K._sesja())
         return [(k[1], k[2], pd.Timestamp(k[3]).tz_localize('UTC'), {z: v[z] for z in ('1', 'X', '2')}) for k, v in N.oferta_superbet_na_zywo(ev).items()]
     except Exception as e: _blad(f'Superbet: {e}'); return []
+
+
+KLUCZE_PL = ('1', 'X', '2', '1X', 'X2', '12', 'Over 1.5', 'Under 1.5', 'Over 2.5', 'Under 2.5', 'Over 3.5', 'Under 3.5', 'BTTS Tak', 'BTTS Nie')
+
+
+def _sb_r(r):
+    """Rynki Superbetu z pliku serwera (nazwy polskie) → nasze klucze."""
+    out = {}
+    for nazwa, kursy in r or []:
+        n = str(nazwa).strip().lower()
+        for opis, linia, k in kursy:
+            o = str(opis).strip().lower()
+            if n == 'mecz' and o in ('1', 'x', '2'): out[o.upper()] = k
+            elif n == 'podwójna szansa' and o.upper() in ('1X', 'X2', '12'): out[o.upper()] = k
+            elif n == 'liczba goli' and linia in ('1.5', '2.5', '3.5'):
+                if o.startswith('powyżej'): out[f'Over {linia}'] = k
+                elif o.startswith('poniżej'): out[f'Under {linia}'] = k
+            elif n == 'obie drużyny strzelą' and o in ('tak', 'nie'): out['BTTS Tak' if o == 'tak' else 'BTTS Nie'] = k
+    return out
+
+
+def kursy_z_plikow():
+    """Wersja 97: najnowsze kursy Fortuny i Superbetu z plików serwera (archiwum/kursy/<dzień>_*.json.gz, godziny UTC)
+    → {buk: [(h, a, t, {klucz: kurs})]}. Do porównania cen – zawsze najwyższy kurs z polskich firm."""
+    import glob as _g
+    dz = _warszawa().strftime('%Y-%m-%d'); out = {}
+    pliki = sorted(_g.glob(os.path.join(OUT, 'archiwum', 'kursy', f'{dz}_*.json.gz')), key=os.path.getmtime)
+    for f in pliki:
+        try: d = json.load(gzip.open(f))
+        except Exception: continue
+        buk = d.get('buk') or ('superbet' if 'superbet' in f else 'fortuna')
+        naj = out.setdefault(buk, {})
+        for m in d.get('mecze') or []:
+            if m.get('sp') != 'pilka': continue
+            k = m.get('k') if isinstance(m.get('k'), dict) else _sb_r(m.get('r'))
+            k = {x: v for x, v in (k or {}).items() if x in KLUCZE_PL and isinstance(v, (int, float)) and v > 1.01}
+            if not k: continue
+            try: tt = pd.Timestamp(m['t']).tz_localize('UTC')
+            except Exception: continue
+            naj[(m['h'], m['a'], m['t'])] = (m['h'], m['a'], tt, k)       # nowszy plik nadpisuje starszy
+    return {b: list(v.values()) for b, v in out.items()}
+
+
+def typy_z_internetu():
+    """Wersja 97: dzisiejsze i jutrzejsze typy z internetu (Radar na serwerze + Blogabet) → [(h, a, dzień, wiersz)]."""
+    import glob as _g
+    teraz = _warszawa(); dni = {teraz.strftime('%Y-%m-%d'), (teraz - pd.Timedelta(days=1)).strftime('%Y-%m-%d')}
+    out = []
+    for kat in ('radar_typy', 'radar_typy_blogabet'):
+        for d in dni:
+            f = os.path.join(OUT, 'archiwum', kat, f'{d}.csv.gz')
+            if not os.path.exists(f): continue
+            try: x = pd.read_csv(f, dtype=str)
+            except Exception: continue
+            x = x[x.typ.notna() & x.h.notna() & x.a.notna() & (x.sport.isna() | (x.sport == 'pilka'))]
+            for r in x.to_dict('records'): out.append(r)
+    return out
+
+
+def _typerzy_meczu(m, typy):
+    """Typy z internetu dla meczu m: per typ – serwisy i najlepsi typerzy (Blogabet: wynik i liczba typów z ich historii)."""
+    try: import typerzy as TZ
+    except Exception: return None
+    dz = pd.Timestamp(m['t']).tz_convert('Europe/Warsaw').strftime('%Y-%m-%d')
+    th, ta = TZ._tokeny(m['h']), TZ._tokeny(m['a'])
+    per = {}
+    for r in typy:
+        st = str(r.get('start') or '')[:10]
+        if st and st != dz: continue
+        if not (TZ._tokeny(r['h']) & th or TZ._podobne(r['h'], m['h']) >= 0.8) or not (TZ._tokeny(r['a']) & ta or TZ._podobne(r['a'], m['a']) >= 0.8): continue
+        if min(TZ._podobne(r['h'], m['h']), TZ._podobne(r['a'], m['a'])) < 0.6: continue
+        k = r['typ']; e = per.setdefault(k, dict(serwisy=set(), typerzy=[]))
+        e['serwisy'].add(r['zrodlo'])
+        if isinstance(r.get('typer'), str) and r['typer'] not in ('nan', '(serwis)', 'None'):
+            y, n = r.get('typer_yield'), r.get('ile_w_rynku') if r['zrodlo'] == 'blogabet' else None
+            e['typerzy'].append(f"{r['typer']} ({r['zrodlo']}" + (f", historia {float(y):+.0%} na {int(float(n))} typach" if y not in (None, 'nan') and n not in (None, 'nan') else '') + ')')
+    if not per: return None
+    return {k: dict(serwisy=sorted(v['serwisy']), ile_serwisow=len(v['serwisy']), typerzy=v['typerzy'][:6]) for k, v in per.items()}
 
 
 def _dopasuj(m, lista, tol_min=20):
@@ -185,6 +265,9 @@ bezpośrednie, gospodarz/gość, sędzia, wiadomości. Zasady:
 - Każdy powód musi wskazywać konkretny fakt z teczki (liczba, nazwisko, wynik, miejsce w tabeli). Nie zmyślaj faktów spoza teczki.
 - Jeśli teczka jest uboga, napisz to i daj pewność „niska”.
 - Najpierw oceń szanse SAM (szanse_wlasne), dopiero potem spójrz na szanse rynku i wybierz typ.
+- „typy_z_internetu” (jeśli są) to tylko tło: typerzy z internetu jako całość przegrywają z bukmacherem; liczy się najwyżej zgoda
+  wielu niezależnych serwisów albo typer z długą dodatnią historią. Nie kopiuj ich – oceń, czy ich argument ma oparcie w teczce.
+- „twoje_wyniki_w_tej_lidze” – Twoje wcześniejsze typy w tej lidze i ostatnie pomyłki: wyciągnij z nich wnioski (czego nie doceniłeś).
 - Typ wybierz z listy dozwolonych. Szukaj tam, gdzie Twoja ocena całości różni się od rynku – ale nie na siłę: jeśli rynek
   dobrze wycenia mecz, wybierz najbardziej prawdopodobny sensowny typ i daj pewność „niska” lub „średnia”.
 Odpowiedz WYŁĄCZNIE JSON-em:
@@ -204,8 +287,11 @@ def _pytaj_lekko(tekst):
     finally: AI.dostepne_modele = stare
 
 
-def analiza(m):
-    tk = m.get('teczka') or {}
+def analiza(m, liga_wyn=None):
+    tk = dict(m.get('teczka') or {})
+    if m.get('typerzy'): tk['typy_z_internetu'] = m['typerzy']
+    if liga_wyn and liga_wyn.get('n'):
+        tk['twoje_wyniki_w_tej_lidze'] = dict(typow=liga_wyn['n'], weszlo=liga_wyn['weszlo'], ostatnie_bledy=liga_wyn['bledy'])
     rn = m.get('rynek') or {}
     lista = {k: TYPY[k] for k in TYPY if k in rn or k in ('1X', 'X2', '12', 'BTTS Tak', 'BTTS Nie')}
     tekst = (ZASADY + f"\n\nMECZ: {m['h']} (gospodarz) – {m['a']} (gość), {NAZWY_KRAJOW.get(m['kraj'], m['kraj'])} – {m['liga']}, "
@@ -262,8 +348,8 @@ def main():
     teraz = _warszawa(); dni = [(teraz - pd.Timedelta(days=1)).strftime('%Y-%m-%d'), teraz.strftime('%Y-%m-%d'),
                                 (teraz + pd.Timedelta(days=1)).strftime('%Y-%m-%d')]
     rek = {d: wczytaj(d) for d in dni}
-    pin = pinnacle_mecze(); sb = superbet_1x2()
-    STAN['pinnacle'] = len(pin); STAN['superbet'] = len(sb)
+    pin = pinnacle_mecze(); sb = superbet_1x2(); pliki = kursy_z_plikow(); TYPY_NET.extend(typy_z_internetu())
+    STAN['pinnacle'] = len(pin); STAN['superbet'] = len(sb); STAN['pliki_pl'] = {b: len(v) for b, v in pliki.items()}; STAN['typy_z_internetu'] = len(TYPY_NET)
     for d in dni:
         lst = lista_fotmob(d.replace('-', ''))
         for m in lst:
@@ -280,6 +366,16 @@ def main():
                 if rn: r['rynek'] = rn
                 k = _dopasuj(dict(m, t=pd.Timestamp(r['t'])), sb)
                 if k: r['pl'] = dict(k, buk='Superbet')
+                ceny = {}
+                for buk, lst_ in pliki.items():
+                    kk = _dopasuj(dict(m, t=pd.Timestamp(r['t'])), lst_, tol_min=30)
+                    if kk: ceny[buk] = kk
+                if k: ceny['superbet'] = dict(ceny.get('superbet') or {}, **{x: k[x] for x in ('1', 'X', '2')})   # świeży Superbet
+                if ceny: r['ceny'] = ceny
+                try:
+                    tz_ = _typerzy_meczu(dict(m, t=pd.Timestamp(r['t'])), TYPY_NET)
+                    if tz_: r['typerzy'] = tz_
+                except Exception as e: _blad(f"typerzy {m['h']}: {e}")
     # kolejka: teczki (najpierw mecze najbliższe i z priorytetowych lig; odświeżenie składu < 2 h przed meczem)
     teraz_u = pd.Timestamp.now(tz='UTC')
     kolejka = []
@@ -299,6 +395,19 @@ def main():
                 r['teczka'] = tk; STAN['nowych_teczek'] += 1
                 if odsw: r['odswiezona'] = True; r.pop('ai', None)     # potwierdzony skład → nowa analiza
         except Exception as e: _blad(f"teczka {r['h']}: {type(e).__name__}: {e}")
+    # wyniki Analityka w każdej lidze (z archiwum) – dostaje je przy kolejnych meczach tej ligi
+    WYNIKI_LIG.clear()
+    for f in sorted(os.listdir(ARCH))[-45:] if os.path.isdir(ARCH) else []:
+        try: dd = json.load(gzip.open(os.path.join(ARCH, f)))
+        except Exception: continue
+        for r in dd.values():
+            k = (r.get('ai') or {}).get('typ')
+            if k and r.get('koniec'):
+                tr = trafiony(k, r.get('wynik'))
+                if tr is not None:
+                    w = WYNIKI_LIG.setdefault(r['liga'], dict(n=0, weszlo=0, bledy=[]))
+                    w['n'] += 1; w['weszlo'] += int(tr)
+                    if not tr: w['bledy'] = (w['bledy'] + [f"{r['h']} – {r['a']}: typ {k}, wynik {r.get('wynik')}"])[-4:]
     # analizy
     do_ai = [r for d in dni[1:] for r in rek[d].values() if r.get('teczka') and not r.get('ai') and not r.get('start') and not r.get('koniec')
              and pd.Timestamp(r['t']) > teraz_u]
@@ -306,19 +415,48 @@ def main():
     for r in do_ai:
         if _zostalo() < 90: break
         try:
-            a = analiza(dict(r, t=pd.Timestamp(r['t'])))
-            if a: r['ai'] = a; STAN['nowych_analiz'] += 1
+            a = analiza(dict(r, t=pd.Timestamp(r['t'])), WYNIKI_LIG.get(r['liga']))
+            if a:
+                a['rynek_przy_typie'] = rynek_typu(r.get('rynek'), a['typ']); a['kurs_przy_typie'] = (_najlepsza_cena(r, a['typ']) or (None,))[0]
+                r['ai'] = a; STAN['nowych_analiz'] += 1
+                if r.get('odswiezona') and not r.get('powiadomiono'):    # nowa analiza po potwierdzonym składzie
+                    kk = _karta(r)
+                    if kk.get('warto') and kk.get('pewnosc') in ('średnia', 'wysoka'):
+                        try:
+                            import powiadomienia as PW
+                            PW.dodaj_push(f"Skład znany: {kk['h']} – {kk['a']}", f"{kk['opis']} @ {kk['kurs_pl']} ({kk['buk']}) – Analityk {round(kk['szansa'] * 100)}%, rynek {round(kk['szansa_rynku'] * 100)}%. Start {kk['godz']}.", './', tag='md_' + r['mid'])
+                            r['powiadomiono'] = True; STAN['powiadomienia'] = STAN.get('powiadomienia', 0) + 1
+                        except Exception as e: _blad(f'push: {e}')
             elif AI.STAN.get('przeciazenie') or not AI.dostepne_modele(): break
         except Exception as e: _blad(f"AI {r['h']}: {type(e).__name__}: {e}")
     for d in dni: zapisz(d, rek[d])
     eksport(rek, dni)
 
 
+BUK_N = {'superbet': 'Superbet', 'fortuna': 'Fortuna', 'sts': 'STS', 'betclic': 'Betclic'}
+
+
+def _najlepsza_cena(r, k):
+    best = None
+    for buk, kk in (r.get('ceny') or {}).items():
+        v = kk.get(k)
+        if v and (best is None or v > best[0]): best = (v, BUK_N.get(buk, buk))
+    if not best and k in ('1', 'X', '2') and (r.get('pl') or {}).get(k): best = (r['pl'][k], 'Superbet')
+    return best
+
+
 def _karta(r):
     a = r.get('ai') or {}; rn = r.get('rynek') or {}; k = a.get('typ')
     pr = rynek_typu(rn, k) if k else None
     pl = r.get('pl') or {}
-    kurs_pl = pl.get(k) if k in ('1', 'X', '2') else None
+    nc = _najlepsza_cena(r, k) if k else None
+    kurs_pl, buk = (nc if nc else (None, None))
+    ceny_typu = sorted([(BUK_N.get(b_, b_), kk[k]) for b_, kk in (r.get('ceny') or {}).items() if k and kk.get(k)], key=lambda x: -x[1])
+    p_ai = a.get('szansa_typu'); p_mix = (p_ai + pr) / 2 if (p_ai and pr) else None      # ostrożnie: średnia Analityka i rynku
+    warto = bool(kurs_pl and p_mix and p_mix * kurs_pl >= 1.03)
+    stawka = round(min(0.03, max(0.0, (p_mix * kurs_pl - 1) / (kurs_pl - 1)) * 0.25), 4) if warto else None
+    p0 = a.get('rynek_przy_typie')
+    clv = round(pr / p0 - 1, 3) if (p0 and pr and (r.get('start') or r.get('koniec'))) else None
     t = pd.Timestamp(r['t']).tz_convert('Europe/Warsaw')
     h, g = r['h'], r['a']
     opis = (TYPY.get(k, k) or '').replace('gospodarz', h).replace('gość', g) if k else None
@@ -328,7 +466,9 @@ def _karta(r):
                 pl={x: pl.get(x) for x in ('1', 'X', '2') if pl.get(x)}, typ=k, opis=opis, szansa=a.get('szansa_typu'),
                 szansa_rynku=round(pr, 3) if pr else None, kurs_uczciwy=round(1 / pr, 2) if pr else None, kurs_pl=kurs_pl,
                 pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
-                szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None)
+                szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
+                buk=buk, ceny_typu=ceny_typu[:5], warto=warto, stawka=stawka, clv=clv, typerzy=r.get('typerzy'),
+                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None)
 
 
 def eksport(rek, dni):
@@ -347,11 +487,19 @@ def eksport(rek, dni):
             if not k or not r.get('koniec'): continue
             tr = trafiony(k, r.get('wynik')); pr = rynek_typu(r.get('rynek'), k)
             if tr is None or not pr: continue
+            kk = _karta(r); kp = (r['ai'].get('kurs_przy_typie') or kk.get('kurs_pl'))
             roz.append(dict(tr=tr, zysk=(0.95 / pr - 1) if tr else -1, pew=(r.get('ai') or {}).get('pewnosc'),
-                            wiecej=(r['ai'].get('szansa_typu') or 0) > pr + 0.03))
+                            wiecej=(r['ai'].get('szansa_typu') or 0) > pr + 0.03, warto=kk.get('warto'), clv=kk.get('clv'),
+                            zysk_pl=((kp - 1) if tr else -1) if kp else None))
     def st(x):
         return dict(n=len(x), weszlo=sum(y['tr'] for y in x) / len(x), roi=sum(y['zysk'] for y in x) / len(x)) if x else dict(n=0)
-    wyn = dict(wszystkie=st(roz), wysoka=st([x for x in roz if x['pew'] == 'wysoka']), wiecej_niz_rynek=st([x for x in roz if x['wiecej']]))
+    wyn = dict(wszystkie=st(roz), wysoka=st([x for x in roz if x['pew'] == 'wysoka']), wiecej_niz_rynek=st([x for x in roz if x['wiecej']]),
+               warto=st([x for x in roz if x['warto']]))
+    c = [x['clv'] for x in roz if x.get('clv') is not None]
+    wyn['clv'] = dict(n=len(c), srednio=round(sum(c) / len(c), 4) if c else None,
+                      lepiej=round(sum(1 for x in c if x > 0) / len(c), 3) if c else None)      # CLV: czy rynek poszedł w stronę typu
+    zp = [x['zysk_pl'] for x in roz if x.get('zysk_pl') is not None and x.get('warto')]
+    wyn['warto_po_kursie_pl'] = dict(n=len(zp), roi=round(sum(zp) / len(zp), 4) if zp else None)
     out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn,
                stan=dict(STAN, ai_model=AI.STAN.get('model'), przegladarka_s=round(A._PW.get('czas', 0)), meczow=len(karty),
                          z_analiza=sum(1 for x in karty if x['typ'])))
