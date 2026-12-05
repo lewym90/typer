@@ -30,7 +30,7 @@ jobs:
         run: python -c "from playwright.sync_api import sync_playwright as s; p=s().start(); p.chromium.launch(channel='chrome').close(); p.stop()" || python -m playwright install chromium
       - name: Blogabet (konto właściciela – typy po zalogowaniu)
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 9
         env:
           BLOGABET_LOGIN: ${{ secrets.BLOGABET_LOGIN }}
           BLOGABET_HASLO: ${{ secrets.BLOGABET_HASLO }}

@@ -8,6 +8,9 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'surowe', 'radar', 'blogabet
 STRONY = ['https://blogabet.com/tips', 'https://blogabet.com/tips/football']
 
 
+T0 = time.time()
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     diag = dict(czas=dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'), kroki=[])
@@ -56,11 +59,13 @@ def main():
                 diag['profil_ustawienia'] = ustaw
                 pg.wait_for_timeout(5000)
                 krok('profil', pola=pola[:40], po=pg.evaluate('() => document.body.innerText')[:400])
-            for i, u in enumerate(STRONY):
+            lista = list(STRONY)
+            for i, u in enumerate(lista):
+                if i >= 2 and time.time() - T0 > 6 * 60: break
                 r = pg.goto(u, wait_until='domcontentloaded', timeout=60000); pg.wait_for_timeout(5000)
                 xhr = []
                 pg.on('request', lambda rq: xhr.append(rq.url[:160]) if rq.resource_type in ('xhr', 'fetch') and 'blogabet' in rq.url else None)
-                for _ in range(25):                 # przewijanie do końca – kanał doładowuje kolejne typy
+                for _ in range(25 if i < 2 else 0):                 # przewijanie do końca – kanał doładowuje kolejne typy
                     n0 = pg.locator('li._feedPick').count()
                     pg.evaluate('() => window.scrollTo(0, document.body.scrollHeight)'); pg.keyboard.press('End'); pg.wait_for_timeout(1800)
                     for sel in ('a:has-text("Load more")', 'button:has-text("Load more")', 'a:has-text("Show more")', '#_loadMore'):
@@ -70,9 +75,17 @@ def main():
                     if pg.locator('li._feedPick').count() == n0 and _ > 3: break
                 diag.setdefault('xhr', {})[u] = list(dict.fromkeys(xhr))[:15]
                 html = pg.content(); t = pg.evaluate('() => document.body.innerText')
+                if u.endswith('/tips/football'):     # wersja 96: ligi z największą liczbą typów – każda strona pokazuje 20 najnowszych
+                    import re as _re
+                    ligi = sorted({(int(n), lid) for lid, n in _re.findall(r'href="https://blogabet.com/tips/football/(\d+)"[^>]*>.*?</i>\s*[^<]*?<span[^>]*>\s*(\d+)', html, _re.S)
+                                   if lid not in ('338', '524')}, reverse=True)
+                    if not ligi:
+                        ligi = sorted({(int(n), lid) for lid, n in _re.findall(r'football/(\d+)"[^>]*>(?:(?!</a>).)*?(\d+)\s*</', html, _re.S) if lid not in ('338', '524')}, reverse=True)
+                    lista += [f'https://blogabet.com/tips/football/{lid}' for n, lid in ligi[:40]]
+                    diag['ligi'] = len(ligi)
                 for x in (haslo, login, login.split('@')[0]):
                     if x and len(x) > 3: html = html.replace(x, '***'); t = t.replace(x, '***')
-                gzip.open(os.path.join(OUT, f'strona_{i}.html.gz'), 'wb').write(html.encode())
+                if i < 2: gzip.open(os.path.join(OUT, f'strona_{i}.html.gz'), 'wb').write(html.encode())
                 krok(f'strona_{i}', status=r.status if r else None, dlugosc=len(html), zaloguj_sie='log in to view' in t.lower(), fragment=t[:400])
                 try:
                     import sys; sys.path.insert(0, os.path.dirname(__file__))
