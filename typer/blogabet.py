@@ -41,6 +41,16 @@ def main():
             tekst = pg.evaluate('() => document.body.innerText')
             diag['zalogowany'] = ('LOG IN' not in tekst[:3000]) or ('Logout' in tekst) or ('LOG OUT' in tekst.upper())
             krok('po_logowaniu', zalogowany=diag['zalogowany'], fragment=tekst[:300])
+            if 'editprofile' in pg.url:      # nowe konto: Blogabet wymaga uzupełnienia profilu (kraj) – inaczej każda strona tu wraca
+                pola = pg.evaluate("""() => [...document.querySelectorAll('input,select,textarea,button')].filter(i => i.offsetParent).map(i => [i.tagName, i.name, i.type, i.id, (i.innerText||i.value||'').slice(0,30)])""")
+                try:
+                    pg.locator('select[name*=country i], select[id*=country i]').first.select_option(label='Poland', timeout=5000)
+                except Exception as e: krok('kraj_blad', blad=str(e)[:150])
+                for sel in ('button:has-text("Save")', 'input[type=submit]', 'button[type=submit]', 'button:has-text("Update")'):
+                    try: pg.locator(sel).first.click(timeout=4000); break
+                    except Exception: pass
+                pg.wait_for_timeout(5000)
+                krok('profil', pola=pola[:40], po=pg.evaluate('() => document.body.innerText')[:400])
             for i, u in enumerate(STRONY):
                 r = pg.goto(u, wait_until='domcontentloaded', timeout=60000); pg.wait_for_timeout(5000)
                 for _ in range(6): pg.mouse.wheel(0, 4000); pg.wait_for_timeout(1500)
