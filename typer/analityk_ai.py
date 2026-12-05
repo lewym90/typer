@@ -17,7 +17,7 @@ BUDZET_ZL = float(os.environ.get('AI_PRO_BUDZET_ZL') or 170)   # wariant A: Pro 
 # Cennik Gemini 3.1 Pro (10.2026): wejście 2,00 / wyjście z „myśleniem” 12,00 USD za 1 mln tokenów; wyszukiwanie Google: 5 000 zapytań/mies.
 # gratis (wspólne dla Gemini 3.x), potem 14 USD/1000 – liczymy ostrożnie 0,05 zł za krok z wyszukiwaniem.
 CENA_WE, CENA_WY, USD_PLN, SZUKANIE_ZL = 2.0, 12.0, 3.75, 0.05
-MAKS_MECZOW_DZIENNIE = 8    # darmowy plan: jedna analiza to 3 zapytania
+MAKS_MECZOW_DZIENNIE = 12   # wersja 93: 12 (było 8); darmowy plan: jedna analiza to 3 zapytania, kaskada modeli
 OUT = os.path.join(os.path.dirname(__file__), '..', 'docs', 'data')
 PLIK_LICZNIKA = os.path.join(OUT, 'analityk_ai_licznik.json')
 PLIK_DZIENNIKA = os.path.join(OUT, 'typy_analityk.csv')
@@ -148,6 +148,7 @@ def teczka_pilka(fm):
     c = fm.get('content') or {}; lu = c.get('lineup') or {}; mf = c.get('matchFacts') or {}
     nazwiska, t = set(), {}
     t['naglowek'] = _przytnij((fm.get('header') or {}).get('teams'))
+    if fm.get('_wiadomosci'): t['wiadomosci_o_meczu_FotMob'] = fm['_wiadomosci']      # wersja 93
     t['rozgrywki_stadion_sedzia'] = _przytnij({k: (mf.get('infoBox') or {}).get(k) for k in ('Tournament', 'Stadium', 'Referee')})
     t['sklad_typ'] = lu.get('lineupType')
     for strona in ('homeTeam', 'awayTeam'):

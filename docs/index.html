@@ -422,11 +422,11 @@ async function laduj(){
   if (osadz){ const d = JSON.parse(osadz); Object.assign(S, d); S.demo = !!d.demo; return; }
   const get = async f => { const r = await fetch('data/' + f + '?t=' + Date.now()); if(!r.ok) throw new Error(f); return r.json(); };
   const [a, b, c, k, st, inn, gl, zd] = await Promise.allSettled([get('dzis.json'), get('modele.json'), get('dziennik.json'), get('kalibracja.json'), get('status.json'), get('inne.json'), get('glowne.json'), get('zdrowie.json')]);
-  S.zdrowie = zd.value || null; CEN = await g2('centrum.json'); S.niesp = await g2('niespodzianki.json'); S.odkr = await g2('odkrycia.json');
+  S.zdrowie = zd.value || null; CEN = await g2('centrum.json'); S.niesp = await g2('niespodzianki.json'); S.calosc = await g2('calosc.json'); S.odkr = await g2('odkrycia.json');
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 92;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 93;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1777,7 +1777,8 @@ function sekModuly(){
   const maxV = gl.val.reduce((a, [, v]) => Math.max(a, v.ev || 0), 0);
   let h = '';
   const rada = dzisNieGraj(gl); if(rada) h += `<div class="alert"><b>Dziś bez gry</b>${esc(rada)}</div>`;
-  h += `<button class="modul zl" data-go="pewne">${IK_M.pewne}<div><b>Pewne</b><span>${sk.n ? `Skuteczność 30 dni: ${pct(sk.skutecznosc)} (${sk.trafione} z ${sk.n})` : `Dziś typów: ${gl.pew.length}`}</span></div>${dalej}</button>
+  h += `<button class="modul" data-go="calosc">${IK_M.analiza}<div><b>Analityk – mecz w całości</b><span>${((S.calosc || {}).typy || []).length ? `Typy teraz: ${S.calosc.typy.length}` : 'Typy, gdy Analityk widzi więcej niż rynek'}</span></div>${dalej}</button>
+  <button class="modul zl" data-go="pewne">${IK_M.pewne}<div><b>Pewne</b><span>${sk.n ? `Skuteczność 30 dni: ${pct(sk.skutecznosc)} (${sk.trafione} z ${sk.n})` : `Dziś typów: ${gl.pew.length}`}</span></div>${dalej}</button>
   <button class="modul cz" data-go="value">${IK_M.value}<div><b>Value</b><span>Wykryte okazje: ${gl.val.length}${maxV ? ` · Największa przewaga: ${sgn(maxV)}` : ''}</span></div>${dalej}</button>
   <button class="modul po" data-go="niesp">${IK_M.kupon}<div><b>Kupon dnia</b><span>${(S.niesp || {}).kupon_szansa ? `Kurs ${num(S.niesp.kupon_szansa.kurs)} · ${S.niesp.kupon_szansa.typy.length} mecze · ${esc(({fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'})[S.niesp.kupon_szansa.typy[0].buk] || '')}` : ((S.niesp || {}).typy || []).length ? `Niespodzianki: ${S.niesp.typy.length}` : 'Pojawi się, gdy program znajdzie niespodzianki'}</span></div>${dalej}</button>
   <button class="modul" data-go="analiza">${IK_M.analiza}<div><b>Analiza dowolnego meczu</b><span>Wybierz mecz, sprawdź szanse i typy</span></div>${dalej}</button>`;
@@ -1815,8 +1816,29 @@ function sekRaport(){ const r = (CEN || {}).raport; return r && r.tekst ? `<div 
 function widokPulpit(){ const m = {hero:sekHero, moduly:sekModuly, alerty:sekAlerty, live:sekLive, dziennik:sekDziennik, kondycja:sekKondycja, raport:sekRaport}; return kolPulpitu().map(k => m[k]()).join(''); }
 
 /* ---------- Typy i Analiza ---------- */
-function widokTypy(){ const t = S.tab === 'value' ? 'value' : S.tab === 'niesp' ? 'niesp' : 'pewne';
-  return `<div class="seg" style="grid-template-columns:1fr 1fr 1fr"><button data-go="pewne" class="${t === 'pewne' ? 'on' : ''}">Pewne</button><button data-go="value" class="${t === 'value' ? 'on' : ''}">Value</button><button data-go="niesp" class="${t === 'niesp' ? 'on' : ''}">Niespodzianki</button></div>` + (t === 'pewne' ? widokPewne() : t === 'value' ? widokValue() : widokNiesp()); }
+function widokTypy(){ const t = ['value', 'niesp', 'calosc'].includes(S.tab) ? S.tab : 'pewne';
+  return `<div class="seg" style="grid-template-columns:repeat(4,1fr)"><button data-go="calosc" class="${t === 'calosc' ? 'on' : ''}">Analityk</button><button data-go="pewne" class="${t === 'pewne' ? 'on' : ''}">Pewne</button><button data-go="value" class="${t === 'value' ? 'on' : ''}">Value</button><button data-go="niesp" class="${t === 'niesp' ? 'on' : ''}">Niesp.</button></div>` + (t === 'pewne' ? widokPewne() : t === 'value' ? widokValue() : t === 'calosc' ? widokCalosc() : widokNiesp()); }
+/* wersja 93: Mecz w całości – typy Analityka AI (składy, braki, sędzia, tabela, wiadomości), gdy widzi więcej niż rynek */
+function widokCalosc(){
+  const C = S.calosc || {}, W = C.wyniki || {}, T = C.typy || [];
+  let h = `<p class="lead">Analityk patrzy na mecz w całości – składy, braki, formę, tabelę, sędziego, wiadomości – i dopiero potem na kursy. Typ jest tu, gdy widzi większą szansę niż rynek.</p>`;
+  if(!T.length) h += `<div class="empty">Teraz brak typów Analityka. Analizy powstają rano i w ciągu dnia (do 12 meczów).${C.czas ? `<br><small>Ostatnie sprawdzenie: ${esc(C.czas.slice(11))}</small>` : ''}</div>`;
+  for(const x of T){
+    const lst = (tyt, a) => a && a.length ? `<p class="note" style="margin:8px 2px 2px"><b>${tyt}</b></p><ul style="margin:0 0 0 18px;padding:0">${a.map(s => `<li class="note" style="margin:2px 0">${esc(s)}</li>`).join('')}</ul>` : '';
+    h += `<article class="bet"><div class="top"><span>${DOT('pilka')}Piłka</span><b>${esc(String(x.start).slice(11, 16))}</b></div><h3 class="match">${esc(String(x.mecz).split(' – ')[0])}<span>${esc(String(x.mecz).split(' – ')[1] || '')}</span></h3>
+      <div class="typbox"><div class="gl"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="lab">${esc(x.buk || 'brak kursu PL')}</span><div class="zak">${esc(x.opis)}${kupBtn({event_id: 'c_' + x.event_id, mecz: x.mecz, zaklad: x.opis, szansa: x.szansa_ai})}</div></div>
+      <div class="pc">${x.kurs ? num(x.kurs) : '–'}<small>kurs</small></div></div>
+      <div class="meta2"><span>Analityk <b>${pct(x.szansa_ai)}</b></span><span>Rynek <b>${pct(x.szansa_rynku)}</b></span><span>Graj od <b>${num(x.kurs_uczciwy)}</b></span></div></div>
+      ${x.kurs && !x.warto ? `<p class="note" style="margin:8px 2px 0">⚠️ Kurs w Polsce niższy niż uczciwy – lepiej poczekać albo odpuścić.</p>` : ''}
+      ${x.powod ? `<p style="margin:10px 2px 0;color:var(--text)">${esc(x.powod)}</p>` : ''}
+      <details><summary class="note">Za i przeciw</summary>${lst('Za', x.za)}${lst('Przeciw', x.przeciw)}${x.wynik_ai ? `<p class="note" style="margin:6px 2px">Wynik według Analityka: <b>${esc(x.wynik_ai)}</b></p>` : ''}</details></article>`;
+  }
+  const H = C.historia || [];
+  if(W.n) h += `<section class="sekcja"><h2 style="margin-top:0">Wyniki</h2><div class="row3"><span>${W.n} rozliczonych (od ${esc(W.od || '')}) · weszło ${pct(W.weszlo)}</span><span class="r"><b class="${W.roi >= 0 ? 'pos' : 'neg'}">${sgn(W.roi)}</b></span></div>` +
+    `<p class="note" style="margin:6px 2px">Liczone po kursie rynku minus marża. Próba wciąż mała – to może się zmienić w obie strony. Do 5.12 Analityk często nie miał składów (FotMob był zablokowany) – od teraz ma pełne dane.</p>` +
+    (H.length ? `<details><summary>Ostatnie typy</summary>${H.map(x => `<div class="row3"><span>${x.trafiony ? '✅' : '❌'} ${esc(x.mecz)}<br><small>${esc(x.typ)}</small></span><span class="r">${num(x.kurs)}<br><small>${esc(x.wynik || '')}</small></span></div>`).join('')}</details>` : '') + `</section>`;
+  return h;
+}
 /* wersja 72: Niespodzianki – kursy 4–15, polski bukmacher min. 15% ponad uczciwy kurs Pinnacle (niespodzianki.py) */
 /* wersja 88: jeden Kupon dnia (z Niespodzianek) – w zakładce Niespodzianki i w zakładce Kupon */
 function kuponDnia(T){
@@ -2077,14 +2099,14 @@ document.addEventListener('change', e => { const t = e.target;
 document.addEventListener('input', e => { if(e.target.id === 'ludzieQ'){ store.set('ludzieQ', e.target.value); const pos = e.target.selectionStart; renderuj(); const q = $('#ludzieQ'); if(q){ q.focus(); q.setSelectionRange(pos, pos); } } if(e.target.id === 'szukQ') $('#szukW').innerHTML = szukajWynik(e.target.value); });
 function podepnijUst(){ const b = $('#kodB'); if(b) b.onclick = async () => { try{ await przywroc($('#kodP').value.trim()); b.textContent = 'Przywrócono'; renderuj(); }catch(e){ b.textContent = 'Nie znalazłem kopii'; } }; }
 function renderuj(){
-  const WID = {pulpit:widokPulpit, pewne:widokTypy, value:widokTypy, niesp:widokTypy, typy:widokTypy, analiza:widokAnaliza, kupon:widokKuponTab, dziennik:widokDziennikTab, live:widokLive, sporty:widokSporty, mecz:widokKartyMeczu};
+  const WID = {pulpit:widokPulpit, pewne:widokTypy, value:widokTypy, niesp:widokTypy, calosc:widokTypy, typy:widokTypy, analiza:widokAnaliza, kupon:widokKuponTab, dziennik:widokDziennikTab, live:widokLive, sporty:widokSporty, mecz:widokKartyMeczu};
   if(!WID[S.tab]) S.tab = 'pulpit'; if(S.tab === 'typy') S.tab = 'pewne';
   S.walkiF = S.tab === 'sporty' ? store.get('walkiF', null) : null;
   const pz = window.scrollY, odsw = S._odsw; S._odsw = false;
   const v = WID[S.tab]();
   if(S.tab === 'live' || S.tab === 'pulpit'){ if(!LIVE.timer) startLive(); } else stopLive();
   $('#view').innerHTML = (['live','pulpit','mecz'].includes(S.tab) ? '' : bannerZdrowia()) + v;
-  const NAV = {pewne:'typy', value:'typy', niesp:'typy', live:'pulpit', sporty:'pulpit', mecz:'pulpit'}[S.tab] || S.tab;
+  const NAV = {pewne:'typy', value:'typy', niesp:'typy', calosc:'typy', live:'pulpit', sporty:'pulpit', mecz:'pulpit'}[S.tab] || S.tab;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === NAV));
   podepnijAnalize(); podepnijKupon(); odswiezKupon();
   if($('#alKr')) $('#alKr').hidden = !alarmy().length;
@@ -2095,7 +2117,7 @@ function renderuj(){
   }
   window.scrollTo(0, odsw ? pz : 0);
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab === 'typy' ? (['value', 'niesp'].includes(S.tab) ? S.tab : 'pewne') : b.dataset.tab; store.set('tab', S.tab); renderuj(); });
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab === 'typy' ? (['value', 'niesp', 'calosc'].includes(S.tab) ? S.tab : 'pewne') : b.dataset.tab; store.set('tab', S.tab); renderuj(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-set]'); if(!b) return;
   const i = b.dataset.set.indexOf(':'), k = b.dataset.set.slice(0, i), v = b.dataset.set.slice(i + 1);
   store.set(k, v || null); if(k === 'liveSp'){ stopLive(); LIVE2.czas = null; } renderuj(); });

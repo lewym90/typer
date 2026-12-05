@@ -39,6 +39,65 @@ def _fm_get(url):
     return r.json()
 
 
+# Wersja 93: FotMob od jesieni wymaga podpisanego nagłówka (x-mas) – zwykłe zapytania dostają 401, więc Analityk AI
+# analizował mecze BEZ składów, braków, tabeli i H2H („teczka pusta”). Teraz: przeglądarka otwiera stronę FotMob
+# (sama podpisuje zapytania), a program odbiera jej odpowiedzi – lista meczów dnia, szczegóły meczu i wiadomości o meczu.
+_PW = {}
+
+
+def _przegladarka():
+    if 'start' in _PW: return _PW.get('page')
+    _PW['start'] = True
+    try:
+        import atexit
+        from playwright.sync_api import sync_playwright
+        pw = sync_playwright().start(); _PW['pw'] = pw
+        try: b = pw.chromium.launch(channel='chrome', headless=True)
+        except Exception: b = pw.chromium.launch(headless=True)
+        ctx = b.new_context(locale='pl-PL', timezone_id='Europe/Warsaw', user_agent=UA)
+        ctx.route('**/*.{png,jpg,jpeg,webp,gif,svg,woff,woff2,mp4}', lambda r: r.abort())
+        _PW.update(b=b, page=ctx.new_page())
+        def _koniec():
+            try: b.close(); pw.stop()
+            except Exception: pass
+        atexit.register(_koniec)
+        STAN['pilka']['przegladarka'] = 'działa'
+    except Exception as e:
+        STAN['pilka']['przegladarka'] = f'błąd: {str(e)[:80]}'; _blad(f'przeglądarka FotMob: {type(e).__name__}: {e}')
+    return _PW.get('page')
+
+
+def _fm_strona(adres, wzorce, wymagane, czekaj=15.0, dodatkowo=2.0):
+    """Otwiera stronę FotMob i zwraca JSON-y odpowiedzi API, których adres zawiera dany wzorzec ({klucz: wzorzec})."""
+    pg = _przegladarka()
+    if pg is None or _PW.get('czas', 0) > 420: return {}      # maks. ok. 7 min przeglądarki na jedno liczenie
+    odp = []; _t = time.time()
+    def lap(r):
+        if 'fotmob.com/api/' in r.url and r.status == 200: odp.append(r)
+    pg.on('response', lap)
+    out = {}
+    try:
+        pg.goto(adres, wait_until='domcontentloaded', timeout=30000)
+        t0 = time.time(); t_wym = None
+        while time.time() - t0 < czekaj:
+            pg.wait_for_timeout(250)
+            jest = {k for k, w in wzorce.items() if any(w in r.url for r in odp)}
+            if wymagane <= jest:
+                t_wym = t_wym or time.time()
+                if jest == set(wzorce) or time.time() - t_wym > dodatkowo: break
+        for k, w in wzorce.items():
+            for r in odp:
+                if w in r.url:
+                    try: out[k] = r.json(); break
+                    except Exception: pass
+    except Exception as e: _blad(f'FotMob strona {adres[-40:]}: {type(e).__name__}: {str(e)[:80]}')
+    finally:
+        try: pg.remove_listener('response', lap)
+        except Exception: pass
+        _PW['czas'] = _PW.get('czas', 0) + time.time() - _t
+    return out
+
+
 def _fm_mecze_z(o, out):
     if isinstance(o, dict):
         h, a = o.get('home'), o.get('away')
@@ -58,8 +117,11 @@ def fotmob_dzien(data):
     """Mecze FotMob danego dnia (data w Warszawie, 'YYYYMMDD')."""
     if data in _fm_lista: return _fm_lista[data]
     try:
-        j = _fm_get(f'{FM}/matches?date={data}&timezone=Europe%2FWarsaw&ccode3=POL')
-        _fm_lista[data] = list(_fm_mecze_z(j, {}).values()); STAN['pilka']['fotmob'] = 'działa'
+        try: j = _fm_get(f'{FM}/matches?date={data}&timezone=Europe%2FWarsaw&ccode3=POL'); skad = 'działa'
+        except Exception:
+            j = _fm_strona(f'https://www.fotmob.com/?date={data}', {'l': '/api/data/matches?'}, {'l'}).get('l'); skad = 'działa (przez przeglądarkę)'
+            if not j: raise RuntimeError('FotMob 401, przeglądarka też bez listy')
+        _fm_lista[data] = list(_fm_mecze_z(j, {}).values()); STAN['pilka']['fotmob'] = skad
     except Exception as e:
         _fm_lista[data] = []; STAN['pilka']['fotmob'] = f'błąd: {str(e)[:80]}'; _blad(f'FotMob lista {data}: {e}')
     return _fm_lista[data]
@@ -90,7 +152,22 @@ def fotmob_szukaj(home, away, start):
 def fotmob_szczegoly(mid):
     if mid in _fm_mecz: return _fm_mecz[mid]
     try: _fm_mecz[mid] = _fm_get(f'{FM}/matchDetails?matchId={mid}')
-    except Exception as e: _fm_mecz[mid] = None; _blad(f'FotMob mecz {mid}: {e}')
+    except Exception as e:
+        o = _fm_strona(f'https://www.fotmob.com/match/{mid}', {'d': 'matchDetails', 'n': 'matchNews'}, {'d'})
+        _fm_mecz[mid] = o.get('d')
+        if _fm_mecz[mid] is None: _blad(f'FotMob mecz {mid}: {e}; przeglądarka też bez danych')
+        else:
+            STAN['pilka']['szczegoly_przegladarka'] = STAN['pilka'].get('szczegoly_przegladarka', 0) + 1
+            try:      # wiadomości o meczu (tytuły) – do teczki Analityka AI
+                n = o.get('n'); tyt = []
+                def zbierz(x):
+                    if isinstance(x, dict):
+                        if x.get('title') and isinstance(x.get('title'), str): tyt.append((x['title'], x.get('sourceStr') or x.get('source') or ''))
+                        for v in x.values(): zbierz(v)
+                    elif isinstance(x, list):
+                        for v in x: zbierz(v)
+                zbierz(n); _fm_mecz[mid]['_wiadomosci'] = [f'{a} ({s})' if isinstance(s, str) and s else a for a, s in dict.fromkeys(tyt)][:10]
+            except Exception: pass
     return _fm_mecz[mid]
 
 

@@ -43,6 +43,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Przeglądarka do FotMob (wersja 93 – składy, braki, wiadomości dla Analityka)
+        continue-on-error: true
+        timeout-minutes: 4
+        run: pip install -q playwright && (python -c "from playwright.sync_api import sync_playwright as s; p=s().start(); p.chromium.launch(channel='chrome').close(); p.stop()" || python -m playwright install chromium)
       - name: Policz typy
         continue-on-error: true
         env:
@@ -63,6 +67,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 6
         run: python typer/kursy_pl.py || true
+      - name: Mecz w całości (typy Analityka AI)
+        continue-on-error: true
+        run: python typer/calosc.py
       - name: Centrum (przejrzystość, historia prognoz i kursów, alerty, raport)
         continue-on-error: true
         timeout-minutes: 4

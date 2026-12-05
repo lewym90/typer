@@ -215,7 +215,7 @@ def typy_na_dzis():
             except Exception as e: analityk_ai._blad(f"ponowny werdykt {x.get('home')}: {type(e).__name__}: {e}")
             r_ = x.get('raport') or {}; x['raport'] = r_
             r_['pro'] = {k: v for k, v in a.items() if k != 'kroki'}; r_['werdykt'] = 'zgoda' if a['werdykt'] == 'mocna_zgoda' else a['werdykt']
-    for x in kandydaci[:8]:
+    for x in kandydaci[:12]:      # wersja 93: 12 (było 8)
         if (x.get('raport') or {}).get('pro'): continue
         if analityk_ai.STAN['analiz'] >= ANALITYK_PILKA or not analityk_ai.mozna(): break
         try:
