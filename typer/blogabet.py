@@ -43,12 +43,17 @@ def main():
             krok('po_logowaniu', zalogowany=diag['zalogowany'], fragment=tekst[:300])
             if 'editprofile' in pg.url:      # nowe konto: Blogabet wymaga uzupełnienia profilu (kraj) – inaczej każda strona tu wraca
                 pola = pg.evaluate("""() => [...document.querySelectorAll('input,select,textarea,button')].filter(i => i.offsetParent).map(i => [i.tagName, i.name, i.type, i.id, (i.innerText||i.value||'').slice(0,30)])""")
-                try:
-                    pg.locator('select[name*=country i], select[id*=country i]').first.select_option(label='Poland', timeout=5000)
-                except Exception as e: krok('kraj_blad', blad=str(e)[:150])
-                for sel in ('button:has-text("Save")', 'input[type=submit]', 'button[type=submit]', 'button:has-text("Update")'):
-                    try: pg.locator(sel).first.click(timeout=4000); break
-                    except Exception: pass
+                ustaw = pg.evaluate("""() => {
+                    const wyb = (name, f) => { const s = document.querySelector('select[name=' + name + ']'); if (!s) return name + ':brak';
+                        const o = [...s.options].find(f); if (!o) return name + ':brak opcji'; s.value = o.value;
+                        s.dispatchEvent(new Event('change', {bubbles: true}));
+                        if (window.jQuery && jQuery(s).selectpicker) try { jQuery(s).selectpicker('refresh'); } catch (e) {}
+                        return name + ':' + o.text; };
+                    return [wyb('country_id', o => o.text.trim() === 'Poland'), wyb('language_id', o => o.text.trim() === 'English'),
+                            wyb('timezone', o => o.text.includes('Warsaw')), wyb('oddstyle_id', o => o.text.includes('Decimal'))]; }""")
+                try: pg.locator('button[name=edit]').first.click(timeout=6000)
+                except Exception as e: krok('zapis_blad', blad=str(e)[:150])
+                diag['profil_ustawienia'] = ustaw
                 pg.wait_for_timeout(5000)
                 krok('profil', pola=pola[:40], po=pg.evaluate('() => document.body.innerText')[:400])
             for i, u in enumerate(STRONY):
