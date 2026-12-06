@@ -455,6 +455,42 @@ def _najlepsza_cena(r, k):
     return best
 
 
+OPCJE_PEWNE = ('1', '2', '1X', 'X2', '12', 'Over 1.5', 'Under 3.5', 'Over 2.5', 'Under 2.5', 'BTTS Tak', 'BTTS Nie')
+
+
+def _p_ai(a, k):
+    s = a.get('szanse_wlasne') or {}
+    try:
+        p1, px, p2 = float(s['1']), float(s['X']), float(s['2'])
+        z = p1 + px + p2; p1, px, p2 = p1 / z, px / z, p2 / z
+    except Exception: p1 = px = p2 = None
+    o25, bt = a.get('powyzej_2_5'), a.get('obie_strzela')
+    m = {'1': p1, 'X': px, '2': p2, '1X': p1 + px if p1 is not None else None, 'X2': p2 + px if p1 is not None else None,
+         '12': p1 + p2 if p1 is not None else None, 'Over 2.5': o25, 'Under 2.5': 1 - o25 if isinstance(o25, (int, float)) else None,
+         'BTTS Tak': bt, 'BTTS Nie': 1 - bt if isinstance(bt, (int, float)) else None}
+    v = m.get(k)
+    return float(v) if isinstance(v, (int, float)) and 0 < v < 1 else None
+
+
+def _pewny(r):
+    """Wersja 100: JEDEN typ na mecz – najbardziej prawdopodobny sensowny zakład (kurs ≥ 1,25), szansa = 65% rynek (Pinnacle)
+    + 35% Analityk (jego ocena całego meczu). Polski kurs nie może być gorszy od uczciwego o więcej niż 6%."""
+    a = r.get('ai') or {}; rn = r.get('rynek') or {}; best = None
+    for k in OPCJE_PEWNE:
+        pm = rynek_typu(rn, k); pa = _p_ai(a, k)
+        if pm is None and k.startswith('BTTS'): continue          # bez ceny rynku nie typujemy
+        if pm is None: continue
+        p = 0.65 * pm + 0.35 * pa if pa is not None else pm
+        nc = _najlepsza_cena(r, k)
+        kurs, buk = (nc if nc else (round(1 / pm, 2), None))
+        if kurs < 1.25 or (nc and kurs < 0.94 / pm): continue
+        if best is None or p > best['szansa']: best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3))
+    if best:
+        best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
+        best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
+    return best
+
+
 def _karta(r):
     a = r.get('ai') or {}; rn = r.get('rynek') or {}; k = a.get('typ')
     pr = rynek_typu(rn, k) if k else None
@@ -482,7 +518,7 @@ def _karta(r):
                 pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
                 szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
                 buk=buk, ceny_typu=ceny_typu[:5], warto=warto, stawka=stawka, clv=clv, typerzy=r.get('typerzy'),
-                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None)
+                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r))
 
 
 def eksport(rek, dni):
@@ -516,7 +552,35 @@ def eksport(rek, dni):
                       lepiej=round(sum(1 for x in c if x > 0) / len(c), 3) if c else None)      # CLV: czy rynek poszedł w stronę typu
     zp = [x['zysk_pl'] for x in roz if x.get('zysk_pl') is not None and x.get('warto')]
     wyn['warto_po_kursie_pl'] = dict(n=len(zp), roi=round(sum(zp) / len(zp), 4) if zp else None)
-    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn,
+    # wersja 100: wyniki JEDNEGO typu na mecz (pewny) – dzień po dniu, przy 10 zł na typ
+    dni_w = {}
+    for f in sorted(os.listdir(ARCH))[-30:] if os.path.isdir(ARCH) else []:
+        try: dd = json.load(gzip.open(os.path.join(ARCH, f)))
+        except Exception: continue
+        for r in dd.values():
+            if not r.get('koniec') or not r.get('ai'): continue
+            pw = _pewny(r)
+            if not pw or pw['trafiony'] is None: continue
+            d_ = pd.Timestamp(r['t']).tz_convert('Europe/Warsaw').strftime('%Y-%m-%d')
+            x = dni_w.setdefault(d_, dict(dzien=d_, typow=0, weszlo=0, zl=0.0, lista=[]))
+            x['typow'] += 1; x['weszlo'] += int(pw['trafiony']); x['zl'] += 10 * (pw['kurs'] - 1) if pw['trafiony'] else -10
+            x['lista'].append(dict(mecz=f"{r['h']} – {r['a']}", typ=pw['opis'], kurs=pw['kurs'], wynik=r.get('wynik'), ok=pw['trafiony'], szansa=pw['szansa']))
+    wyniki_dni = sorted(dni_w.values(), key=lambda x: x['dzien'], reverse=True)
+    for x in wyniki_dni: x['zl'] = round(x['zl'], 2); x['lista'].sort(key=lambda y: -y['szansa'])
+    # „Najpewniejsze” (top 70%+) i Kupon dnia – tylko mecze, które się jeszcze nie zaczęły, z polskim kursem
+    teraz_u = pd.Timestamp.now(tz='UTC')
+    wolne = [k for k in karty if k.get('pewny') and k['pewny'].get('buk') and not k['start'] and not k['koniec']
+             and pd.Timestamp(f"{k['data']} {k['godz']}").tz_localize('Europe/Warsaw') > teraz_u]
+    wolne.sort(key=lambda k: -k['pewny']['szansa'])
+    najp = [dict(mid=k['mid'], data=k['data'], godz=k['godz'], h=k['h'], a=k['a'], liga=k['liga'], kraj=k['kraj_pl'], **k['pewny']) for k in wolne[:15]]
+    kupon = None
+    for buk in {x['buk'] for x in najp}:
+        z = [x for x in najp if x['buk'] == buk][:2]
+        if len(z) == 2:
+            s = z[0]['szansa'] * z[1]['szansa']
+            if kupon is None or s > kupon['szansa']: kupon = dict(typy=z, buk=buk, kurs=round(z[0]['kurs'] * z[1]['kurs'], 2), szansa=round(s, 3))
+    for x in wyniki_dni[:1]: pass
+    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn, najpewniejsze=najp, kupon_dnia=kupon, wyniki_dni=wyniki_dni[:14],
                stan=dict(STAN, ai_model=AI.STAN.get('model'), przegladarka_s=round(A._PW.get('czas', 0)), meczow=len(karty),
                          z_analiza=sum(1 for x in karty if x['typ'])))
     with open(os.path.join(OUT, 'mecze_dnia.json'), 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, default=str)
