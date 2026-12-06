@@ -300,6 +300,14 @@ def nasze_mecze(z_listy=False):
             if m.get('mid') and m.get('h'):
                 wyn['md_' + str(m['mid'])] = ('pilka', 'md_' + str(m['mid']), m['h'], m['a'], f"{m['data']} {m['godz']}", 0)
     except Exception as e: DIAG['bledy'].append(f'mecze_dnia.json: {e}')
+    try:   # wersja 103: Wysokie kursy (Niespodzianki) – serwer sprawdza dla nich aktualne kursy Fortuny, STS i Betclic
+        d = json.load(open(os.path.join(OUT, 'niespodzianki.json')))
+        for x in (d.get('typy') or [])[:10]:
+            if x.get('gospodarz') and x.get('start'):
+                import hashlib
+                k = 'n_' + hashlib.md5(f"{x['gospodarz']}|{x['gosc']}|{x['start']}".encode()).hexdigest()[:12]
+                wyn[k] = ('pilka', k, x['gospodarz'], x['gosc'], str(x['start'])[:16], 0)
+    except Exception as e: DIAG['bledy'].append(f'niespodzianki.json: {e}')
     return list(wyn.values())
 
 def lista_podpis(nasze):

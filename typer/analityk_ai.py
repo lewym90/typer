@@ -120,6 +120,8 @@ def zapytaj(tekst, szukaj=False):
     import ai_raport
     if ai_raport.zostalo_analiz() <= 0: return None, []
     tekst = BEZ_INTERNETU + re.sub(r'Sprawdź w Google[^.]*\.', 'Sprawdź każde ważne twierdzenie względem teczki.', tekst).replace('szukaj w Google', 'oprzyj się na teczce')
+    # wersja 103: krok 1 kazał „Wyszukaj najnowsze informacje” – sprzeczne z darmowym planem bez internetu (model mógł zmyślać „świeże” fakty)
+    tekst = tekst.replace('Wyszukaj najnowsze informacje (ostatnie 7 dni):', 'Z teczki i nagłówków wyciągnij, co wiadomo o:')
     txt, m = ai_raport._pytaj(tekst, temperatura=0.3, maks=20000, jako_json=True, timeout=240)
     if not txt: return None, []
     STAN['kroki'] += 1; STAN['model'] = m
