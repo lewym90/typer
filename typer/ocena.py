@@ -11,8 +11,10 @@ import numpy as np
 
 KAT = os.path.dirname(__file__)
 PLIKI = {c: os.path.join(KAT, f'model_ocena_{c}.txt') for c in ('wyn', 'o25', 'o15', 'u35', 'btts')}
-DRUZ = ['pkt5', 'gf5', 'ga5', 'pkt_dom', 'd5', 'o25_5', 'bt5', 'cs5', 'fts5', 'ppg', 'gd', 'm', 'dr', 'gpm']
-CECHY = [f'{s}_{c}' for s in 'ha' for c in DRUZ] + ['h2h_n', 'h2h_w', 'h2h_d', 'h2h_l', 'h2h_g', 'r1', 'rX', 'r2', 'ro25']
+DRUZ = ['pkt5', 'gf5', 'ga5', 'pkt_dom', 'd5', 'o25_5', 'bt5', 'cs5', 'fts5', 'ppg', 'gd', 'm', 'dr', 'gpm',
+        'opp5', 'odp', 'do_spadku', 'do_lidera', 'dominacja']        # wersja 112: siła rywali w formie, odpoczynek, stawka, jakość gry
+CECHY = [f'{s}_{c}' for s in 'ha' for c in DRUZ] + ['h2h_n', 'h2h_w', 'h2h_d', 'h2h_l', 'h2h_g', 'etap', 'r1', 'rX', 'r2', 'ro25']
+MASKA = 0.4          # w uczeniu część „jakości gry” ukryta – na żywo xG z FotMob jest tylko dla części lig
 _M = {}
 
 
@@ -69,6 +71,29 @@ def cechy_meczu(T, h, a, rynek):
             sz = _sezon_cechy(float(tb['pkt']), w, d, l, gf, ga)
         except Exception: sz = _sezon_cechy(0, 0, 0, 0, 0, 0); sz['m'] = np.nan
         x.update({f'{s}_{c}': v for c, v in sz.items()})
+    tb = T.get('tabela') or {}
+    wsz = tb.get('wszystkie') or {}          # nazwa → [pkt, mecze]
+    def ppg_rywala(nazwa):
+        for n_, v in wsz.items():
+            if nazwa and _podobne(n_, str(nazwa)) and v[1]: return v[0] / v[1]
+        return np.nan
+    li = tb.get('linie') or {}
+    for s, k in (('h', 'forma_h'), ('a', 'forma_a')):
+        L = (T.get(k) or [])[-5:]
+        v = [ppg_rywala(m.get('rywal')) for m in L]; v = [q for q in v if q == q]
+        x[f'{s}_opp5'] = float(np.mean(v)) if len(v) >= 3 else np.nan
+        o = (T.get(f'odpoczynek_{s}') or {}).get('dni_od_ostatniego')
+        x[f'{s}_odp'] = float(min(max(o, 1), 21)) if isinstance(o, (int, float)) else np.nan
+        r_ = tb.get(s) or {}
+        try:
+            x[f'{s}_do_spadku'] = (float(r_['pkt']) - float(li['spadek'])) / max(float(r_['mecze']), 1)
+            x[f'{s}_do_lidera'] = (float(li['lider']) - float(r_['pkt'])) / max(float(r_['mecze']), 1)
+        except Exception: x[f'{s}_do_spadku'] = x[f'{s}_do_lidera'] = np.nan
+        xg = tb.get(f'xg_{s}') or {}
+        try: x[f'{s}_dominacja'] = float(xg['xg']) / (float(xg['xg']) + float(xg['xga']))
+        except Exception: x[f'{s}_dominacja'] = np.nan
+    try: x['etap'] = float((tb.get('h') or {})['mecze']) / max(2 * (int(tb['druzyn']) - 1), 1)
+    except Exception: x['etap'] = np.nan
     w = d = l = 0; gg = []
     for m in ((T.get('h2h') or {}).get('ostatnie') or [])[:5]:
         g = _gole(m.get('wynik')); mecz = str(m.get('mecz', ''))
@@ -119,18 +144,39 @@ def dane_historyczne(kat):
             c = _kol(d, f'PS{s}', f'Avg{s}', f'B365{s}', f'BbAv{s}'); out[k] = c if c is not None else np.nan
         for s, k in (('>2.5', 'ko'), ('<2.5', 'ku')):
             c = _kol(d, f'P{s}', f'Avg{s}', f'B365{s}', f'BbAv{s}'); out[k] = c if c is not None else np.nan
+        for c in ('HST', 'AST'): out[c] = d[c] if c in d else np.nan
         R.append(out)
     D = pd.concat(R).dropna(subset=['dt']).sort_values('dt', kind='stable').reset_index(drop=True)
-    D.columns = ['lig', 'sez', 'dt', 'h', 'a', 'gh', 'ga', 'k1', 'kX', 'k2', 'ko', 'ku']
-    for c in ('k1', 'kX', 'k2', 'ko', 'ku'): D[c] = pd.to_numeric(D[c], errors='coerce')
+    D.columns = ['lig', 'sez', 'dt', 'h', 'a', 'gh', 'ga', 'k1', 'kX', 'k2', 'ko', 'ku', 'hst', 'ast']
+    for c in ('k1', 'kX', 'k2', 'ko', 'ku', 'hst', 'ast'): D[c] = pd.to_numeric(D[c], errors='coerce')
+    druzyn = D.groupby(['lig', 'sez']).h.nunique().to_dict()
+    sot = collections.defaultdict(lambda: [0.0, 0.0])                # celne strzały za/przeciw w sezonie
+    ostatni = {}
+    rng = np.random.default_rng(7)
+    tab_ls = collections.defaultdict(dict)
     hist = collections.defaultdict(list); h2h = collections.defaultdict(list)
     tab = collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0])      # pkt, w, d, l, gf, ga
     rows = []
     for r in D.itertuples():
         x = {}
+        lig_tab = list(tab_ls[(r.lig, r.sez)].values())
+        nd = druzyn.get((r.lig, r.sez), 20)
+        pk_sort = sorted((v[0] for v in lig_tab), reverse=True)
+        lider = pk_sort[0] if pk_sort else np.nan
+        spadek = pk_sort[nd - 3] if len(pk_sort) >= nd - 2 else np.nan       # punkty pierwszego miejsca spadkowego (3 spadają)
+        maska = rng.random() < MASKA
         for s, t, gosp in (('h', r.h, True), ('a', r.a, False)):
-            f, n = _forma_cechy(hist[t], gosp); x.update({f'{s}_{c}': v for c, v in f.items()}); x[f'{s}_n'] = n
+            f, n = _forma_cechy([(g, q, dd) for g, q, dd, *_ in hist[t]], gosp); x.update({f'{s}_{c}': v for c, v in f.items()}); x[f'{s}_n'] = n
             T = tab[(r.lig, r.sez, t)]; x.update({f'{s}_{c}': v for c, v in _sezon_cechy(*T).items()})
+            op = [o for *_, o in hist[t][-5:] if o == o]
+            x[f'{s}_opp5'] = float(np.mean(op)) if len(op) >= 3 else np.nan
+            x[f'{s}_odp'] = float(min(max((r.dt - ostatni[t]).days, 1), 21)) if t in ostatni else np.nan
+            m_ = max(T[1] + T[2] + T[3], 1)
+            x[f'{s}_do_spadku'] = (T[0] - spadek) / m_ if T[1] + T[2] + T[3] and spadek == spadek else np.nan
+            x[f'{s}_do_lidera'] = (lider - T[0]) / m_ if T[1] + T[2] + T[3] and lider == lider else np.nan
+            so = sot[(r.lig, r.sez, t)]
+            x[f'{s}_dominacja'] = so[0] / (so[0] + so[1]) if (so[0] + so[1]) >= 20 and not maska else np.nan
+        x['etap'] = (tab[(r.lig, r.sez, r.h)][1] + tab[(r.lig, r.sez, r.h)][2] + tab[(r.lig, r.sez, r.h)][3]) / max(2 * (nd - 1), 1)
         k = tuple(sorted((r.h, r.a))); hh = h2h[k][-5:]
         x.update(h2h_n=len(hh), h2h_w=sum(1 for w, g1, g2 in hh if (g1 > g2) == (w == r.h) and g1 != g2),
                  h2h_d=sum(1 for _, g1, g2 in hh if g1 == g2), h2h_g=float(np.mean([g1 + g2 for _, g1, g2 in hh])) if hh else np.nan)
@@ -140,9 +186,14 @@ def dane_historyczne(kat):
         x.update(_rynek_cechy(inv[0] / S, inv[1] / S, inv[2] / S, io[0] / (io[0] + io[1])))
         x.update(sez=r.sez, dt=r.dt, gh=r.gh, ga=r.ga)
         rows.append(x)
-        hist[r.h].append((r.gh, r.ga, True)); hist[r.a].append((r.ga, r.gh, False)); h2h[k].append((r.h, r.gh, r.ga))
+        ppg = lambda t: (lambda T: T[0] / (T[1] + T[2] + T[3]) if (T[1] + T[2] + T[3]) else np.nan)(tab[(r.lig, r.sez, t)])
+        hist[r.h].append((r.gh, r.ga, True, ppg(r.a))); hist[r.a].append((r.ga, r.gh, False, ppg(r.h))); h2h[k].append((r.h, r.gh, r.ga))
+        ostatni[r.h] = ostatni[r.a] = r.dt
+        if r.hst == r.hst and r.ast == r.ast:
+            sot[(r.lig, r.sez, r.h)][0] += r.hst; sot[(r.lig, r.sez, r.h)][1] += r.ast
+            sot[(r.lig, r.sez, r.a)][0] += r.ast; sot[(r.lig, r.sez, r.a)][1] += r.hst
         for t, gf, ga in ((r.h, r.gh, r.ga), (r.a, r.ga, r.gh)):
-            T = tab[(r.lig, r.sez, t)]; T[0] += 3 if gf > ga else (1 if gf == ga else 0)
+            T = tab[(r.lig, r.sez, t)]; tab_ls[(r.lig, r.sez)][t] = T; T[0] += 3 if gf > ga else (1 if gf == ga else 0)
             T[1 + (0 if gf > ga else (1 if gf == ga else 2))] += 1; T[4] += gf; T[5] += ga
     X = pd.DataFrame(rows)
     X['wyn'] = np.select([X.gh > X.ga, X.gh == X.ga], [0, 1], 2)

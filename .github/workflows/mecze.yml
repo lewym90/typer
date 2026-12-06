@@ -49,7 +49,7 @@ jobs:
         run: |
           git config user.name "typer-bot"
           git config user.email "typer-bot@users.noreply.github.com"
-          git add surowe/radar/blogabet docs/data/archiwum/radar_typy_blogabet docs/data/typerzy.json docs/data/archiwum/wyniki_fotmob docs/data/powiadomienia.json docs/data/mecze_dnia.json docs/data/archiwum/mecze docs/data/ai_limity.json docs/data/ai_licznik.json 2>/dev/null || true
+          git add surowe/radar/blogabet docs/data/archiwum/radar_typy_blogabet docs/data/typerzy.json docs/data/archiwum/wyniki_fotmob docs/data/powiadomienia.json docs/data/mecze_dnia.json docs/data/typy_dnia.json docs/data/archiwum/mecze docs/data/ai_limity.json docs/data/ai_licznik.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "bez zmian"; else
             git commit -q -m "Mecze dnia $(date -u +%F\ %H:%M)"
             for i in 1 2 3 4 5; do

@@ -229,6 +229,10 @@ def _tabela(tab, h_id, a_id):
         if tb.get('home'): out['h_dom'] = poz(tb['home'], h_id)
         if tb.get('away'): out['a_wyj'] = poz(tb['away'], a_id)
         if tb.get('xg'): out['xg_h'], out['xg_a'] = xg(h_id), xg(a_id)
+        # wersja 112: cała tabela (siła rywali w formie) i linie: lider, pierwsze miejsce spadkowe (3 spadają)
+        out['wszystkie'] = {str(r.get('name') or r.get('shortName')): [r.get('pts'), r.get('played')] for r in wsz if r.get('played')}
+        pk = sorted([float(r.get('pts') or 0) for r in wsz], reverse=True)
+        out['linie'] = dict(lider=pk[0], spadek=pk[len(pk) - 3] if len(pk) >= 6 else None)
         return out
     except Exception: return None
 
@@ -282,7 +286,7 @@ def teczka(m):
         elif isinstance(x, list):
             for v in x: zb(v)
     zb(o.get('n')); t['wiadomosci'] = list(dict.fromkeys(tyt))[:8]
-    t['czas'] = _warszawa().strftime('%Y-%m-%d %H:%M')
+    t['czas'] = _warszawa().strftime('%Y-%m-%d %H:%M'); t['w'] = 112
     return t
 
 
@@ -420,7 +424,8 @@ def main():
             t = pd.Timestamp(r['t'])
             if r.get('start') or r.get('koniec') or t < teraz_u or t > teraz_u + pd.Timedelta(hours=30): continue
             stara = r.get('teczka') and r['teczka'].get('sklad') != 'standard' and t - teraz_u < pd.Timedelta(hours=2) and not r.get('odswiezona')
-            if not r.get('teczka') or stara: kolejka.append((d, r, bool(stara)))
+            nowa_wersja = r.get('teczka') and (r['teczka'].get('w') or 0) < 112     # wersja 112: nowe dane (cała tabela) – raz
+            if not r.get('teczka') or stara or nowa_wersja: kolejka.append((d, r, bool(stara)))
     kolejka.sort(key=lambda x: (_priorytet(dict(x[1], t=pd.Timestamp(x[1]['t']))), ))
     t_tecz = time.time()
     for d, r, odsw in kolejka:
@@ -687,16 +692,56 @@ def eksport(rek, dni):
     # wersja 110: najpierw typy z najmocniejszą analizą boiska (powody za minus przeciw), potem szansa
     wolne_w.sort(key=lambda k: -k['wyzszy']['szansa'])
     wyzsze = [dict(mid=k['mid'], data=k['data'], godz=k['godz'], h=k['h'], a=k['a'], liga=k['liga'], kraj=k['kraj_pl'], **k['wyzszy']) for k in wolne_w[:10]]
+    # wersja 112: TYPY DNIA ZAMROŻONE – raz pokazany typ nie zmienia się i nie znika do rozpoczęcia meczu (można układać kupon
+    # rano na mecze o 12 i o 20). Nowe typy dochodzą tylko do limitu na dzień. Rozliczenie z dokładnie tych typów.
+    plik_z = os.path.join(OUT, 'typy_dnia.json')
+    try: Z = json.load(open(plik_z))
+    except Exception: Z = {}
+    for k_ in ('najp', 'wyzsze', 'kupon'): Z.setdefault(k_, {})
+    czas_pub = teraz.strftime('%Y-%m-%d %H:%M')
+    for klucz, lista, limit in (('najp', najp, 15), ('wyzsze', wyzsze, 10)):
+        for x in lista:
+            if x['mid'] in Z[klucz] or not x.get('ocena_pelna'): continue
+            if sum(1 for y in Z[klucz].values() if y['data'] == x['data']) >= limit: continue
+            Z[klucz][x['mid']] = dict(x, opublikowano=czas_pub)
+    kart = {k['mid']: k for k in karty}
+    def _start(y): return pd.Timestamp(f"{y['data']} {y['godz']}").tz_localize('Europe/Warsaw')
+    for klucz in ('najp', 'wyzsze'):
+        for mid, y in Z[klucz].items():
+            k = kart.get(mid)
+            if k and k.get('koniec') and y.get('trafiony') is None:
+                y['trafiony'] = trafiony(y['typ'], k.get('wynik')); y['wynik'] = k.get('wynik')
+    dzis_w = teraz.strftime('%Y-%m-%d')
+    for d_ in sorted({y['data'] for y in Z['najp'].values()}):
+        if d_ < dzis_w or d_ in Z['kupon']: continue
+        z = sorted([y for y in Z['najp'].values() if y['data'] == d_ and y.get('buk') and _start(y) > teraz_u], key=lambda y: -y['szansa'])
+        best = None
+        for buk in {y['buk'] for y in z}:
+            q = [y for y in z if y['buk'] == buk][:2]
+            if len(q) == 2 and (best is None or q[0]['szansa'] * q[1]['szansa'] > best['szansa']):
+                best = dict(typy=q, buk=buk, kurs=round(q[0]['kurs'] * q[1]['kurs'], 2), szansa=round(q[0]['szansa'] * q[1]['szansa'], 3), data=d_)
+        if best: Z['kupon'][d_] = best
+    granica = (teraz - pd.Timedelta(days=35)).strftime('%Y-%m-%d')
+    for klucz in ('najp', 'wyzsze'): Z[klucz] = {m: y for m, y in Z[klucz].items() if y['data'] >= granica}
+    Z['kupon'] = {d_: v for d_, v in Z['kupon'].items() if d_ >= granica}
+    json.dump(Z, open(plik_z, 'w'), ensure_ascii=False, default=str)
+    najp = sorted([y for y in Z['najp'].values() if _start(y) > teraz_u], key=lambda y: (y['data'], -y['szansa']))
+    wyzsze = sorted([y for y in Z['wyzsze'].values() if _start(y) > teraz_u], key=lambda y: (y['data'], -y['szansa']))
+    kupon = Z['kupon'].get(dzis_w) or Z['kupon'].get((teraz + pd.Timedelta(days=1)).strftime('%Y-%m-%d'))
+    # wyniki: dni z zamrożonymi typami liczone z nich, wcześniejsze – jak dotąd
+    zdni = {}
+    for y in Z['najp'].values():
+        if y.get('trafiony') is None: continue
+        x = zdni.setdefault(y['data'], dict(dzien=y['data'], typow=0, weszlo=0, zl=0.0, lista=[]))
+        x['typow'] += 1; x['weszlo'] += int(y['trafiony']); x['zl'] += 10 * (y['kurs'] - 1) if y['trafiony'] else -10
+        x['lista'].append(dict(mecz=f"{y['h']} – {y['a']}", typ=y['opis'], kurs=y['kurs'], wynik=y.get('wynik'), ok=y['trafiony'], szansa=y['szansa']))
+    for x in zdni.values(): x['zl'] = round(x['zl'], 2); x['lista'].sort(key=lambda q: -q['szansa'])
+    wyniki_dni = sorted([x for x in wyniki_dni if x['dzien'] not in zdni] + list(zdni.values()), key=lambda x: x['dzien'], reverse=True)
     wyn_w = dict(typow=0, weszlo=0, zl=0.0, lista=[])
-    for f in sorted(os.listdir(ARCH))[-30:] if os.path.isdir(ARCH) else []:
-        try: dd = json.load(gzip.open(os.path.join(ARCH, f)))
-        except Exception: continue
-        for r in dd.values():
-            if not r.get('koniec'): continue
-            w = _wyzszy(r)
-            if not w or w['trafiony'] is None: continue
-            wyn_w['typow'] += 1; wyn_w['weszlo'] += int(w['trafiony']); wyn_w['zl'] += 10 * (w['kurs'] - 1) if w['trafiony'] else -10
-            wyn_w['lista'].append(dict(dzien=f[:10], mecz=f"{r['h']} – {r['a']}", typ=w['opis'], kurs=w['kurs'], wynik=r.get('wynik'), ok=w['trafiony'], szansa=w['szansa']))
+    for y in Z['wyzsze'].values():
+        if y.get('trafiony') is None: continue
+        wyn_w['typow'] += 1; wyn_w['weszlo'] += int(y['trafiony']); wyn_w['zl'] += 10 * (y['kurs'] - 1) if y['trafiony'] else -10
+        wyn_w['lista'].append(dict(dzien=y['data'], mecz=f"{y['h']} – {y['a']}", typ=y['opis'], kurs=y['kurs'], wynik=y.get('wynik'), ok=y['trafiony'], szansa=y['szansa']))
     wyn_w['zl'] = round(wyn_w['zl'], 2); wyn_w['lista'] = sorted(wyn_w['lista'], key=lambda y: y['dzien'], reverse=True)[:60]
     out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn, najpewniejsze=najp, wyzsze=wyzsze, wyniki_wyzsze=wyn_w, kupon_dnia=kupon, wyniki_dni=wyniki_dni[:14],
                stan=dict(STAN, ai_model=AI.STAN.get('model'), przegladarka_s=round(A._PW.get('czas', 0)), meczow=len(karty),
