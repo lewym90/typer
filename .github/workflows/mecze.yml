@@ -44,6 +44,8 @@ jobs:
         timeout-minutes: 25
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WHATSAPP_TELEFON: ${{ secrets.WHATSAPP_TELEFON }}
+          WHATSAPP_KLUCZ: ${{ secrets.WHATSAPP_KLUCZ }}
         run: python typer/mecze_dnia.py
       - name: Rozliczenie typerów z internetu
         continue-on-error: true

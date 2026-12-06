@@ -759,6 +759,18 @@ def eksport(rek, dni):
     granica = (teraz - pd.Timedelta(days=35)).strftime('%Y-%m-%d')
     for klucz in ('najp', 'wyzsze', 'niesp'): Z[klucz] = {m: y for m, y in Z[klucz].items() if y['data'] >= granica}
     Z['kupon'] = {d_: v for d_, v in Z['kupon'].items() if d_ >= granica}
+    # wersja 115: WhatsApp (CallMeBot) – rano typy dnia (od 8:00, gdy lista ma min. 5 typów), wieczorem wyniki (od 23:00)
+    try:
+        import whatsapp as WA
+        if WA.wlaczone():
+            wa = Z.setdefault('whatsapp', {})
+            dz = lambda k: sorted([y for y in Z[k].values() if y['data'] == dzis_w], key=lambda y: -y['szansa'])
+            if teraz.hour >= 8 and wa.get('rano') != dzis_w and len(dz('najp')) >= 5:
+                if WA.wyslij(WA.wiadomosc_rano(dzis_w, Z['kupon'].get(dzis_w), dz('najp'), dz('wyzsze'), dz('niesp'))): wa['rano'] = dzis_w
+            if teraz.hour >= 23 and wa.get('wieczor') != dzis_w:
+                t_ = WA.wiadomosc_wieczor(dzis_w, dz('najp'), dz('wyzsze'), dz('niesp'))
+                if t_ and WA.wyslij(t_): wa['wieczor'] = dzis_w
+    except Exception as e: _blad(f'whatsapp: {e}')
     json.dump(Z, open(plik_z, 'w'), ensure_ascii=False, default=str)
     najp = sorted([y for y in Z['najp'].values() if _start(y) > teraz_u], key=lambda y: (y['data'], -y['szansa']))
     wyzsze = sorted([y for y in Z['wyzsze'].values() if _start(y) > teraz_u], key=lambda y: (y['data'], -y['szansa']))
