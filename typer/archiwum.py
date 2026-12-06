@@ -36,14 +36,30 @@ def _wczytaj(sciezka):
     except Exception as e: _blad(f'{os.path.basename(sciezka)}: {e}'); return None
 
 
+_FM_401 = {}
+
+
 def fotmob_wyniki(dzien):
     """[(h, a, czas UTC, gole gosp., gole gości)] zakończonych meczów dnia (Warszawa) z FotMob."""
     import analityk
     out = []
     # wersja 48: także dzień wcześniej – FotMob grupuje mecze z Ameryk wg daty lokalnej (Boca 02.10 21:30 = 03.10 02:30 PL)
     for d in ((pd.Timestamp(dzien) - pd.Timedelta(days=1)).strftime('%Y-%m-%d'), dzien, (pd.Timestamp(dzien) + pd.Timedelta(days=1)).strftime('%Y-%m-%d')):
-        try: j = analityk._fm_get(f"{analityk.FM}/matches?date={d.replace('-', '')}&timezone=Europe%2FWarsaw&ccode3=POL")
-        except Exception as e: _blad(f'FotMob {d}: {e}'); continue
+        try:
+            if _FM_401.get('x'): raise RuntimeError('FotMob 401 (wcześniej)')
+            j = analityk._fm_get(f"{analityk.FM}/matches?date={d.replace('-', '')}&timezone=Europe%2FWarsaw&ccode3=POL")
+        except Exception as e:
+            # wersja 99: zwykłe zapytania FotMob dostają 401 (od jesieni) – zapas: listy dnia zapisane przez typerzy.py
+            # (przeglądarka) w archiwum/wyniki_fotmob/<dzień UTC>.json.gz: [h, a, czas UTC, 'g1:g2', liga]
+            if '401' in str(e): _FM_401['x'] = True
+            p = os.path.join(OUT, 'archiwum', 'wyniki_fotmob', f'{d}.json.gz')
+            if os.path.exists(p):
+                try:
+                    for h, a, tt, sc, *_ in json.load(gzip.open(p, 'rt', encoding='utf-8')):
+                        g = re.findall(r'\d+', str(sc))[:2]
+                        if len(g) == 2: out.append((h, a, pd.Timestamp(tt).tz_convert('UTC'), int(g[0]), int(g[1])))
+                except Exception as e2: _blad(f'wyniki_fotmob {d}: {e2}')
+            continue
         def chodz(o):
             if isinstance(o, dict):
                 h, a, st = o.get('home'), o.get('away'), o.get('status') or {}

@@ -426,7 +426,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 98;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 99;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1889,7 +1889,7 @@ function widokAnaliza(){
   return h + widokAnalizaInne(sp);
 }
 /* ---------- wersja 94: MECZE DNIA – wszystkie mecze z kursami, analiza „w całości” (typer/mecze_dnia.py) ---------- */
-const PEW = {wysoka: ['zgoda', 'Pewność wysoka'], 'średnia': ['ryzyko', 'Pewność średnia'], niska: ['brak', 'Pewność niska']};
+const PEW = {wysoka: ['zgoda', 'Pewność wysoka'], 'średnia': ['ryzyko', 'Pewność średnia'], niska: ['brak', 'Pewność niska – tylko analiza']};
 function mdDni(){ const M = (S.md || {}).mecze || []; return [...new Set(M.map(x => x.data))].sort(); }
 function widokMeczeDnia(){
   const D = S.md || {}, M = D.mecze || [];
@@ -1913,7 +1913,7 @@ function widokMeczeDnia(){
   const kraje = Object.keys(grupy).sort((a, b) => ((KOL.indexOf(a) + 1 || 99) - (KOL.indexOf(b) + 1 || 99)) || a.localeCompare(b, 'pl'));
   const WW = (D.wyniki || {}).warto || {}, CL = (D.wyniki || {}).clv || {};
   h += `<p class="lead">${dzien.length} meczów z kursami. Każdy analizowany w całości: forma, tabela, braki, mecze bezpośrednie, sędzia, wiadomości – potem kursy. Grać tylko typy oznaczone „Warto”, pojedynczo, przy kursie z karty.</p>`;
-  if(W.n) h += `<div class="pan"><div class="row3"><span>Wszystkie typy</span><span class="r">${W.n} · weszło ${pct(W.weszlo)} · <b class="${W.roi >= 0 ? 'pos' : 'neg'}">${sgn(W.roi)}</b></span></div>${WW.n ? `<div class="row3"><span>Oznaczone „Warto”</span><span class="r">${WW.n} · weszło ${pct(WW.weszlo)} · <b class="${WW.roi >= 0 ? 'pos' : 'neg'}">${sgn(WW.roi)}</b></span></div>` : ''}${CL.n ? `<div class="row3" style="border:0"><span>Rynek poszedł w stronę typu</span><span class="r">${pct(CL.lepiej)} z ${CL.n}</span></div>` : ''}</div>`;
+  if(W.n) h += `<div class="pan"><div class="row3"><span>Wszystkie typy</span><span class="r">${W.n} · weszło ${pct(W.weszlo)} · <b class="${W.roi >= 0 ? 'pos' : 'neg'}">${sgn(W.roi)}</b></span></div>${(D.wyniki || {}).bez_niskiej && D.wyniki.bez_niskiej.n ? `<div class="row3"><span>Pewność średnia i wysoka</span><span class="r">${D.wyniki.bez_niskiej.n} · weszło ${pct(D.wyniki.bez_niskiej.weszlo)} · <b class="${D.wyniki.bez_niskiej.roi >= 0 ? 'pos' : 'neg'}">${sgn(D.wyniki.bez_niskiej.roi)}</b></span></div>` : ''}${WW.n ? `<div class="row3"><span>Oznaczone „Warto”</span><span class="r">${WW.n} · weszło ${pct(WW.weszlo)} · <b class="${WW.roi >= 0 ? 'pos' : 'neg'}">${sgn(WW.roi)}</b></span></div>` : ''}${CL.n ? `<div class="row3" style="border:0"><span>Rynek poszedł w stronę typu</span><span class="r">${pct(CL.lepiej)} z ${CL.n}</span></div>` : ''}</div>`;
   for(const k of kraje){
     h += `<div class="tyt">${esc(k)}</div><div class="pan">` + Object.entries(grupy[k]).map(([lk, g]) =>
       `<div class="lrow" data-set="mzLiga:${esc(lk)}" style="cursor:pointer"><span>${esc(g.nazwa)}<br><small class="muted" style="font-weight:400">${g.a} z ${g.n} przeanalizowanych</small></span><b>${g.n}</b><em>›</em></div>`).join('') + `</div>`;

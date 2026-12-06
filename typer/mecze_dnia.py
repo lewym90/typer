@@ -465,7 +465,9 @@ def _karta(r):
     # ostrożnie: połowa różnicy zdań Analityka i rynku, maks. ±5 pkt (darmowe modele bywają zbyt pewne siebie);
     # „Warto” tylko gdy polski kurs nie jest gorszy niż uczciwy kurs rynku o więcej niż 3%
     p_ai = a.get('szansa_typu'); p_mix = (pr + max(-0.10, min(0.10, p_ai - pr)) * 0.5) if (p_ai and pr) else None
-    warto = bool(kurs_pl and p_mix and pr and p_mix * kurs_pl >= 1.03 and kurs_pl >= 0.97 / pr)
+    # wersja 99: pewność „niska” = sam Analityk mówi, że rynek dobrze wycenia mecz (brak przewagi) → tylko analiza, nigdy „Warto”
+    # (pierwszy dzień 5.12: niska 36 typów, weszło 42%, −32%; średnia 38, weszło 71%, 0%)
+    warto = bool(kurs_pl and p_mix and pr and p_mix * kurs_pl >= 1.03 and kurs_pl >= 0.97 / pr and a.get('pewnosc') != 'niska')
     stawka = round(min(0.03, max(0.0, (p_mix * kurs_pl - 1) / (kurs_pl - 1)) * 0.25), 4) if warto else None
     p0 = a.get('rynek_przy_typie')
     clv = round(pr / p0 - 1, 3) if (p0 and pr and (r.get('start') or r.get('koniec'))) else None
@@ -506,6 +508,8 @@ def eksport(rek, dni):
     def st(x):
         return dict(n=len(x), weszlo=sum(y['tr'] for y in x) / len(x), roi=sum(y['zysk'] for y in x) / len(x)) if x else dict(n=0)
     wyn = dict(wszystkie=st(roz), wysoka=st([x for x in roz if x['pew'] == 'wysoka']), wiecej_niz_rynek=st([x for x in roz if x['wiecej']]),
+               srednia=st([x for x in roz if x['pew'] == 'średnia']), niska=st([x for x in roz if x['pew'] == 'niska']),
+               bez_niskiej=st([x for x in roz if x['pew'] in ('średnia', 'wysoka')]),
                warto=st([x for x in roz if x['warto']]))
     c = [x['clv'] for x in roz if x.get('clv') is not None]
     wyn['clv'] = dict(n=len(c), srednio=round(sum(c) / len(c), 4) if c else None,

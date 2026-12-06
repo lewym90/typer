@@ -58,6 +58,47 @@ def trafiony(k, wynik):
             'BTTS Nie': g1 == 0 or g2 == 0}.get(k)
 
 
+# wersja 99: handicapy azjatyckie i linie goli .25/.75/całkowite (głównie Blogabet) – rozliczenie z połówkami i zwrotem stawki
+_RE_LINIE = [
+    (re.compile(r'Full Event (Home|Away) ([+-]?\d+(?:\.\d+)?) \(AH\)', re.I), 'ah_strona'),
+    (re.compile(r'^(.+?) ([+-]\d+(?:\.\d+)?) AH \(FT\)', re.I), 'ah_druzyna'),
+    (re.compile(r'^(.+?) \(Draw No Bet\)', re.I), 'dnb'),
+    (re.compile(r'(?:Full Event )?(Over|Under) (\d+(?:\.\d+)?) (?:O/U \(FT\)|\(O/U\)|\(Goals Over Under\))', re.I), 'ou'),
+]
+
+
+def linia(typ_raw, h, a):
+    """Typ liniowy z opisu Blogabet → klucz 'AH1 +0.25' / 'AH2 -0.5' / 'OU Over 3.25' albo None."""
+    t = str(typ_raw or '')
+    for rx, rodz in _RE_LINIE:
+        m = rx.search(t)
+        if not m: continue
+        if rodz == 'ah_strona': return f"AH{'1' if m.group(1).lower() == 'home' else '2'} {float(m.group(2)):+g}"
+        if rodz in ('ah_druzyna', 'dnb'):
+            ph, pa = _podobne(m.group(1), h), _podobne(m.group(1), a)
+            if max(ph, pa) < 0.6 or ph == pa: return None
+            return f"AH{'1' if ph > pa else '2'} {(float(m.group(2)) if rodz == 'ah_druzyna' else 0.0):+g}"
+        if rodz == 'ou': return f"OU {m.group(1).capitalize()} {float(m.group(2)):g}"
+    return None
+
+
+def zysk_linii(k, wynik, kurs):
+    """Zysk na 1 zł typu liniowego (ćwiartki: pół stawki na linię niższą, pół na wyższą; remis na linii = zwrot)."""
+    try:
+        g1, g2 = [int(x) for x in str(wynik).split(':')[:2]]; kurs = float(kurs)
+        rodz, a, b = (str(k).split(' ') + ['', ''])[:3]
+    except Exception: return None
+    if rodz.startswith('AH'):
+        L = float(a); roz = (g1 - g2) if rodz == 'AH1' else (g2 - g1)
+    elif rodz == 'OU':
+        L = -float(b) if a == 'Over' else float(b); roz = (g1 + g2) if a == 'Over' else -(g1 + g2)
+    else: return None
+    if L * 4 != int(L * 4): return None
+    czesci = [L - 0.25, L + 0.25] if (L * 4) % 2 else [L]
+    z = [(kurs - 1) if roz + c > 0 else (0.0 if roz + c == 0 else -1.0) for c in czesci]
+    return sum(z) / len(z)
+
+
 def _podobne(a, b):
     ta, tb = _tokeny(a), _tokeny(b)
     if not ta or not tb: return 0.0
@@ -95,7 +136,16 @@ def wczytaj_typy():
     pl = sorted(glob.glob(os.path.join(OUT, 'archiwum', 'radar_typy', '*.csv.gz')) + glob.glob(os.path.join(OUT, 'archiwum', 'radar_typy_blogabet', '*.csv.gz')))
     if not pl: return pd.DataFrame()
     d = pd.concat([pd.read_csv(f, dtype=str) for f in pl], ignore_index=True)
-    d = d[d.typ.notna() & d.h.notna() & d.a.notna()]
+    d = d[d.h.notna() & d.a.notna()]
+    if 'typ_raw' in d:
+        # wersja 99: połowy, kartki, rożne i zakłady łączone („Over 2.5 & Yes”) to NIE typy na cały mecz – czytnik Blogabet
+        # brał je za Over/BTTS; odrzucamy
+        zle = d.typ_raw.fillna('').str.contains(r'Half|1st|2nd|Corner|Card|Booking|&| and |Betboost|Minute|Player', case=False, regex=True)
+        d.loc[zle & (d.zrodlo == 'blogabet'), 'typ'] = None
+        d = d[~(zle & (d.zrodlo == 'blogabet'))]
+        bez = d.typ.isna() & d.typ_raw.notna()
+        d.loc[bez, 'typ'] = [linia(t, h, a) for t, h, a in zip(d.typ_raw[bez], d.h[bez], d.a[bez])]
+    d = d[d.typ.notna()]
     d = d[d.sport.isna() | (d.sport == 'pilka')]
     d['kurs'] = pd.to_numeric(d.kurs, errors='coerce'); d['proc'] = pd.to_numeric(d.proc, errors='coerce')
     d['ile_typerow'] = pd.to_numeric(d.ile_typerow, errors='coerce')
@@ -117,13 +167,42 @@ def _st(z):
     return dict(n=int(len(z)), roi=round(float(z.mean()), 4), dol=round(float(np.nanpercentile(b, 5)), 4))
 
 
+def blogabet_ranking(d, r):
+    """Wersja 99: typerzy Blogabet wg ich WŁASNEJ długiej historii (yield i liczba typów z profilu Blogabet, weryfikacja) –
+    i jak ich typy wypadają u nas (rozliczone). Test: czy wysoki yield z długiej historii przewiduje dalsze wyniki."""
+    b = d[d.zrodlo == 'blogabet'].copy()
+    if b.empty: return {}
+    rb = r[r.zrodlo == 'blogabet'].copy()
+    for x in (b, rb):
+        x['y'] = pd.to_numeric(x.typer_yield, errors='coerce'); x['n_hist'] = pd.to_numeric(x.ile_w_rynku, errors='coerce')
+        x['wer'] = x.zweryfikowany.astype(str).str.lower().eq('true')
+    grupy = {}
+    for nazwa, war in (('wszyscy', lambda x: x.y.notna()), ('historia_500+', lambda x: x.n_hist >= 500),
+                       ('historia_500+_yield_5%+', lambda x: (x.n_hist >= 500) & (x.y >= 0.05)),
+                       ('historia_1000+_yield_3%+_zweryfikowani', lambda x: (x.n_hist >= 1000) & (x.y >= 0.03) & x.wer),
+                       ('yield_ponizej_0', lambda x: x.y < 0)):
+        g = rb[war(rb) & rb.zysk.notna()]
+        grupy[nazwa] = dict(typow=int(war(b).sum()), **_st(g.zysk), weszlo=round(float(g.traf.mean()), 3) if len(g) else None)
+    lin = rb[rb.typ.astype(str).str[:2].isin(['AH', 'OU']) & rb.zysk.notna()]
+    rank = (b.sort_values('migawka_t').groupby('typer').agg(yield_hist=('y', 'last'), typow_hist=('n_hist', 'last'), zweryf=('wer', 'last'),
+                                                            typow_u_nas=('typ', 'size')).reset_index())
+    rz = rb[rb.zysk.notna()].groupby('typer').zysk.agg(['count', 'sum']).rename(columns={'count': 'rozl', 'sum': 'zysk_suma'})
+    rank = rank.join(rz, on='typer')
+    rank = rank[(rank.typow_hist >= 500)].sort_values('yield_hist', ascending=False).head(30)
+    return dict(grupy=grupy, linie_azjatyckie=dict(**_st(lin.zysk), weszlo=round(float(lin.traf.mean()), 3) if len(lin) else None),
+                ranking=json.loads(rank.to_json(orient='records', force_ascii=False)))
+
+
 def main():
     d = wczytaj_typy()
     if d.empty: print('Brak typów z Radaru'); return
     d = dopasuj(d)
     d['traf'] = [trafiony(k, w) if w else None for k, w in zip(d.typ, d.wynik)]
+    d['z_lin'] = [zysk_linii(k, w, c) if (w and str(k)[:2] in ('AH', 'OU') and c == c) else None for k, w, c in zip(d.typ, d.wynik, d.kurs)]
+    lin = d.z_lin.notna(); d.loc[lin, 'traf'] = d.z_lin[lin] > 0
     r = d[d.traf.notna()].copy(); r['traf'] = r.traf.astype(bool)
     r['zysk'] = np.where(r.kurs.notna(), np.where(r.traf, r.kurs - 1, -1.0), np.nan)
+    r.loc[r.z_lin.notna(), 'zysk'] = r.z_lin[r.z_lin.notna()].astype(float)
     zr = {}
     for s, g in r.groupby('zrodlo'):
         gk = g[g.zysk.notna()]
@@ -157,9 +236,10 @@ def main():
     for k in (1, 2, 3, 4):
         x = r[(r.ile_serwisow >= k) & r.zysk.notna()].drop_duplicates(['mecz', 'typ'])
         kons[f'serwisow_zgodnych_{k}+'] = _st(x.zysk)
+    blog = blogabet_ranking(d, r)
     out = dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), okres=pol, typow=int(len(d)),
                dopasowanych=int(d.wynik.notna().sum()), rozliczonych=int(len(r)), serwisy=zr, typerzy_top=ty[:40], typerzy_dol=ty[-15:],
-               typerow_ocenionych=len(ty), trwalosc=trw, konsensus=kons)
+               typerow_ocenionych=len(ty), trwalosc=trw, konsensus=kons, blogabet=blog)
     with open(os.path.join(OUT, 'typerzy.json'), 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, indent=1, default=str)
     print(json.dumps({k: out[k] for k in ('okres', 'typow', 'dopasowanych', 'rozliczonych', 'typerow_ocenionych')}, ensure_ascii=False))
     return out
