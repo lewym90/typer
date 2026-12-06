@@ -184,7 +184,7 @@ def dane_historyczne(kat):
         inv = [1 / v if v and v > 1 else np.nan for v in (r.k1, r.kX, r.k2)]; S = sum(inv)
         io = [1 / v if v and v > 1 else np.nan for v in (r.ko, r.ku)]
         x.update(_rynek_cechy(inv[0] / S, inv[1] / S, inv[2] / S, io[0] / (io[0] + io[1])))
-        x.update(sez=r.sez, dt=r.dt, gh=r.gh, ga=r.ga)
+        x.update(sez=r.sez, dt=r.dt, gh=r.gh, ga=r.ga, lig=r.lig, dh=r.h, da=r.a)
         rows.append(x)
         ppg = lambda t: (lambda T: T[0] / (T[1] + T[2] + T[3]) if (T[1] + T[2] + T[3]) else np.nan)(tab[(r.lig, r.sez, t)])
         hist[r.h].append((r.gh, r.ga, True, ppg(r.a))); hist[r.a].append((r.ga, r.gh, False, ppg(r.h))); h2h[k].append((r.h, r.gh, r.ga))
