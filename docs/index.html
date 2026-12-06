@@ -445,7 +445,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 112;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 113;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1970,7 +1970,10 @@ function formaMd(f){ return (f || []).map(g => `<span title="${esc((g.dom ? 'dom
 function rzadTypu(x, p, kup){
   /* wersja 100: jeden prosty wiersz typu – godzina, mecz, typ, kurs, szansa */
   return `<div class="tr">
-    <div class="tr-l"><small>${esc(x.godz)}${x.liga ? ' · ' + esc(x.liga) : ''}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span>${esc(p.opis)}</span>${p.szansa_rynku && Math.abs(p.szansa_rynku - p.szansa) >= 0.01 ? `<small class="muted">same kursy: ${pct(p.szansa_rynku)} → po ocenie całego meczu: ${pct(p.szansa)}</small>` : ''}${(p.boisko || []).length ? `<small class="boi">✓ ${p.boisko.map(esc).join(' · ')}</small>` : ''}${(p.przeciw || []).length ? `<small class="boi" style="color:var(--loss,#e5534b)">✗ ${p.przeciw.map(esc).join(' · ')}</small>` : ''}${p.inne ? `<small>${esc(p.inne)}</small>` : ''}</div>
+    <div class="tr-l"><small>${esc(x.godz)}${x.liga ? ' · ' + esc(x.liga) : ''}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span>${esc(p.opis)}</span>${p.p_kursy != null ? `<small class="muted">${pct(p.szansa)} = z kursów ${pct(p.p_kursy)} ${p.szansa - p.p_kursy >= 0 ? '+' : '−'} ${Math.abs(Math.round((p.szansa - p.p_kursy) * 100))} pkt z faktów o drużynach</small>` +
+      (p.fakty || []).map(f => `<small style="color:${f[0] >= 0 ? 'var(--win,#3fb950)' : 'var(--loss,#e5534b)'}">${f[0] >= 0 ? '▲ +' : '▼ −'}${Math.abs(Math.round(f[0] * 100))} pkt · ${esc(f[1])}</small>`).join('') +
+      ((p.nie_wliczone || []).length ? `<small style="color:var(--warn,#d29922)">Liczone tylko przez kurs (model nie ma danych, by ważyć to osobno): ${p.nie_wliczone.map(esc).join(' · ')}</small>` : '')
+    : (p.szansa_rynku && Math.abs(p.szansa_rynku - p.szansa) >= 0.01 ? `<small class="muted">same kursy: ${pct(p.szansa_rynku)} → po ocenie całego meczu: ${pct(p.szansa)}</small>` : '')}${(p.boisko || []).length ? `<small class="boi">✓ ${p.boisko.map(esc).join(' · ')}</small>` : ''}${(p.przeciw || []).length ? `<small class="boi" style="color:var(--loss,#e5534b)">✗ ${p.przeciw.map(esc).join(' · ')}</small>` : ''}${p.inne ? `<small>${esc(p.inne)}</small>` : ''}</div>
     <div class="tr-r"><b>${num(p.kurs)}</b><small>${p.min_kurs ? 'graj od ' + num(p.min_kurs) : ''}</small><em>${pct(p.szansa)}</em>${kup ? kupBtn({event_id: 'md_' + x.mid, mecz: x.h + ' – ' + x.a, zaklad: p.opis, szansa: p.szansa, kurs: p.kurs}).replace('+ kupon', '+').replace('✓ w kuponie', '✓') : ''}</div></div>`;
 }
 function kartaMd(x){

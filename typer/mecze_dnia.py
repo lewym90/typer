@@ -558,9 +558,13 @@ def _domknij(r, best):
     if best:
         best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
         best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
-        best['boisko'], best['przeciw'] = _za_przeciw(r, best['typ'])
-        best['boisko'], best['przeciw'] = best['boisko'][:4], best['przeciw'][:3]
         best['ocena_pelna'] = bool(_ocena(r))
+        rz = OC.rozklad(r.get('teczka'), r['h'], r['a'], r.get('rynek') or {}, best['typ']) if best['ocena_pelna'] else None
+        if rz:          # wersja 113: wyjaśnienie z TEGO SAMEGO modelu, który liczy procent (bez osobnych list za/przeciw)
+            best.update(p_kursy=rz['p_kursy'], fakty=rz['fakty'], nie_wliczone=rz['nie_wliczone'], boisko=[], przeciw=[])
+        else:
+            best['boisko'], best['przeciw'] = _za_przeciw(r, best['typ'])
+            best['boisko'], best['przeciw'] = best['boisko'][:4], best['przeciw'][:3]
     return best
 
 
@@ -705,6 +709,13 @@ def eksport(rek, dni):
             if sum(1 for y in Z[klucz].values() if y['data'] == x['data']) >= limit: continue
             Z[klucz][x['mid']] = dict(x, opublikowano=czas_pub)
     kart = {k['mid']: k for k in karty}
+    rek_mid = {r['mid']: r for d in dni[1:] for r in rek[d].values()}
+    for klucz in ('najp', 'wyzsze'):          # wersja 113: dopisanie wyjaśnienia do już opublikowanych typów (typ i procent bez zmian)
+        for mid, y in Z[klucz].items():
+            r = rek_mid.get(mid)
+            if 'fakty' in y or not r: continue
+            rz = OC.rozklad(r.get('teczka'), r['h'], r['a'], r.get('rynek') or {}, y['typ'])
+            if rz: y.update(p_kursy=round(rz['p_kursy'] + (y['szansa'] - rz['p']), 3), fakty=rz['fakty'], nie_wliczone=rz['nie_wliczone'], boisko=[], przeciw=[])
     def _start(y): return pd.Timestamp(f"{y['data']} {y['godz']}").tz_localize('Europe/Warsaw')
     for klucz in ('najp', 'wyzsze'):
         for mid, y in Z[klucz].items():

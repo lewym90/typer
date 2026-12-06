@@ -233,3 +233,100 @@ def ucz(kat='/tmp/fd', zapisz=True):
 
 if __name__ == '__main__':
     ucz(sys.argv[1] if len(sys.argv) > 1 else '/tmp/fd')
+
+
+# ------------------------------------------------------------------ wersja 113: wyjaśnienie oceny (co podniosło / obniżyło szansę)
+_SR = {}
+GRUPY = {
+    'wyniki': ['pkt5', 'pkt_dom', 'opp5'],
+    'gole': ['gf5', 'ga5', 'o25_5', 'bt5', 'cs5', 'fts5', 'd5'],
+    'sezon': ['ppg', 'gd', 'dr', 'gpm'],
+    'stawka': ['do_spadku', 'do_lidera'],
+    'jakosc': ['dominacja'],
+    'odpoczynek': ['odp'],
+}
+
+
+def _p_typ(v, typ):
+    if typ in ('1', 'X', '2', '1X', 'X2', '12'):
+        p1, pX, p2 = _M['wyn'].predict(v)[0]
+        return {'1': p1, 'X': pX, '2': p2, '1X': p1 + pX, 'X2': p2 + pX, '12': p1 + p2}[typ]
+    c = {'Over 2.5': 'o25', 'Under 2.5': 'o25', 'Over 1.5': 'o15', 'Under 3.5': 'u35', 'BTTS Tak': 'btts', 'BTTS Nie': 'btts'}[typ]
+    p = float(_M[c].predict(v)[0])
+    return 1 - p if typ in ('Under 2.5', 'BTTS Nie') else p
+
+
+def _opis_grupy(g, s, nazwa, x):
+    f = lambda k: x.get(f'{s}_{k}')
+    try:
+        if g == 'wyniki':
+            t = f'{nazwa}: forma {f("pkt5"):.1f} pkt na mecz w 5 ostatnich'
+            if f('opp5') == f('opp5'): t += f' (rywale średnio {f("opp5"):.1f} pkt na mecz)'
+            return t
+        if g == 'gole':
+            return (f'{nazwa}: w 5 ostatnich meczach strzela {f("gf5"):.1f}, traci {f("ga5"):.1f} na mecz; min. 3 gole w {int(f("o25_5"))} z 5, '
+                    f'obie strzelały w {int(f("bt5"))} z 5')
+        if g == 'sezon':
+            return f'{nazwa} w sezonie: {f("ppg"):.1f} pkt na mecz, {f("gpm"):.1f} gola na mecz, remisy {round(f("dr") * 100)}%'
+        if g == 'stawka':
+            return f'{nazwa}: {f("do_spadku") * max(f("m"), 1):+.0f} pkt nad strefą spadkową, {f("do_lidera") * max(f("m"), 1):.0f} pkt straty do lidera'
+        if g == 'jakosc':
+            return f'{nazwa}: {round(f("dominacja") * 100)}% sytuacji w swoich meczach (xG)'
+        if g == 'odpoczynek':
+            return f'{nazwa}: {int(f("odp"))} dni od ostatniego meczu'
+    except Exception: return None
+    return None
+
+
+def wyjasnij(T, h, a, rynek, typ, prog=0.01):
+    """Lista (zmiana szansy, opis): o ile każda grupa faktów zmienia szansę typu względem zwykłej drużyny (wg tego samego modelu,
+    który liczy procent). Dodatnie = podnosi, ujemne = obniża."""
+    try:
+        if szanse(T, h, a, rynek) is None: return []
+        if not _SR: _SR.update(json.load(open(os.path.join(KAT, 'model_ocena_srednie.json'))))
+        x = cechy_meczu(T, h, a, rynek)
+        baza = np.array([[x[c] for c in CECHY]], dtype=float)
+        p0 = _p_typ(baza, typ); out = []
+        for s, nazwa in (('h', h), ('a', a)):
+            for g, kol in GRUPY.items():
+                v = baza.copy(); zm = False
+                for k in kol:
+                    c = f'{s}_{k}'; i = CECHY.index(c)
+                    if v[0, i] == v[0, i]: v[0, i] = _SR[c]; zm = True
+                if not zm: continue
+                d = p0 - _p_typ(v, typ)
+                if abs(d) >= prog:
+                    o = _opis_grupy(g, s, nazwa, x)
+                    if o: out.append((round(float(d), 3), o))
+        v = baza.copy()
+        for c in ('h2h_n', 'h2h_w', 'h2h_d', 'h2h_l', 'h2h_g'): v[0, CECHY.index(c)] = np.nan
+        d = p0 - _p_typ(v, typ)
+        if abs(d) >= prog and x['h2h_n']:
+            out.append((round(float(d), 3), f'mecze {h} – {a}: {x["h2h_w"]} wygrane {h}, {x["h2h_d"]} remisy, {x["h2h_l"]} wygrane {a}'
+                                            + (f', średnio {x["h2h_g"]:.1f} gola' if x['h2h_g'] == x['h2h_g'] else '')))
+        out.sort(key=lambda q: -abs(q[0]))
+        return out[:6]
+    except Exception:
+        return []
+
+
+def rozklad(T, h, a, rynek, typ, prog=0.015):
+    """Wersja 113: z czego składa się procent typu – część z kursów (ten sam model, drużyny jak przeciętne), wpływ faktów
+    o drużynach (pkt), najważniejsze fakty z ich wpływem i to, czego model NIE wlicza (braki, zmęczenie)."""
+    try:
+        if szanse(T, h, a, rynek) is None: return None
+        if not _SR: _SR.update(json.load(open(os.path.join(KAT, 'model_ocena_srednie.json'))))
+        x = cechy_meczu(T, h, a, rynek)
+        v = np.array([[x[c] for c in CECHY]], dtype=float); w = v.copy()
+        for i, c in enumerate(CECHY):
+            if c not in ('r1', 'rX', 'r2', 'ro25'): w[0, i] = _SR[c]
+        pf, pk = float(_p_typ(v, typ)), float(_p_typ(w, typ))
+        nie = []
+        for s, nazwa, k in (('h', h, 'braki_h'), ('a', a, 'braki_a')):
+            wz = [q.get('nazwa') for q in ((T or {}).get(k) or []) if q.get('wazny')]
+            if wz: nie.append(f'{nazwa} bez {len(wz)} ważn{"ego zawodnika" if len(wz) == 1 else "ych zawodników"} ({", ".join(wz[:3])})')
+            o = (T or {}).get(f'odpoczynek_{s}') or {}
+            if (o.get('meczow_w_14_dniach') or 0) >= 4: nie.append(f'{nazwa}: {o["meczow_w_14_dniach"]} mecze w 14 dni')
+        return dict(p=round(pf, 3), p_kursy=round(pk, 3), fakty=[[d, t] for d, t in wyjasnij(T, h, a, rynek, typ, prog)], nie_wliczone=nie)
+    except Exception:
+        return None
