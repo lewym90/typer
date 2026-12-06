@@ -293,6 +293,13 @@ def nasze_mecze(z_listy=False):
                 if m.get('event_id') and m.get('a'):
                     wyn[m['event_id']] = (sp, m['event_id'], m['a'], m['b'], m['start'], m.get('bo') or 3)
     except Exception as e: DIAG['bledy'].append(f'inne.json: {e}')
+    try:   # wersja 102: typy z ekranu Dziś (Najpewniejsze, Kupon dnia) – serwer czyta dla nich kursy Fortuny, STS i Betclic
+        d = json.load(open(os.path.join(OUT, 'mecze_dnia.json')))
+        lst = list(d.get('najpewniejsze') or []) + list((d.get('kupon_dnia') or {}).get('typy') or [])
+        for m in lst[:20]:
+            if m.get('mid') and m.get('h'):
+                wyn['md_' + str(m['mid'])] = ('pilka', 'md_' + str(m['mid']), m['h'], m['a'], f"{m['data']} {m['godz']}", 0)
+    except Exception as e: DIAG['bledy'].append(f'mecze_dnia.json: {e}')
     return list(wyn.values())
 
 def lista_podpis(nasze):

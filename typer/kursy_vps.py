@@ -269,13 +269,13 @@ def _przygotuj(s):
     os.makedirs(KATALOG, exist_ok=True)
     try: token = open(TOKEN_PLIK).read().strip()
     except Exception: token = None
-    for plik in ('typer/kursy_pl.py', 'typer/nazwy.py', 'docs/data/dzis.json', 'docs/data/inne.json', 'docs/data/lista_vps.json'):
+    for plik in ('typer/kursy_pl.py', 'typer/nazwy.py', 'docs/data/dzis.json', 'docs/data/inne.json', 'docs/data/lista_vps.json', 'docs/data/mecze_dnia.json'):
         cel = os.path.join(KATALOG, os.path.basename(plik))
         if token:   # API GitHuba – bez opóźnienia pamięci podręcznej (raw bywa nieaktualne do 5 min)
             r = s.get(f'https://api.github.com/repos/{REPO}/contents/{plik}', timeout=20,
                       headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github.raw', 'User-Agent': 'typer-vps'})
         else: r = s.get(f'{RAW}/{plik}?t={int(time.time())}', timeout=20)
-        if plik.endswith('lista_vps.json') and r.status_code == 404:
+        if plik.endswith(('lista_vps.json', 'mecze_dnia.json')) and r.status_code == 404:
             try: os.remove(cel)
             except Exception: pass
             continue

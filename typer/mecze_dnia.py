@@ -40,6 +40,8 @@ TYPY = {'1': 'wygra gospodarz', 'X': 'remis', '2': 'wygra gość', '1X': 'gospod
         'Over 2.5': 'powyżej 2,5 gola', 'Under 2.5': 'poniżej 2,5 gola', 'Over 1.5': 'powyżej 1,5 gola', 'Under 3.5': 'poniżej 3,5 gola',
         'BTTS Tak': 'obie strzelą – tak', 'BTTS Nie': 'obie strzelą – nie'}
 TYPY_NET = []
+try: KURSY_VPS = json.load(open(os.path.join(OUT, 'kursy_vps.json'))).get('mecze') or {}
+except Exception: KURSY_VPS = {}
 WYNIKI_LIG = {}
 STAN = dict(meczow=0, z_pinnacle=0, nowych_teczek=0, nowych_analiz=0, bledy=[])
 
@@ -381,6 +383,12 @@ def main():
                     kk = _dopasuj(dict(m, t=pd.Timestamp(r['t'])), lst_, tol_min=30)
                     if kk: ceny[buk] = kk
                 if k: ceny['superbet'] = dict(ceny.get('superbet') or {}, **{x: k[x] for x in ('1', 'X', '2')})   # świeży Superbet
+                try:    # wersja 102: Fortuna/STS/Betclic z serwera dla typów z ekranu Dziś (kursy_vps.json, klucz md_<mid>)
+                    for buk, v in ((KURSY_VPS.get('md_' + str(m['mid'])) or {}).items()):
+                        if isinstance(v, dict) and v.get('kursy'):
+                            kk_ = {x: y for x, y in v['kursy'].items() if x in KLUCZE_PL and isinstance(y, (int, float)) and y > 1.01}
+                            if kk_: ceny[buk] = dict(ceny.get(buk) or {}, **kk_)
+                except Exception: pass
                 if ceny: r['ceny'] = ceny
                 try:
                     tz_ = _typerzy_meczu(dict(m, t=pd.Timestamp(r['t'])), TYPY_NET)
@@ -484,7 +492,8 @@ def _pewny(r):
         nc = _najlepsza_cena(r, k)
         kurs, buk = (nc if nc else (round(1 / pm, 2), None))
         if kurs < 1.25 or (nc and kurs < 0.94 / pm): continue
-        if best is None or p > best['szansa']: best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3))
+        if best is None or p > best['szansa']: best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
+                                                          ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
     if best:
         best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
         best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
