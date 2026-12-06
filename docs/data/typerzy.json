@@ -1,7 +1,7 @@
 {
- "czas": "2026-12-06 12:52",
+ "czas": "2026-12-06 13:35",
  "okres": "2026-10-05 … 2026-12-05",
- "typow": 32180,
+ "typow": 32189,
  "dopasowanych": 25042,
  "rozliczonych": 25042,
  "serwisy": {
@@ -33,7 +33,7 @@
    "dol": -0.1053
   },
   "blogabet": {
-   "typow": 147,
+   "typow": 156,
    "rozliczonych": 28,
    "weszlo": 0.179,
    "sredni_kurs": 2.09,
@@ -98,11 +98,11 @@
   "typersi": {
    "typow": 2367,
    "rozliczonych": 1847,
-   "weszlo": 0.372,
+   "weszlo": 0.371,
    "sredni_kurs": 2.86,
    "n": 1847,
-   "roi": -0.0942,
-   "dol": -0.1406
+   "roi": -0.0957,
+   "dol": -0.1422
   },
   "typydnia": {
    "typow": 793,
@@ -321,15 +321,6 @@
    "dol": -0.1816
   },
   {
-   "zrodlo": "typersi",
-   "typer": "jaka550",
-   "weszlo": 0.333,
-   "sredni_kurs": 2.98,
-   "n": 30,
-   "roi": 0.0033,
-   "dol": -0.409
-  },
-  {
    "zrodlo": "bettingexpert",
    "typer": "bundesligatipp",
    "weszlo": 0.314,
@@ -373,6 +364,15 @@
    "n": 58,
    "roi": -0.061,
    "dol": -0.2918
+  },
+  {
+   "zrodlo": "typersi",
+   "typer": "jaka550",
+   "weszlo": 0.3,
+   "sredni_kurs": 2.98,
+   "n": 30,
+   "roi": -0.09,
+   "dol": -0.5014
   },
   {
    "zrodlo": "betrush",
@@ -682,8 +682,8 @@
   },
   "serwisow_zgodnych_1+": {
    "n": 11842,
-   "roi": -0.0498,
-   "dol": -0.0672
+   "roi": -0.0501,
+   "dol": -0.0676
   },
   "serwisow_zgodnych_2+": {
    "n": 3755,
@@ -704,28 +704,28 @@
  "blogabet": {
   "grupy": {
    "wszyscy": {
-    "typow": 147,
+    "typow": 156,
     "n": 28,
     "roi": -0.5223,
     "dol": -0.7404,
     "weszlo": 0.179
    },
    "historia_500+": {
-    "typow": 73,
+    "typow": 79,
     "n": 17,
     "roi": -0.4032,
     "dol": -0.6765,
     "weszlo": 0.176
    },
    "historia_500+_yield_5%+": {
-    "typow": 35,
+    "typow": 38,
     "n": 14,
     "roi": -0.5506,
     "dol": -0.8407,
     "weszlo": 0.143
    },
    "historia_1000+_yield_3%+_zweryfikowani": {
-    "typow": 6,
+    "typow": 8,
     "n": 3,
     "roi": 0.0767,
     "dol": NaN,
@@ -756,9 +756,27 @@
     "zysk_suma": 0.73
    },
    {
+    "typer": "Wettigel Sportwetten",
+    "yield_hist": 0.09,
+    "typow_hist": 707,
+    "zweryf": true,
+    "typow_u_nas": 1,
+    "rozl": null,
+    "zysk_suma": null
+   },
+   {
     "typer": "yorlandy92",
     "yield_hist": 0.09,
     "typow_hist": 3114,
+    "zweryf": true,
+    "typow_u_nas": 1,
+    "rozl": null,
+    "zysk_suma": null
+   },
+   {
+    "typer": "Pooh",
+    "yield_hist": 0.07,
+    "typow_hist": 1753,
     "zweryf": true,
     "typow_u_nas": 1,
     "rozl": null,
@@ -792,13 +810,13 @@
     "zysk_suma": null
    },
    {
-    "typer": "Aikawa",
+    "typer": "cqc2003N",
     "yield_hist": 0.05,
-    "typow_hist": 3469,
-    "zweryf": false,
+    "typow_hist": 976,
+    "zweryf": true,
     "typow_u_nas": 6,
-    "rozl": 1.0,
-    "zysk_suma": -1.0
+    "rozl": 4.0,
+    "zysk_suma": -3.0
    },
    {
     "typer": "TipsterLennon",
@@ -819,15 +837,6 @@
     "zysk_suma": -0.5
    },
    {
-    "typer": "cqc2003N",
-    "yield_hist": 0.05,
-    "typow_hist": 976,
-    "zweryf": true,
-    "typow_u_nas": 6,
-    "rozl": 4.0,
-    "zysk_suma": -3.0
-   },
-   {
     "typer": "Wade Analysis",
     "yield_hist": 0.05,
     "typow_hist": 1128,
@@ -837,13 +846,13 @@
     "zysk_suma": -3.938
    },
    {
-    "typer": "Benny1887",
-    "yield_hist": 0.04,
-    "typow_hist": 5533,
-    "zweryf": true,
-    "typow_u_nas": 2,
-    "rozl": null,
-    "zysk_suma": null
+    "typer": "Aikawa",
+    "yield_hist": 0.05,
+    "typow_hist": 3469,
+    "zweryf": false,
+    "typow_u_nas": 7,
+    "rozl": 1.0,
+    "zysk_suma": -1.0
    },
    {
     "typer": "Mirko Capelli",
@@ -864,11 +873,29 @@
     "zysk_suma": null
    },
    {
+    "typer": "Benny1887",
+    "yield_hist": 0.04,
+    "typow_hist": 5533,
+    "zweryf": true,
+    "typow_u_nas": 3,
+    "rozl": null,
+    "zysk_suma": null
+   },
+   {
     "typer": "bombila78",
     "yield_hist": 0.03,
     "typow_hist": 1402,
     "zweryf": false,
     "typow_u_nas": 1,
+    "rozl": null,
+    "zysk_suma": null
+   },
+   {
+    "typer": "GreySerjio",
+    "yield_hist": 0.02,
+    "typow_hist": 665,
+    "zweryf": false,
+    "typow_u_nas": 2,
     "rozl": null,
     "zysk_suma": null
    },
@@ -891,15 +918,6 @@
     "zysk_suma": 0.0
    },
    {
-    "typer": "Red Fury",
-    "yield_hist": -0.01,
-    "typow_hist": 752,
-    "zweryf": true,
-    "typow_u_nas": 1,
-    "rozl": 1.0,
-    "zysk_suma": 0.0
-   },
-   {
     "typer": "EVERGATE",
     "yield_hist": -0.01,
     "typow_hist": 515,
@@ -907,6 +925,15 @@
     "typow_u_nas": 2,
     "rozl": null,
     "zysk_suma": null
+   },
+   {
+    "typer": "Red Fury",
+    "yield_hist": -0.01,
+    "typow_hist": 752,
+    "zweryf": true,
+    "typow_u_nas": 1,
+    "rozl": 1.0,
+    "zysk_suma": 0.0
    },
    {
     "typer": "zaizaizai",
