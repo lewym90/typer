@@ -22,8 +22,7 @@ def wyslij(tekst):
     ok = False
     if _gon():                       # wersja 116: własny bot WhatsApp na serwerze (goniec/), grupa „Typer”
         try:
-            import sys as _s; _s.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'goniec', 'klient'))
-            import goniec as G
+            import goniec_klient as G      # kopia goniec/klient/goniec.py – Typer nie zależy od folderu bota
             ok = G.wyslij(tekst) or ok
         except Exception: pass
     if _tg():
