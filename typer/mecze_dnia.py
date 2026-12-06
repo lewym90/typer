@@ -209,15 +209,27 @@ def _forma(tf, i):
 
 
 def _tabela(tab, h_id, a_id):
+    """Tabela FotMob: ogólna + (wersja 110) tabela u siebie dla gospodarza, na wyjeździe dla gościa i xG (gdy liga je ma)."""
     try:
         tb = ((tab or {}).get('data') or {}).get('table') or {}
+        STAN['tabela_klucze'] = sorted(set(STAN.get('tabela_klucze', [])) | set(tb.keys()))
         wsz = tb.get('all') or []
-        def poz(tid):
-            for r in wsz:
+        def poz(rows, tid):
+            for r in rows or []:
                 if str(r.get('id')) == str(tid):
                     return dict(poz=r.get('idx'), pkt=r.get('pts'), mecze=r.get('played'), bramki=r.get('scoresStr'),
                                 bilans=f"{r.get('wins')}-{r.get('draws')}-{r.get('losses')}")
-        return dict(h=poz(h_id), a=poz(a_id), druzyn=len(wsz)) if wsz else None
+        def xg(tid):
+            for r in tb.get('xg') or []:
+                if str(r.get('id')) == str(tid):
+                    v = lambda *k: next((r.get(x) for x in k if isinstance(r.get(x), (int, float))), None)
+                    return dict(xg=v('xg'), xga=v('xgConceded', 'xga'), xpkt=v('xPoints', 'xpts'), mecze=v('played'), pkt=r.get('pts'))
+        if not wsz: return None
+        out = dict(h=poz(wsz, h_id), a=poz(wsz, a_id), druzyn=len(wsz))
+        if tb.get('home'): out['h_dom'] = poz(tb['home'], h_id)
+        if tb.get('away'): out['a_wyj'] = poz(tb['away'], a_id)
+        if tb.get('xg'): out['xg_h'], out['xg_a'] = xg(h_id), xg(a_id)
+        return out
     except Exception: return None
 
 
@@ -472,6 +484,11 @@ def _najlepsza_cena(r, k):
 import boisko as BO
 
 
+def _za_przeciw(r, k):
+    try: return BO.za_przeciw(r.get('teczka'), r['h'], r['a'], k)
+    except Exception: return [], []
+
+
 def _boisko_przeczy(r, k):
     """Wersja 108: analiza boiska (forma, tabela, H2H – bez kursów) wskazuje inną stronę → nie typujemy.
     Gole / obie strzelą: przeczą, gdy forma i H2H wyraźnie mówią co innego (średnia goli)."""
@@ -520,17 +537,20 @@ def _pewny(r):
         kurs, buk = (nc if nc else (round(1 / pm, 2), None))
         if kurs < 1.25 or (nc and kurs < 0.94 / pm): continue
         if _boisko_przeczy(r, k): continue
+        zp = _za_przeciw(r, k)
+        if len(zp[1]) >= 2 and len(zp[1]) > len(zp[0]): continue          # wersja 110: boisko wyraźnie przeciw
         if best is None or p > best['szansa']: best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
                                                           ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
     if best:
         best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
         best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
-        try: best['boisko'] = BO.powody(r.get('teczka'), r['h'], r['a'], best['typ'])
-        except Exception: best['boisko'] = []
+        best.pop('_ocena', None)
+        best['boisko'], best['przeciw'] = _za_przeciw(r, best['typ'])
+        best['boisko'], best['przeciw'] = best['boisko'][:4], best['przeciw'][:3]
     return best
 
 
-OPCJE_WYZSZE = ('1', '2', 'X', 'Over 2.5', 'Under 2.5', 'BTTS Tak', 'BTTS Nie')
+OPCJE_WYZSZE = ('1', '2', 'X', '12', 'Over 2.5', 'Under 2.5', 'BTTS Tak', 'BTTS Nie')
 WYZSZE_KURS_MIN, WYZSZE_P_MIN = 1.75, 0.45
 
 
@@ -549,17 +569,18 @@ def _wyzszy(r):
         kurs, buk = nc
         if kurs < WYZSZE_KURS_MIN or kurs < 0.94 / pm or p < WYZSZE_P_MIN: continue
         if _boisko_przeczy(r, k): continue
-        try:                       # wersja 108: wyższy kurs tylko, gdy na boisku jest choć jeden konkretny powód za typem
-            if not BO.powody(r.get('teczka'), r['h'], r['a'], k): continue
-        except Exception: continue
-        if best is None or p * kurs > best['szansa'] * best['kurs']:
-            best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
+        za, przeciw = _za_przeciw(r, k)    # wersja 110: wyższy kurs tylko, gdy powodów z boiska ZA jest więcej niż PRZECIW
+        if not za or len(za) <= len(przeciw): continue
+        ocena = (len(za) - len(przeciw), p)
+        if best is None or ocena > best['_ocena']:
+            best = dict(_ocena=ocena, typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
                         ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
     if best:
         best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
         best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
-        try: best['boisko'] = BO.powody(r.get('teczka'), r['h'], r['a'], best['typ'])
-        except Exception: best['boisko'] = []
+        best.pop('_ocena', None)
+        best['boisko'], best['przeciw'] = _za_przeciw(r, best['typ'])
+        best['boisko'], best['przeciw'] = best['boisko'][:4], best['przeciw'][:3]
     return best
 
 

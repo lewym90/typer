@@ -445,7 +445,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 109;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 110;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1970,7 +1970,7 @@ function formaMd(f){ return (f || []).map(g => `<span title="${esc((g.dom ? 'dom
 function rzadTypu(x, p, kup){
   /* wersja 100: jeden prosty wiersz typu – godzina, mecz, typ, kurs, szansa */
   return `<div class="tr">
-    <div class="tr-l"><small>${esc(x.godz)}${x.liga ? ' · ' + esc(x.liga) : ''}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span>${esc(p.opis)}</span>${(p.boisko || []).length ? `<small class="boi">${p.boisko.map(esc).join(' · ')}</small>` : ''}${p.inne ? `<small>${esc(p.inne)}</small>` : ''}</div>
+    <div class="tr-l"><small>${esc(x.godz)}${x.liga ? ' · ' + esc(x.liga) : ''}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span>${esc(p.opis)}</span>${(p.boisko || []).length ? `<small class="boi">✓ ${p.boisko.map(esc).join(' · ')}</small>` : ''}${(p.przeciw || []).length ? `<small class="boi" style="color:var(--loss,#e5534b)">✗ ${p.przeciw.map(esc).join(' · ')}</small>` : ''}${p.inne ? `<small>${esc(p.inne)}</small>` : ''}</div>
     <div class="tr-r"><b>${num(p.kurs)}</b><small>${p.min_kurs ? 'graj od ' + num(p.min_kurs) : ''}</small><em>${pct(p.szansa)}</em>${kup ? kupBtn({event_id: 'md_' + x.mid, mecz: x.h + ' – ' + x.a, zaklad: p.opis, szansa: p.szansa, kurs: p.kurs}).replace('+ kupon', '+').replace('✓ w kuponie', '✓') : ''}</div></div>`;
 }
 function kartaMd(x){
