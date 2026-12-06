@@ -601,6 +601,26 @@ def _wyzszy(r):
     return _domknij(r, best)
 
 
+NIESP_KURS, NIESP_P_MIN = (2.6, 7.0), 0.28
+
+
+def _niespodzianka(r):
+    """Wersja 114: NIESPODZIANKA – wygrana słabszej drużyny (kurs 2,6–7), gdy pełna ocena meczu daje jej min. 28%
+    i wiedza o drużynach podnosi jej szansę ponad to, co wynika z samych kursów. Bez łączonych, bez „źle wycenionych”."""
+    oc = _ocena(r); rn = r.get('rynek') or {}
+    if not oc or not rn.get('1') or not rn.get('2'): return None
+    k = '1' if rn['1'] < rn['2'] else '2'
+    p, pm = oc[k], rn[k]
+    nc = _najlepsza_cena(r, k)
+    if not nc: return None
+    kurs, buk = nc
+    if not (NIESP_KURS[0] <= kurs <= NIESP_KURS[1]) or p < NIESP_P_MIN or kurs < 0.94 / pm: return None
+    rz = OC.rozklad(r.get('teczka'), r['h'], r['a'], rn, k)
+    if not rz or rz['p'] < rz['p_kursy']: return None          # wiedza o drużynach nie może obniżać szansy
+    best = _typ_dict(r, k, p, pm, kurs, buk)
+    return _domknij(r, best)
+
+
 def _karta(r):
     a = r.get('ai') or {}; rn = r.get('rynek') or {}; k = a.get('typ')
     pr = rynek_typu(rn, k) if k else None
@@ -628,7 +648,7 @@ def _karta(r):
                 pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
                 szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
                 buk=buk, ceny_typu=ceny_typu[:5], warto=warto, stawka=stawka, clv=clv, typerzy=r.get('typerzy'),
-                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r), boisko=BO.szanse(r.get('teczka'), r['h'], r['a']), boisko_gole=BO.szansa_gole(r.get('teczka'), r['h'], r['a']),
+                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r), niesp=_niespodzianka(r), boisko=BO.szanse(r.get('teczka'), r['h'], r['a']), boisko_gole=BO.szansa_gole(r.get('teczka'), r['h'], r['a']),
                 boisko_powody=BO.powody(r.get('teczka'), r['h'], r['a']))
 
 
@@ -696,14 +716,18 @@ def eksport(rek, dni):
     # wersja 110: najpierw typy z najmocniejszą analizą boiska (powody za minus przeciw), potem szansa
     wolne_w.sort(key=lambda k: -k['wyzszy']['szansa'])
     wyzsze = [dict(mid=k['mid'], data=k['data'], godz=k['godz'], h=k['h'], a=k['a'], liga=k['liga'], kraj=k['kraj_pl'], **k['wyzszy']) for k in wolne_w[:10]]
+    wolne_n = [k for k in karty if k.get('niesp') and not k['start'] and not k['koniec']
+               and pd.Timestamp(f"{k['data']} {k['godz']}").tz_localize('Europe/Warsaw') > teraz_u]
+    wolne_n.sort(key=lambda k: -k['niesp']['szansa'])
+    niesp = [dict(mid=k['mid'], data=k['data'], godz=k['godz'], h=k['h'], a=k['a'], liga=k['liga'], kraj=k['kraj_pl'], **k['niesp']) for k in wolne_n[:8]]
     # wersja 112: TYPY DNIA ZAMROŻONE – raz pokazany typ nie zmienia się i nie znika do rozpoczęcia meczu (można układać kupon
     # rano na mecze o 12 i o 20). Nowe typy dochodzą tylko do limitu na dzień. Rozliczenie z dokładnie tych typów.
     plik_z = os.path.join(OUT, 'typy_dnia.json')
     try: Z = json.load(open(plik_z))
     except Exception: Z = {}
-    for k_ in ('najp', 'wyzsze', 'kupon'): Z.setdefault(k_, {})
+    for k_ in ('najp', 'wyzsze', 'kupon', 'niesp'): Z.setdefault(k_, {})
     czas_pub = teraz.strftime('%Y-%m-%d %H:%M')
-    for klucz, lista, limit in (('najp', najp, 15), ('wyzsze', wyzsze, 10)):
+    for klucz, lista, limit in (('najp', najp, 15), ('wyzsze', wyzsze, 10), ('niesp', niesp, 8)):
         for x in lista:
             if x['mid'] in Z[klucz] or not x.get('ocena_pelna'): continue
             if sum(1 for y in Z[klucz].values() if y['data'] == x['data']) >= limit: continue
@@ -717,7 +741,7 @@ def eksport(rek, dni):
             rz = OC.rozklad(r.get('teczka'), r['h'], r['a'], r.get('rynek') or {}, y['typ'])
             if rz: y.update(p_kursy=round(rz['p_kursy'] + (y['szansa'] - rz['p']), 3), fakty=rz['fakty'], nie_wliczone=rz['nie_wliczone'], boisko=[], przeciw=[])
     def _start(y): return pd.Timestamp(f"{y['data']} {y['godz']}").tz_localize('Europe/Warsaw')
-    for klucz in ('najp', 'wyzsze'):
+    for klucz in ('najp', 'wyzsze', 'niesp'):
         for mid, y in Z[klucz].items():
             k = kart.get(mid)
             if k and k.get('koniec') and y.get('trafiony') is None:
@@ -733,11 +757,18 @@ def eksport(rek, dni):
                 best = dict(typy=q, buk=buk, kurs=round(q[0]['kurs'] * q[1]['kurs'], 2), szansa=round(q[0]['szansa'] * q[1]['szansa'], 3), data=d_)
         if best: Z['kupon'][d_] = best
     granica = (teraz - pd.Timedelta(days=35)).strftime('%Y-%m-%d')
-    for klucz in ('najp', 'wyzsze'): Z[klucz] = {m: y for m, y in Z[klucz].items() if y['data'] >= granica}
+    for klucz in ('najp', 'wyzsze', 'niesp'): Z[klucz] = {m: y for m, y in Z[klucz].items() if y['data'] >= granica}
     Z['kupon'] = {d_: v for d_, v in Z['kupon'].items() if d_ >= granica}
     json.dump(Z, open(plik_z, 'w'), ensure_ascii=False, default=str)
     najp = sorted([y for y in Z['najp'].values() if _start(y) > teraz_u], key=lambda y: (y['data'], -y['szansa']))
     wyzsze = sorted([y for y in Z['wyzsze'].values() if _start(y) > teraz_u], key=lambda y: (y['data'], -y['szansa']))
+    niesp = sorted([y for y in Z['niesp'].values() if _start(y) > teraz_u], key=lambda y: (y['data'], -y['szansa']))
+    wyn_n = dict(typow=0, weszlo=0, zl=0.0, lista=[])
+    for y in Z['niesp'].values():
+        if y.get('trafiony') is None: continue
+        wyn_n['typow'] += 1; wyn_n['weszlo'] += int(y['trafiony']); wyn_n['zl'] += 10 * (y['kurs'] - 1) if y['trafiony'] else -10
+        wyn_n['lista'].append(dict(dzien=y['data'], mecz=f"{y['h']} – {y['a']}", typ=y['opis'], kurs=y['kurs'], wynik=y.get('wynik'), ok=y['trafiony'], szansa=y['szansa']))
+    wyn_n['zl'] = round(wyn_n['zl'], 2); wyn_n['lista'] = sorted(wyn_n['lista'], key=lambda y: y['dzien'], reverse=True)[:60]
     kupon = Z['kupon'].get(dzis_w) or Z['kupon'].get((teraz + pd.Timedelta(days=1)).strftime('%Y-%m-%d'))
     # wyniki: dni z zamrożonymi typami liczone z nich, wcześniejsze – jak dotąd
     zdni = {}
@@ -754,7 +785,7 @@ def eksport(rek, dni):
         wyn_w['typow'] += 1; wyn_w['weszlo'] += int(y['trafiony']); wyn_w['zl'] += 10 * (y['kurs'] - 1) if y['trafiony'] else -10
         wyn_w['lista'].append(dict(dzien=y['data'], mecz=f"{y['h']} – {y['a']}", typ=y['opis'], kurs=y['kurs'], wynik=y.get('wynik'), ok=y['trafiony'], szansa=y['szansa']))
     wyn_w['zl'] = round(wyn_w['zl'], 2); wyn_w['lista'] = sorted(wyn_w['lista'], key=lambda y: y['dzien'], reverse=True)[:60]
-    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn, najpewniejsze=najp, wyzsze=wyzsze, wyniki_wyzsze=wyn_w, kupon_dnia=kupon, wyniki_dni=wyniki_dni[:14],
+    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn, najpewniejsze=najp, wyzsze=wyzsze, wyniki_wyzsze=wyn_w, niespodzianki=niesp, wyniki_niesp=wyn_n, kupon_dnia=kupon, wyniki_dni=wyniki_dni[:14],
                stan=dict(STAN, ai_model=AI.STAN.get('model'), przegladarka_s=round(A._PW.get('czas', 0)), meczow=len(karty),
                          z_analiza=sum(1 for x in karty if x['typ'])))
     with open(os.path.join(OUT, 'mecze_dnia.json'), 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, default=str)
