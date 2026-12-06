@@ -590,7 +590,8 @@ def _karta(r):
                 pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
                 szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
                 buk=buk, ceny_typu=ceny_typu[:5], warto=warto, stawka=stawka, clv=clv, typerzy=r.get('typerzy'),
-                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r), boisko=BO.szanse(r.get('teczka'), r['h'], r['a']))
+                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r), boisko=BO.szanse(r.get('teczka'), r['h'], r['a']), boisko_gole=BO.szansa_gole(r.get('teczka'), r['h'], r['a']),
+                boisko_powody=BO.powody(r.get('teczka'), r['h'], r['a']))
 
 
 def eksport(rek, dni):

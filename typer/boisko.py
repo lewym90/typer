@@ -13,7 +13,8 @@ import numpy as np
 
 PLIK = os.path.join(os.path.dirname(__file__), 'model_boisko.txt')
 CECHY = ['h_pkt5', 'h_gf5', 'h_ga5', 'h_pkt_dom', 'h_ppg', 'h_gd', 'a_pkt5', 'a_gf5', 'a_ga5', 'a_pkt_dom', 'a_ppg', 'a_gd',
-         'h2h_n', 'h2h_w', 'h2h_d', 'h2h_l', 'h2h_g']
+         'h2h_n', 'h2h_w', 'h2h_d', 'h2h_l', 'h2h_g', 'h_m', 'a_m']
+PLIK_GOLE = os.path.join(os.path.dirname(__file__), 'model_boisko_gole.txt')
 _M = {}
 
 
@@ -50,6 +51,9 @@ def cechy(T, h, a):
     tb = T.get('tabela') or {}
     x['h_ppg'], x['h_gd'] = _tab(tb.get('h') or {})
     x['a_ppg'], x['a_gd'] = _tab(tb.get('a') or {})
+    for s_ in ('h', 'a'):
+        try: x[f'{s_}_m'] = float((tb.get(s_) or {})['mecze'])
+        except Exception: x[f'{s_}_m'] = np.nan
     w = d = l = 0; gg = []
     ost = ((T.get('h2h') or {}).get('ostatnie') or [])[:5]
     for m in ost:
@@ -78,6 +82,20 @@ def szanse(T, h, a):
             _M['b'] = lgb.Booster(model_file=PLIK)
         p = _M['b'].predict(np.array([[x[c] for c in CECHY]], dtype=float))[0]
         return {'1': float(p[0]), 'X': float(p[1]), '2': float(p[2])}
+    except Exception:
+        return None
+
+
+def szansa_gole(T, h, a):
+    """Szansa „powyżej 2,5 gola” z samej analizy boiska (wersja 109; test 2022–2026: gdy model mówi ≥60% – weszło 66%,
+    gdy <45% – weszło 44%) albo None."""
+    try:
+        x = cechy(T, h, a)
+        if x['h_n'] < 4 or x['a_n'] < 4: return None
+        if 'g' not in _M:
+            import lightgbm as lgb
+            _M['g'] = lgb.Booster(model_file=PLIK_GOLE)
+        return float(_M['g'].predict(np.array([[x[c] for c in CECHY]], dtype=float))[0])
     except Exception:
         return None
 
@@ -111,17 +129,27 @@ def powody(T, h, a, typ=None):
         if x[f'{s_}_n'] >= 4 and x[f'{s_}_ga5'] == x[f'{s_}_ga5']:
             if x[f'{s_}_ga5'] >= 2.2: out.append(('over', f'{nazwa} traci średnio {x[f"{s_}_ga5"]:.1f} gola na mecz'))
             elif x[f'{s_}_ga5'] <= 0.6: out.append(('under', f'{nazwa} prawie nie traci goli ({x[f"{s_}_ga5"]:.1f} na mecz)'))
+    for s_, nazwa, k_ in (('h', h, 'braki_h'), ('a', a, 'braki_a')):      # wersja 109: brak ważnych zawodników (⭐ w FotMob)
+        w_ = [q.get('nazwa') for q in (T.get(k_) or []) if q.get('wazny')]
+        if len(w_) >= 2: out.append(('a' if s_ == 'h' else 'h', f'{nazwa} bez {len(w_)} ważnych zawodników ({", ".join(w_[:3])})'))
     if min(x['h_n'], x['a_n']) >= 4 and all(v == v for v in (x['h_gf5'], x['h_ga5'], x['a_gf5'], x['a_ga5'])):
         gh = x['h_gf5'] + x['h_ga5']; ga_ = x['a_gf5'] + x['a_ga5']
         if gh <= 2.0 and ga_ <= 2.0: out.append(('under', f'mało goli w ostatnich meczach obu drużyn ({h} {gh:.1f}, {a} {ga_:.1f} na mecz)'))
         elif gh >= 3.2 and ga_ >= 3.2: out.append(('over', f'dużo goli w ostatnich meczach obu drużyn ({h} {gh:.1f}, {a} {ga_:.1f} na mecz)'))
+    pg = szansa_gole(T, h, a)
+    if pg is not None and pg >= 0.6: out.append(('over', f'forma i mecze tych drużyn: powyżej 2,5 gola w ok. {round(pg * 100)}% podobnych meczów'))
+    elif pg is not None and pg <= 0.42: out.append(('under', f'forma i mecze tych drużyn: poniżej 2,5 gola w ok. {round((1 - pg) * 100)}% podobnych meczów'))
     kier = {'1': 'h', '1X': 'h', '2': 'a', 'X2': 'a', 'Over 2.5': 'over', 'Over 1.5': 'over', 'BTTS Tak': 'over',
             'Under 2.5': 'under', 'Under 3.5': 'under', 'BTTS Nie': 'under'}.get(typ)
     return [z for k, z in out if typ is None or k == kier][:3]
 
 
 def przeczy_golom(T, h, a, typ):
-    """Mocne sygnały z boiska przeciw typowi na gole (średnia z H2H)."""
+    """Sygnały z boiska przeciw typowi na gole: model goli (forma, tabela, H2H) albo średnia goli z H2H."""
+    pg = szansa_gole(T, h, a)
+    if pg is not None:
+        if typ in ('Over 2.5', 'BTTS Tak') and pg < 0.45: return True
+        if typ in ('Under 2.5', 'BTTS Nie') and pg > 0.55: return True
     x = cechy(T, h, a)
     if x['h2h_n'] < 4 or x['h2h_g'] != x['h2h_g']: return False
     if typ in ('Under 2.5', 'BTTS Nie') and x['h2h_g'] >= 3.4: return True

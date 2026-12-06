@@ -445,7 +445,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 108;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 109;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1981,6 +1981,9 @@ function kartaMd(x){
     + (x.koniec ? '' : `<div style="margin:6px 0 0">${kupBtn({event_id: 'md_' + x.mid, mecz: x.h + ' – ' + x.a, zaklad: p.opis, szansa: p.szansa, kurs: p.kurs})}</div>`);
   else h += `<div class="tr"><div class="tr-l"><small>${esc(x.godz)}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span class="muted">bez typu</span></div></div>`;
   h += `<details><summary>Szczegóły</summary>`;
+  /* wersja 109: analiza boiska – szanse z formy, tabeli i meczów między drużynami (bez kursów) */
+  if(x.boisko) h += `<p style="margin:8px 2px"><b>Z boiska:</b> ${esc(x.h)} ${pct(x.boisko['1'])} · remis ${pct(x.boisko.X)} · ${esc(x.a)} ${pct(x.boisko['2'])}${x.boisko_gole != null ? ` · powyżej 2,5 gola ${pct(x.boisko_gole)}` : ''}</p>` +
+    ((x.boisko_powody || []).length ? `<p class="note" style="margin:4px 2px">${x.boisko_powody.map(esc).join(' · ')}</p>` : '');
   if(x.skrot) h += `<p style="margin:8px 2px;color:var(--text)">${esc(x.skrot)}</p>`;
   if(p && p.ceny && Object.keys(p.ceny).length) h += `<div class="row3"><span>Kursy</span><span class="r">${Object.entries(p.ceny).sort((q, w) => w[1] - q[1]).map(([b, k]) => esc(b) + ' ' + num(k)).join(' · ')}</span></div>`;
   if(T.forma_h) h += `<div class="row3"><span>Forma ${esc(x.h)}</span><span class="r">${formaMd(T.forma_h)}</span></div><div class="row3"><span>Forma ${esc(x.a)}</span><span class="r">${formaMd(T.forma_a)}</span></div>`;
