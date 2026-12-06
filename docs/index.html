@@ -1861,8 +1861,8 @@ function widokCalosc(){
 function kuponDnia(T){
   const N = S.niesp || {}, BUKN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
   T = T || [...(N.typy || [])];
-  const kOK = k => k && (k.typy || []).every(x => ['1', '2'].includes(String(x.zaklad)) && +x.kurs >= 3.2 && +x.kurs <= 5);   /* wersja 89b */
-  T = T.filter(x => ['1', '2'].includes(String(x.zaklad)) && +x.kurs >= 3.2 && +x.kurs <= 5);
+  const kOK = k => k && (k.typy || []).every(x => ['1', '2'].includes(String(x.zaklad)) && +x.kurs >= 3.2 && +x.kurs <= 8);   /* wersja 89b */
+  T = T.filter(x => ['1', '2'].includes(String(x.zaklad)) && +x.kurs >= 3.2 && +x.kurs <= 8);
   const KD = (kOK(N.kupon_szansa) ? N.kupon_szansa : null) || (T.filter(x => ['1', '2'].includes(x.zaklad)).sort((a, b) => b.szansa - a.szansa).slice(0, 1).map(x => ({typy: [x], kurs: x.kurs, szansa: x.szansa}))[0]);
   if(!KD) return '';
   return `<section class="kd"><div class="kd-h"><span>🎯 Kupon dnia</span><b>${num(KD.kurs)}</b></div>` +
@@ -1873,7 +1873,7 @@ function widokNiesp(){
   /* wersja 88: uporządkowany widok – kupon dnia, typy, wcześniej dziś, wyniki. Bez długich opisów. */
   const N = S.niesp || {}, dz = N.dziennik || {};
   const BUKN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
-  const ZK = (x, k) => ['1', '2'].includes(String(x.zaklad)) && k >= 3.2 && k <= 5;   /* wersja 91: tylko zwycięzca meczu */   /* wersja 89b: tylko kursy 3,2–5 */
+  const ZK = (x, k) => ['1', '2'].includes(String(x.zaklad)) && k >= 3.2 && k <= 8;   /* wersja 91: tylko zwycięzca meczu */   /* wersja 89b: tylko kursy 3,2–5 */
   const T = [...(N.typy || [])].filter(x => ZK(x, +x.kurs)).sort((a, b) => String(a.start).localeCompare(String(b.start)));
   const godz = x => esc(String(x.start).slice(11, 16));
   const odczyt = x => x.sprawdzony ? `kurs sprawdzony ${esc(x.odczyt_pl || '')}` : x.odczyt_pl ? `kurs z ${esc(x.odczyt_pl)}` : '';
@@ -1915,9 +1915,9 @@ function widokDzis(){
   if(K) h += `<section class="kd"><div class="kd-h"><span>Kupon dnia</span><b>${num(K.kurs)}</b></div>` +
     K.typy.map(x => `<div class="kd-r"><div><small>${esc(x.godz)} · ${esc(x.h)} – ${esc(x.a)}</small><b>${esc(x.opis)}</b></div><em>${num(x.kurs)}</em></div>`).join('') +
     `<div class="kd-s">${esc(K.buk)} · szansa ${pct(K.szansa)} · ${kupBtn({event_id: 'kd_' + K.typy.map(x => x.mid).join('_'), mecz: K.typy.map(x => x.h + ' – ' + x.a).join(' + '), zaklad: 'Kupon dnia', szansa: K.szansa, kurs: K.kurs})}</div></section>`;
-  /* wersja 101: wysokie kursy – polski bukmacher wyraźnie powyżej uczciwej ceny (Niespodzianki 1/2, kurs 3,2–5) */
+  /* wersja 101: wysokie kursy – polski bukmacher wyraźnie powyżej uczciwej ceny (Niespodzianki 1/2, kurs 3,2–5; 5–8 tylko z potwierdzeniem modelu – wersja 106) */
   const BN = {fortuna:'Fortuna', superbet:'Superbet', sts:'STS', betclic:'Betclic'};
-  const WK = ((S.niesp || {}).typy || []).filter(x => (['1', '2'].includes(String(x.zaklad)) && +x.kurs >= 3.2 && +x.kurs <= 5) || x.rynek === 'łączony')
+  const WK = ((S.niesp || {}).typy || []).filter(x => (['1', '2'].includes(String(x.zaklad)) && +x.kurs >= 3.2 && +x.kurs <= 8) || x.rynek === 'łączony')
     .sort((a, b) => (b.przewaga || 0) - (a.przewaga || 0)).slice(0, 4)
     .map(x => ({mid: 'n_' + x.mecz + x.start, godz: String(x.start).slice(11, 16), h: x.gospodarz, a: x.gosc, liga: '', opis: x.opis, kurs: +x.kurs, buk: BN[x.buk] || x.buk, szansa: x.szansa,
       min_kurs: x.min_kurs || (x.kurs_uczciwy ? Math.round(x.kurs_uczciwy * 110) / 100 : null),

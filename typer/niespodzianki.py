@@ -18,6 +18,23 @@ PLIK = os.path.join(OUT, 'typy_niespodzianki.csv')
 # wersja 89: 3,2–5 zamiast 4–15. Odkrywca (62 dni, 408 tys. kursów): 3,2–5 przy ≥15% – weszło 41%, zysk +69%, obie połowy okresu na plus
 # (+63% / +78%), dolna granica +37%; 8–15 – weszło 13%, pierwsza połowa na minusie, dolna granica −32%; 5–8 – pierwsza połowa −9%.
 KURS_MIN, KURS_MAX, PRZEWAGA_MIN, PRZEWAGA_MAX = 3.2, 5.0, 0.15, 1.0
+# wersja 106: kurs 5–8 wraca, ale tylko gdy mały model poprawki szansy (typer/model_kalibracja.py) potwierdza przewagę.
+# Test tygodniowy (43 dni): 5–8 ≥15% – 69 typów, weszło 32%; z potwierdzeniem modelu – 55 typów, weszło 40%, zysk +151%,
+# obie połowy na plus, dolna granica 90% +83%. W 3,2–5 model niczego nie odrzucał – zostaje bez zmian.
+KURS_MAX_MODEL = 8.0
+
+
+def model_ok(x, kurs=None):
+    """Kurs 3,2–5: zawsze. Kurs 5–8: tylko gdy poprawiona szansa × kurs ≥ 1 (model potwierdza przewagę)."""
+    try:
+        k = float(kurs if kurs is not None else x.get('kurs') or 0)
+        if KURS_MIN <= k <= KURS_MAX: return True
+        if not (KURS_MAX < k <= KURS_MAX_MODEL) or str(x.get('zaklad')) not in ('1', '2'): return False
+        import model_kalibracja as MK
+        pm = MK.szansa(k, float(x['szansa']), str(x['zaklad']))
+        return bool(pm and pm * k >= 1 and k * float(x['szansa']) - 1 >= PRZEWAGA_MIN)
+    except Exception as e:
+        _blad(f'model_ok: {e}'); return False
 DOPASOWANIE_MIN = 1.8           # suma podobieństwa nazw (gospodarz + gość), jak w teście
 ZAKAZANE = ('esport', 'cyber', 'futsal', 'e-football', 'efootball', '2x4 min', 'ebasketball', 'volta', 'virtual')
 STAN = dict(ofert=0, pinnacle=0, dopasowane=0, typy=0, bledy=[])
@@ -294,7 +311,9 @@ def licz(teraz=None, oferta_sb=None):
         for z in ('1', 'X', '2'):
             p = inv[z] / S; kurs = float(k[z]); przew = kurs * p - 1
             ocena = ocena_modelu(przew, kurs, p, buk, puchar, mlodz, start_pl, z) if KURS_MIN <= kurs <= KURS_MAX and 0.10 <= przew < PRZEWAGA_MAX else None
-            if KURS_MIN <= kurs <= KURS_MAX and przew < PRZEWAGA_MAX and (przew >= PRZEWAGA_MIN or (przew >= 0.10 and (ocena or 0) >= 0.6)):
+            w_pasie = (KURS_MIN <= kurs <= KURS_MAX and (przew >= PRZEWAGA_MIN or (przew >= 0.10 and (ocena or 0) >= 0.6))) or \
+                      (KURS_MAX < kurs <= KURS_MAX_MODEL and przew >= PRZEWAGA_MIN and model_ok(dict(zaklad=z, szansa=p), kurs))
+            if w_pasie and przew < PRZEWAGA_MAX:
                 typy.append(dict(mecz=f'{h} – {a}', gospodarz=h, gosc=a, start_utc=start,
                                  start=pd.Timestamp(start).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), rozgrywki=str(k.get('tur') or ''),
                                  zaklad=z, opis={'1': f'wygra {h}', 'X': 'remis', '2': f'wygra {a}'}[z], buk=buk,
@@ -629,6 +648,12 @@ def uzasadnij(typy):
     out = []
     for x in typy:
         u = [f"kurs {x['kurs']:.2f} vs uczciwy {x['kurs_uczciwy']:.2f} (+{round(x['przewaga'] * 100)}%)"]
+        if float(x.get('kurs') or 0) > KURS_MAX and str(x.get('zaklad')) in ('1', '2'):
+            try:
+                import model_kalibracja as MK
+                pm = MK.szansa(float(x['kurs']), float(x['szansa']), str(x['zaklad']))
+                if pm: u.append(f"model po poprawce: szansa {round(pm * 100)}% (rynek {round(float(x['szansa']) * 100)}%), wciąż powyżej ceny")
+            except Exception: pass
         if x.get('ceny_pl'): u.append('inne firmy: ' + ', '.join(f'{b} {k:.2f}' for b, k in sorted(x['ceny_pl'].items(), key=lambda q: -q[1])))
         m = next((m for m in md if f"{m.get('data')} {m.get('godz')}" == str(x['start'])[:16] and K.podobne_w(m['h'], x['gospodarz']) >= 0.7 and K.podobne_w(m['a'], x['gosc']) >= 0.7), None)
         if m:
@@ -653,7 +678,7 @@ def main(wyslij=True, oferta_sb=None):
     def _laczony_ok(x):
         reg = next((r for r in LACZONE if r[0](str(x.get('zaklad')))), None)
         return bool(reg and x.get('rynek') == 'łączony' and x.get('buk') == 'superbet' and x.get('sprawdzony') and reg[1] <= float(x.get('kurs') or 0) <= reg[2])
-    typy = [x for x in typy if (str(x.get('zaklad')) in ('1', '2') and KURS_MIN <= float(x.get('kurs') or 0) <= KURS_MAX) or _laczony_ok(x)]
+    typy = [x for x in typy if (str(x.get('zaklad')) in ('1', '2') and model_ok(x)) or _laczony_ok(x)]
     try: typy = uzasadnij(typy)
     except Exception as e: _blad(f'uzasadnienie: {e}')
     def _swiezy(x, minut=60):                # wersja 91: kurs pokazujemy tylko ze świeżego odczytu
@@ -662,7 +687,7 @@ def main(wyslij=True, oferta_sb=None):
     typy = [x for x in typy if _swiezy(x)]
     kosz = []
     nowe = zapisz(typy + kosz) if (typy or kosz) else []
-    try: wczes = [x for x in dzisiejsze_wczesniejsze(typy) if str(x.get('zaklad')) in ('1', '2') and KURS_MIN <= float(x.get('kurs_zapisany') or x.get('kurs') or 0) <= KURS_MAX]
+    try: wczes = [x for x in dzisiejsze_wczesniejsze(typy) if str(x.get('zaklad')) in ('1', '2') and model_ok(x, float(x.get('kurs_zapisany') or x.get('kurs') or 0))]
     except Exception as e: _blad(f'wcześniejsze: {e}'); wczes = []
     try: rozlicz()
     except Exception as e: _blad(f'rozlicz: {e}')
@@ -702,7 +727,7 @@ def main(wyslij=True, oferta_sb=None):
             tg.dodaj_push(f"🎯 Kupon dnia @ {kd['kurs']:.2f}", opis, './#niesp', tag='kupon')
     except Exception as e: _blad(f'kupon powiadomienie: {e}')
     json.dump(dict(czas=pd.Timestamp.now(tz='Europe/Warsaw').strftime('%Y-%m-%d %H:%M'), typy=typy, koszykowka=kosz, wczesniejsze=wczes, historia=hist, kupon=kupon, kupon_szansa=kupon_szansa,
-                   dziennik=podsumowanie(), stan=STAN, zasada=dict(kurs_min=KURS_MIN, kurs_max=KURS_MAX, przewaga_min=PRZEWAGA_MIN)),
+                   dziennik=podsumowanie(), stan=STAN, zasada=dict(kurs_min=KURS_MIN, kurs_max=KURS_MAX, kurs_max_model=KURS_MAX_MODEL, przewaga_min=PRZEWAGA_MIN)),
               open(os.path.join(OUT, 'niespodzianki.json'), 'w'), ensure_ascii=False, indent=1)
     if wyslij and nowe:
         try:
