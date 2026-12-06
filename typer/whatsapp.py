@@ -8,17 +8,24 @@ import os, urllib.parse
 
 
 def _wa(): return bool(os.environ.get('WHATSAPP_TELEFON') and os.environ.get('WHATSAPP_KLUCZ'))
+def _gon(): return bool(os.environ.get('GONIEC_URL') and os.environ.get('GONIEC_KLUCZ'))
 def _ga(): return bool(os.environ.get('WHATSAPP_TELEFON') and os.environ.get('GREENAPI_ID') and os.environ.get('GREENAPI_TOKEN'))
 def _tg(): return bool(os.environ.get('TELEGRAM_TOKEN'))
 
 
 def wlaczone():
-    return _wa() or _tg() or _ga()
+    return _gon() or _wa() or _tg() or _ga()
 
 
 def wyslij(tekst):
     """Wysyła na WhatsApp (CallMeBot) i/lub Telegram – tam, gdzie są ustawione sekrety. True, gdy doszło choć jednym kanałem."""
     ok = False
+    if _gon():                       # wersja 116: własny bot WhatsApp na serwerze (goniec/), grupa „Typer”
+        try:
+            import sys as _s; _s.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'goniec', 'klient'))
+            import goniec as G
+            ok = G.wyslij(tekst) or ok
+        except Exception: pass
     if _tg():
         try:
             import powiadomienia as P
