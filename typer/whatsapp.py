@@ -8,11 +8,12 @@ import os, urllib.parse
 
 
 def _wa(): return bool(os.environ.get('WHATSAPP_TELEFON') and os.environ.get('WHATSAPP_KLUCZ'))
+def _ga(): return bool(os.environ.get('WHATSAPP_TELEFON') and os.environ.get('GREENAPI_ID') and os.environ.get('GREENAPI_TOKEN'))
 def _tg(): return bool(os.environ.get('TELEGRAM_TOKEN'))
 
 
 def wlaczone():
-    return _wa() or _tg()
+    return _wa() or _tg() or _ga()
 
 
 def wyslij(tekst):
@@ -24,7 +25,24 @@ def wyslij(tekst):
             ok = P.wyslij(tekst.replace('*', '')) or ok
         except Exception: pass
     if _wa(): ok = _wyslij_wa(tekst) or ok
+    if _ga(): ok = _wyslij_ga(tekst) or ok
     return ok
+
+
+def _wyslij_ga(tekst):
+    """Wersja 116: Green-API (darmowy plan Developer: wysyłka do maks. 3 czatów). Konto-nadawca = numer zalogowany kodem QR
+    w konsoli Green-API (najlepiej osobny numer – wtedy wiadomości przychodzą na telefon właściciela jak od zwykłego kontaktu).
+    Sekrety: GREENAPI_ID (idInstance), GREENAPI_TOKEN (apiTokenInstance), opcjonalnie GREENAPI_URL (apiUrl z konsoli),
+    WHATSAPP_TELEFON – numer odbiorcy."""
+    import requests, re
+    try:
+        url = (os.environ.get('GREENAPI_URL') or 'https://api.green-api.com').rstrip('/')
+        nr = re.sub(r'\D', '', os.environ['WHATSAPP_TELEFON'])
+        r = requests.post(f"{url}/waInstance{os.environ['GREENAPI_ID']}/sendMessage/{os.environ['GREENAPI_TOKEN']}", timeout=30,
+                          json=dict(chatId=f'{nr}@c.us', message=tekst[:4000]))
+        return r.status_code == 200 and bool((r.json() or {}).get('idMessage'))
+    except Exception:
+        return False
 
 
 def _wyslij_wa(tekst):
