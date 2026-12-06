@@ -506,6 +506,33 @@ def _pewny(r):
     return best
 
 
+OPCJE_WYZSZE = ('1', '2', 'X', 'Over 2.5', 'Under 2.5', 'BTTS Tak', 'BTTS Nie')
+WYZSZE_KURS_MIN, WYZSZE_P_MIN = 1.75, 0.45
+
+
+def _wyzszy(r):
+    """Wersja 107: WYŻSZE KURSY z realną szansą – w meczu zakład za min. 1,75, który według rynku (Pinnacle) i analizy meczu
+    wchodzi najczęściej, i tylko gdy szansa ≥ 45% (mniej więcej co drugi wchodzi). Tylko 1/X/2, gole 2,5, obie strzelą –
+    bez zakładów łączonych. Polski kurs nie gorszy od uczciwego o więcej niż 6%."""
+    a = r.get('ai') or {}; rn = r.get('rynek') or {}; best = None
+    for k in OPCJE_WYZSZE:
+        pm = rynek_typu(rn, k)
+        if pm is None: continue
+        pa = _p_ai(a, k)
+        p = 0.65 * pm + 0.35 * pa if pa is not None else pm
+        nc = _najlepsza_cena(r, k)
+        if not nc: continue
+        kurs, buk = nc
+        if kurs < WYZSZE_KURS_MIN or kurs < 0.94 / pm or p < WYZSZE_P_MIN: continue
+        if best is None or p * kurs > best['szansa'] * best['kurs']:
+            best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
+                        ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
+    if best:
+        best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
+        best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
+    return best
+
+
 def _karta(r):
     a = r.get('ai') or {}; rn = r.get('rynek') or {}; k = a.get('typ')
     pr = rynek_typu(rn, k) if k else None
@@ -533,7 +560,7 @@ def _karta(r):
                 pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
                 szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
                 buk=buk, ceny_typu=ceny_typu[:5], warto=warto, stawka=stawka, clv=clv, typerzy=r.get('typerzy'),
-                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r))
+                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r))
 
 
 def eksport(rek, dni):
@@ -594,8 +621,23 @@ def eksport(rek, dni):
         if len(z) == 2:
             s = z[0]['szansa'] * z[1]['szansa']
             if kupon is None or s > kupon['szansa']: kupon = dict(typy=z, buk=buk, kurs=round(z[0]['kurs'] * z[1]['kurs'], 2), szansa=round(s, 3))
-    for x in wyniki_dni[:1]: pass
-    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn, najpewniejsze=najp, kupon_dnia=kupon, wyniki_dni=wyniki_dni[:14],
+    wolne_w = [k for k in karty if k.get('wyzszy') and not k['start'] and not k['koniec']
+               and pd.Timestamp(f"{k['data']} {k['godz']}").tz_localize('Europe/Warsaw') > teraz_u
+               and not (k.get('pewny') and k['pewny'].get('typ') == k['wyzszy']['typ'])]
+    wolne_w.sort(key=lambda k: -k['wyzszy']['szansa'])
+    wyzsze = [dict(mid=k['mid'], data=k['data'], godz=k['godz'], h=k['h'], a=k['a'], liga=k['liga'], kraj=k['kraj_pl'], **k['wyzszy']) for k in wolne_w[:8]]
+    wyn_w = dict(typow=0, weszlo=0, zl=0.0, lista=[])
+    for f in sorted(os.listdir(ARCH))[-30:] if os.path.isdir(ARCH) else []:
+        try: dd = json.load(gzip.open(os.path.join(ARCH, f)))
+        except Exception: continue
+        for r in dd.values():
+            if not r.get('koniec'): continue
+            w = _wyzszy(r)
+            if not w or w['trafiony'] is None: continue
+            wyn_w['typow'] += 1; wyn_w['weszlo'] += int(w['trafiony']); wyn_w['zl'] += 10 * (w['kurs'] - 1) if w['trafiony'] else -10
+            wyn_w['lista'].append(dict(dzien=f[:10], mecz=f"{r['h']} – {r['a']}", typ=w['opis'], kurs=w['kurs'], wynik=r.get('wynik'), ok=w['trafiony'], szansa=w['szansa']))
+    wyn_w['zl'] = round(wyn_w['zl'], 2); wyn_w['lista'] = sorted(wyn_w['lista'], key=lambda y: y['dzien'], reverse=True)[:60]
+    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn, najpewniejsze=najp, wyzsze=wyzsze, wyniki_wyzsze=wyn_w, kupon_dnia=kupon, wyniki_dni=wyniki_dni[:14],
                stan=dict(STAN, ai_model=AI.STAN.get('model'), przegladarka_s=round(A._PW.get('czas', 0)), meczow=len(karty),
                          z_analiza=sum(1 for x in karty if x['typ'])))
     with open(os.path.join(OUT, 'mecze_dnia.json'), 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, default=str)

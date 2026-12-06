@@ -191,7 +191,7 @@ def main():
     json.dump(wyn, open(PLIK, 'w'), ensure_ascii=False, indent=1)
     stare = {(x['sport'], x['rynek'], x['kurs']) for x in stary.get('kandydaci') or []}
     nowe = [x for x in wyn.get('kandydaci') or [] if (x['sport'], x['rynek'], x['kurs']) not in stare]
-    if nowe and stary.get('dzien'):
+    if False and nowe and stary.get('dzien'):      # wersja 107: bez powiadomień (właściciel nie chce typów z samej wyceny)
         try:
             import powiadomienia as tg
             L = ['🔬 <b>Odkrywca</b> – nowe źródło zysku przeszło test (obie połowy okresu na plusie):']

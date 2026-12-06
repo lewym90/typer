@@ -350,7 +350,7 @@ def alerty_wydarzen(al, cen):
     kat = al.get('kategorie') or {}; g = teraz().hour; w_godz = int(al.get('od', 8)) <= g < int(al.get('do', 23))
     st = wczytaj('centrum_stan.json')
     nowe = [x for x in NOWE_PROGNOZY if x['poziom'] == 'value' and x['zdarzenie'] == 'pierwotna']
-    if nowe and kat.get('value', True) and w_godz and g >= 9:
+    if False and nowe:      # wersja 107: bez powiadomień o „źle wycenionych” kursach (decyzja właściciela)
         tg.wyslij('💰 <b>Nowe Value</b>\n' + '\n'.join(f"{x['mecz']}: {x['zaklad']}, najlepszy kurs {x['najlepszy_kurs']}" for x in nowe[:6]))
     n, poprz = cen['rozliczone'], st.get('rozliczone')
     if poprz is not None and n > poprz and kat.get('rozliczenie', False) and w_godz:

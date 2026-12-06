@@ -668,7 +668,9 @@ def uzasadnij(typy):
     return out
 
 
-def main(wyslij=True, oferta_sb=None):
+def main(wyslij=False, oferta_sb=None):
+    # wersja 107: decyzja właściciela – typy „bukmacher źle wycenił” (Niespodzianki) NIE są pokazywane ani wysyłane;
+    # liczone dalej tylko w tle, do dziennika (sprawdzanie, czy kiedykolwiek się opłacają). Bez zakładów łączonych.
     """Liczenie + dziennik + rozliczenie + powiadomienie o nowych typach; wynik do docs/data/niespodzianki.json."""
     try: typy = licz(oferta_sb=oferta_sb)
     except Exception as e: _blad(f'licz: {type(e).__name__}: {e}'); typy = []
@@ -678,7 +680,7 @@ def main(wyslij=True, oferta_sb=None):
     # z tym, co bukmacher daje w kreatorze (Gagra: 4,60 w ofercie z 8:16, w Fortunie 3,03, w Superbecie 3,00).
     def _laczony_ok(x):
         reg = next((r for r in LACZONE if r[0](str(x.get('zaklad')))), None)
-        return bool(reg and x.get('rynek') == 'łączony' and x.get('buk') == 'superbet' and x.get('sprawdzony') and reg[1] <= float(x.get('kurs') or 0) <= reg[2])
+        return False and bool(reg and x.get('rynek') == 'łączony' and x.get('buk') == 'superbet' and x.get('sprawdzony') and reg[1] <= float(x.get('kurs') or 0) <= reg[2])
     typy = [x for x in typy if (str(x.get('zaklad')) in ('1', '2') and model_ok(x)) or _laczony_ok(x)]
     try: typy = uzasadnij(typy)
     except Exception as e: _blad(f'uzasadnienie: {e}')
