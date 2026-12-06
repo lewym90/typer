@@ -676,8 +676,9 @@ def eksport(rek, dni):
     wolne_w = [k for k in karty if k.get('wyzszy') and not k['start'] and not k['koniec']
                and pd.Timestamp(f"{k['data']} {k['godz']}").tz_localize('Europe/Warsaw') > teraz_u
                and not (k.get('pewny') and k['pewny'].get('typ') == k['wyzszy']['typ'])]
-    wolne_w.sort(key=lambda k: -k['wyzszy']['szansa'])
-    wyzsze = [dict(mid=k['mid'], data=k['data'], godz=k['godz'], h=k['h'], a=k['a'], liga=k['liga'], kraj=k['kraj_pl'], **k['wyzszy']) for k in wolne_w[:8]]
+    # wersja 110: najpierw typy z najmocniejszą analizą boiska (powody za minus przeciw), potem szansa
+    wolne_w.sort(key=lambda k: (-(len(k['wyzszy'].get('boisko') or []) - len(k['wyzszy'].get('przeciw') or [])), -k['wyzszy']['szansa']))
+    wyzsze = [dict(mid=k['mid'], data=k['data'], godz=k['godz'], h=k['h'], a=k['a'], liga=k['liga'], kraj=k['kraj_pl'], **k['wyzszy']) for k in wolne_w[:10]]
     wyn_w = dict(typow=0, weszlo=0, zl=0.0, lista=[])
     for f in sorted(os.listdir(ARCH))[-30:] if os.path.isdir(ARCH) else []:
         try: dd = json.load(gzip.open(os.path.join(ARCH, f)))
