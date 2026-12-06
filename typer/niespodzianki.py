@@ -307,8 +307,10 @@ def licz(teraz=None, oferta_sb=None):
     # wersja 85: bez remisów i bez meczów młodzieżowych / kobiecych / rezerw – w archiwum przegrywały (remis −25%, młodzież −14%);
     # po ich odrzuceniu: uczenie +34% (było +18%), test +53% (było +41%), trafność wyższa o 2–3 pkt w obu okresach.
     import re as _re
+    # wersja 104: rezerwy „… B” sprawdzane przy każdej drużynie osobno (wcześniej ' B$' łapało tylko koniec całego napisu – przeszło „Eupen B”)
     typy = [x for x in typy if x['zaklad'] != 'X' and
-            not _re.search(r'U\d\d|II\b|\(K\)|Women|Kobiety|Reserves|Rezerwy| B$', f"{x['gospodarz']} {x['gosc']} {x.get('rozgrywki', '')}")]
+            not _re.search(r'U\d\d|II\b|\(K\)|Women|Kobiety|Reserves|Rezerwy', f"{x['gospodarz']} {x['gosc']} {x.get('rozgrywki', '')}") and
+            not any(_re.search(r'\s(B|II|2)$', str(n).strip()) for n in (x['gospodarz'], x['gosc']))]
     przed = len(typy)
     typy = [x for x in typy if x['zaklad'] not in ('1', 'X', '2') or
             not any(b2 != x['buk'] and b2 in ('fortuna', 'superbet') and e2 < 0.05 for b2, e2 in KURSY_FIRM.get((x.get('_pkey'), x['zaklad']), {}).items())]
