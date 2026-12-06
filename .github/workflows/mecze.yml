@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   mecze:
@@ -15,7 +17,9 @@ jobs:
       group: mecze-dnia
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 36
+    environment:
+      name: github-pages
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,3 +67,22 @@ jobs:
               sleep 7
             done
           fi
+      # wersja 113: publikacja strony od razu po analizie (wcześniej tylko przez workflow Typer, który bywał w kolejce
+      # nawet 40 min – aplikacja pokazywała nową wersję z dużym opóźnieniem i mieszankę starych i nowych danych)
+      - name: Stan z origin/main do publikacji
+        run: git fetch -q origin main && git checkout -q origin/main -- docs
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Przerwa przed ponowną publikacją
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - name: Ponowna publikacja
+        if: steps.deploy.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
