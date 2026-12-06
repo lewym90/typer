@@ -269,6 +269,7 @@ def licz(teraz=None, oferta_sb=None):
     for (buk, h, a, start), k in pl.items():
         t = _czas(start)
         if not t or t < teraz + dt.timedelta(minutes=10): continue
+        if t > teraz + dt.timedelta(hours=30): continue      # wersja 106b: tylko mecze na najbliższą dobę – test był na kursach z dnia meczu (wpadło Saint Pryve – Orleans za 13 dni)
         naj = None
         for dh in (-3, -2, -1, 0, 1):
             for ph, pa, pt, ml in kub.get((t + dt.timedelta(hours=dh)).strftime('%Y-%m-%d %H'), []):
