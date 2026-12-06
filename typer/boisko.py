@@ -1,0 +1,125 @@
+"""Wersja 108 – ANALIZA BOISKA: szanse 1/X/2 liczone WYŁĄCZNIE z tego, co dzieje się z drużynami – bez kursów.
+
+Dane z teczki meczu (FotMob): forma z 5 ostatnich meczów (punkty, gole strzelone i stracone, mecze u siebie / na wyjeździe),
+tabela (punkty na mecz, bilans bramek na mecz) i 5 ostatnich meczów między tymi drużynami (H2H).
+Model (LightGBM, typer/model_boisko.txt) uczony na 11 sezonach 19 lig europejskich (football-data.co.uk, ok. 75 tys. meczów;
+uczenie 2015–2022, test 2022–2026 na ok. 20 tys. meczów, których model nie widział):
+  pewność ≥60%: weszło 69%; ≥65%: 73%; ≥70%: 77%.
+Te same mecze wg samych kursów: ≥60% – 73%. Kursy już zawierają formę i H2H (gospodarz bez wygranej w ≥4 ostatnich H2H:
+wygrał 30,9%, kursy zakładały 30,4%), dlatego typ w aplikacji = zgoda boiska i rynku, a przy typie powody z boiska.
+"""
+import os, re
+import numpy as np
+
+PLIK = os.path.join(os.path.dirname(__file__), 'model_boisko.txt')
+CECHY = ['h_pkt5', 'h_gf5', 'h_ga5', 'h_pkt_dom', 'h_ppg', 'h_gd', 'a_pkt5', 'a_gf5', 'a_ga5', 'a_pkt_dom', 'a_ppg', 'a_gd',
+         'h2h_n', 'h2h_w', 'h2h_d', 'h2h_l', 'h2h_g']
+_M = {}
+
+
+def _gole(w):
+    try: a, b = [int(x) for x in re.findall(r'\d+', str(w))[:2]]; return a, b
+    except Exception: return None
+
+
+def _forma(L, gosp):
+    """Forma z listy FotMob: punkty, gole za/przeciw (wynik zapisany jako gospodarz – gość), punkty u siebie / na wyjeździe."""
+    pk, gf, ga, dom = [], [], [], []
+    for m in (L or [])[-5:]:
+        p = {'W': 3, 'D': 1, 'L': 0}.get(str(m.get('w', '')).upper()[:1])
+        if p is None: continue
+        pk.append(p); g = _gole(m.get('wynik'))
+        if g: gf.append(g[0] if m.get('dom') else g[1]); ga.append(g[1] if m.get('dom') else g[0])
+        if bool(m.get('dom')) == gosp: dom.append(p)
+    f = lambda x: float(np.mean(x)) if x else np.nan
+    return f(pk), f(gf), f(ga), f(dom), len(pk)
+
+
+def _tab(t):
+    try:
+        m = int(t['mecze']); g = _gole(t.get('bramki'))
+        return (t['pkt'] / m if m else np.nan), ((g[0] - g[1]) / m if (m and g) else np.nan)
+    except Exception: return np.nan, np.nan
+
+
+def cechy(T, h, a):
+    T = T or {}
+    x = {}
+    for s, L, gosp in (('h', T.get('forma_h'), True), ('a', T.get('forma_a'), False)):
+        x[f'{s}_pkt5'], x[f'{s}_gf5'], x[f'{s}_ga5'], x[f'{s}_pkt_dom'], x[f'{s}_n'] = _forma(L, gosp)
+    tb = T.get('tabela') or {}
+    x['h_ppg'], x['h_gd'] = _tab(tb.get('h') or {})
+    x['a_ppg'], x['a_gd'] = _tab(tb.get('a') or {})
+    w = d = l = 0; gg = []
+    ost = ((T.get('h2h') or {}).get('ostatnie') or [])[:5]
+    for m in ost:
+        g = _gole(m.get('wynik')); mecz = str(m.get('mecz', ''))
+        if not g or ' – ' not in mecz: continue
+        gosp_w_meczu = mecz.split(' – ', 1)[0].strip()
+        nasz_dom = _podobne(gosp_w_meczu, h)
+        gh, ga_ = (g if nasz_dom else (g[1], g[0]))
+        w += gh > ga_; d += gh == ga_; l += gh < ga_; gg.append(g[0] + g[1])
+    x.update(h2h_n=w + d + l, h2h_w=w, h2h_d=d, h2h_l=l, h2h_g=float(np.mean(gg)) if gg else np.nan)
+    return x
+
+
+def _podobne(a, b):
+    a, b = a.lower(), b.lower()
+    return a in b or b in a or a.split()[:1] == b.split()[:1]
+
+
+def szanse(T, h, a):
+    """{'1','X','2'} z samej analizy boiska albo None (za mało danych: forma < 4 meczów)."""
+    try:
+        x = cechy(T, h, a)
+        if x['h_n'] < 4 or x['a_n'] < 4: return None
+        if 'b' not in _M:
+            import lightgbm as lgb
+            _M['b'] = lgb.Booster(model_file=PLIK)
+        p = _M['b'].predict(np.array([[x[c] for c in CECHY]], dtype=float))[0]
+        return {'1': float(p[0]), 'X': float(p[1]), '2': float(p[2])}
+    except Exception:
+        return None
+
+
+def powody(T, h, a, typ=None):
+    """Krótkie zdania o tym, co się dzieje z drużynami (do pokazania przy typie)."""
+    T = T or {}; out = []
+    x = cechy(T, h, a)
+    for nazwa, s, L in ((h, 'h', T.get('forma_h')), (a, 'a', T.get('forma_a'))):
+        L = [m for m in (L or [])[-5:] if m.get('w')]
+        if len(L) >= 4:
+            wy = sum(1 for m in L if str(m['w']).upper().startswith('W')); pr = sum(1 for m in L if str(m['w']).upper().startswith('L'))
+            if wy >= 4: out.append(f'{nazwa}: {wy} wygrane w {len(L)} ostatnich meczach')
+            elif pr >= 3: out.append(f'{nazwa}: {pr} porażki w {len(L)} ostatnich meczach')
+            elif wy == 0: out.append(f'{nazwa}: bez wygranej w {len(L)} ostatnich meczach')
+    tb = T.get('tabela') or {}
+    try:
+        ph, pa, n = tb['h']['poz'], tb['a']['poz'], tb.get('druzyn')
+        if abs(ph - pa) >= 5: out.append(f'w tabeli: {h} {ph}. miejsce, {a} {pa}.' + (f' (na {n})' if n else ''))
+    except Exception: pass
+    if x['h2h_n'] >= 3:
+        if x['h2h_w'] == 0: out.append(f'{h} nie wygrał z {a} w {x["h2h_n"]} ostatnich meczach')
+        elif x['h2h_l'] == 0: out.append(f'{a} nie wygrał z {h} w {x["h2h_n"]} ostatnich meczach')
+        elif x['h2h_w'] >= x['h2h_n'] - 1: out.append(f'{h} wygrał {x["h2h_w"]} z {x["h2h_n"]} ostatnich meczów z {a}')
+        elif x['h2h_l'] >= x['h2h_n'] - 1: out.append(f'{a} wygrał {x["h2h_l"]} z {x["h2h_n"]} ostatnich meczów z {h}')
+        if x['h2h_g'] == x['h2h_g'] and x['h2h_n'] >= 4:
+            if x['h2h_g'] >= 3.4: out.append(f'w ich meczach średnio {x["h2h_g"]:.1f} gola')
+            elif x['h2h_g'] <= 1.6: out.append(f'w ich meczach średnio tylko {x["h2h_g"]:.1f} gola')
+    for s, nazwa in (('h', h), ('a', a)):
+        if x[f'{s}_n'] >= 4 and x[f'{s}_ga5'] == x[f'{s}_ga5']:
+            if x[f'{s}_ga5'] >= 2.2: out.append(f'{nazwa} traci średnio {x[f"{s}_ga5"]:.1f} gola na mecz')
+            elif x[f'{s}_ga5'] <= 0.6: out.append(f'{nazwa} prawie nie traci goli ({x[f"{s}_ga5"]:.1f} na mecz)')
+    return out[:4]
+
+
+def potwierdza(T, h, a, typ):
+    """Czy analiza boiska jest po tej samej stronie co typ. None = brak danych (wtedy nie blokujemy typu)."""
+    p = szanse(T, h, a)
+    if not p: return None
+    s = {'1': p['1'], 'X': p['X'], '2': p['2'], '1X': p['1'] + p['X'], 'X2': p['2'] + p['X'], '12': p['1'] + p['2']}
+    if typ in ('1', '2'): return p[typ] == max(p.values())
+    if typ == '1X': return p['1'] >= p['2']
+    if typ == 'X2': return p['2'] >= p['1']
+    if typ == 'X': return p['X'] >= 0.30
+    return None          # gole / obie strzelą – model boiska liczy tylko wynik meczu

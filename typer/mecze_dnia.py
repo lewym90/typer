@@ -469,6 +469,26 @@ def _najlepsza_cena(r, k):
     return best
 
 
+import boisko as BO
+
+
+def _boisko_przeczy(r, k):
+    """Wersja 108: analiza boiska (forma, tabela, H2H – bez kursów) wskazuje inną stronę → nie typujemy.
+    Gole / obie strzelą: przeczą, gdy forma i H2H wyraźnie mówią co innego (średnia goli)."""
+    try:
+        T = r.get('teczka')
+        if not T: return False
+        if k in ('1', '2', 'X', '1X', 'X2'): return BO.potwierdza(T, r['h'], r['a'], k) is False
+        x = BO.cechy(T, r['h'], r['a'])
+        g = [v for v in (x.get('h_gf5'), x.get('h_ga5'), x.get('a_gf5'), x.get('a_ga5')) if v == v]
+        if len(g) < 4: return False
+        sr = (x['h_gf5'] + x['a_ga5']) / 2 + (x['a_gf5'] + x['h_ga5']) / 2      # spodziewane gole z formy
+        if k in ('Over 2.5', 'Over 1.5', 'BTTS Tak') and sr < (2.0 if k == 'Over 2.5' else 1.5): return True
+        if k in ('Under 2.5', 'Under 3.5', 'BTTS Nie') and sr > (3.2 if k == 'Under 2.5' else 3.8): return True
+        return False
+    except Exception: return False
+
+
 OPCJE_PEWNE = ('1', '2', '1X', 'X2', '12', 'Over 1.5', 'Under 3.5', 'Over 2.5', 'Under 2.5', 'BTTS Tak', 'BTTS Nie')
 
 
@@ -498,11 +518,14 @@ def _pewny(r):
         nc = _najlepsza_cena(r, k)
         kurs, buk = (nc if nc else (round(1 / pm, 2), None))
         if kurs < 1.25 or (nc and kurs < 0.94 / pm): continue
+        if _boisko_przeczy(r, k): continue
         if best is None or p > best['szansa']: best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
                                                           ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
     if best:
         best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
         best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
+        try: best['boisko'] = BO.powody(r.get('teczka'), r['h'], r['a'], best['typ'])
+        except Exception: best['boisko'] = []
     return best
 
 
@@ -524,12 +547,15 @@ def _wyzszy(r):
         if not nc: continue
         kurs, buk = nc
         if kurs < WYZSZE_KURS_MIN or kurs < 0.94 / pm or p < WYZSZE_P_MIN: continue
+        if _boisko_przeczy(r, k): continue
         if best is None or p * kurs > best['szansa'] * best['kurs']:
             best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
                         ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
     if best:
         best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
         best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
+        try: best['boisko'] = BO.powody(r.get('teczka'), r['h'], r['a'], best['typ'])
+        except Exception: best['boisko'] = []
     return best
 
 
@@ -560,7 +586,7 @@ def _karta(r):
                 pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
                 szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
                 buk=buk, ceny_typu=ceny_typu[:5], warto=warto, stawka=stawka, clv=clv, typerzy=r.get('typerzy'),
-                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r))
+                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r), boisko=BO.szanse(r.get('teczka'), r['h'], r['a']))
 
 
 def eksport(rek, dni):
