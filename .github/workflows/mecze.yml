@@ -46,6 +46,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WHATSAPP_TELEFON: ${{ secrets.WHATSAPP_TELEFON }}
           WHATSAPP_KLUCZ: ${{ secrets.WHATSAPP_KLUCZ }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python typer/mecze_dnia.py
       - name: Rozliczenie typerów z internetu
         continue-on-error: true

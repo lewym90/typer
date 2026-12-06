@@ -7,12 +7,27 @@ wieczorem wynik dnia. Każda najwyżej raz dziennie (znaczniki w docs/data/typy_
 import os, urllib.parse
 
 
+def _wa(): return bool(os.environ.get('WHATSAPP_TELEFON') and os.environ.get('WHATSAPP_KLUCZ'))
+def _tg(): return bool(os.environ.get('TELEGRAM_TOKEN'))
+
+
 def wlaczone():
-    return bool(os.environ.get('WHATSAPP_TELEFON') and os.environ.get('WHATSAPP_KLUCZ'))
+    return _wa() or _tg()
 
 
 def wyslij(tekst):
-    if not wlaczone(): return False
+    """Wysyła na WhatsApp (CallMeBot) i/lub Telegram – tam, gdzie są ustawione sekrety. True, gdy doszło choć jednym kanałem."""
+    ok = False
+    if _tg():
+        try:
+            import powiadomienia as P
+            ok = P.wyslij(tekst.replace('*', '')) or ok
+        except Exception: pass
+    if _wa(): ok = _wyslij_wa(tekst) or ok
+    return ok
+
+
+def _wyslij_wa(tekst):
     import requests
     try:
         r = requests.get('https://api.callmebot.com/whatsapp.php', timeout=30,
