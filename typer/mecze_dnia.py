@@ -479,6 +479,7 @@ def _boisko_przeczy(r, k):
         T = r.get('teczka')
         if not T: return False
         if k in ('1', '2', 'X', '1X', 'X2'): return BO.potwierdza(T, r['h'], r['a'], k) is False
+        if BO.przeczy_golom(T, r['h'], r['a'], k): return True
         x = BO.cechy(T, r['h'], r['a'])
         g = [v for v in (x.get('h_gf5'), x.get('h_ga5'), x.get('a_gf5'), x.get('a_ga5')) if v == v]
         if len(g) < 4: return False
@@ -548,6 +549,9 @@ def _wyzszy(r):
         kurs, buk = nc
         if kurs < WYZSZE_KURS_MIN or kurs < 0.94 / pm or p < WYZSZE_P_MIN: continue
         if _boisko_przeczy(r, k): continue
+        try:                       # wersja 108: wyższy kurs tylko, gdy na boisku jest choć jeden konkretny powód za typem
+            if not BO.powody(r.get('teczka'), r['h'], r['a'], k): continue
+        except Exception: continue
         if best is None or p * kurs > best['szansa'] * best['kurs']:
             best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
                         ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})

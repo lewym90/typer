@@ -83,34 +83,50 @@ def szanse(T, h, a):
 
 
 def powody(T, h, a, typ=None):
-    """Krótkie zdania o tym, co się dzieje z drużynami (do pokazania przy typie)."""
-    T = T or {}; out = []
+    """Krótkie zdania o tym, co się dzieje z drużynami – tylko te, które przemawiają ZA danym typem."""
+    T = T or {}; out = []          # (kierunek, zdanie): 'h' / 'a' = za tą drużyną, 'over' / 'under' = za golami
     x = cechy(T, h, a)
-    for nazwa, s, L in ((h, 'h', T.get('forma_h')), (a, 'a', T.get('forma_a'))):
+    for nazwa, s_, L in ((h, 'h', T.get('forma_h')), (a, 'a', T.get('forma_a'))):
+        inny = 'a' if s_ == 'h' else 'h'
         L = [m for m in (L or [])[-5:] if m.get('w')]
         if len(L) >= 4:
             wy = sum(1 for m in L if str(m['w']).upper().startswith('W')); pr = sum(1 for m in L if str(m['w']).upper().startswith('L'))
-            if wy >= 4: out.append(f'{nazwa}: {wy} wygrane w {len(L)} ostatnich meczach')
-            elif pr >= 3: out.append(f'{nazwa}: {pr} porażki w {len(L)} ostatnich meczach')
-            elif wy == 0: out.append(f'{nazwa}: bez wygranej w {len(L)} ostatnich meczach')
+            if wy >= 4: out.append((s_, f'{nazwa}: {wy} wygrane w {len(L)} ostatnich meczach'))
+            elif pr >= 3: out.append((inny, f'{nazwa}: {pr} porażki w {len(L)} ostatnich meczach'))
+            elif wy == 0: out.append((inny, f'{nazwa}: bez wygranej w {len(L)} ostatnich meczach'))
     tb = T.get('tabela') or {}
     try:
         ph, pa, n = tb['h']['poz'], tb['a']['poz'], tb.get('druzyn')
-        if abs(ph - pa) >= 5: out.append(f'w tabeli: {h} {ph}. miejsce, {a} {pa}.' + (f' (na {n})' if n else ''))
+        if abs(ph - pa) >= 5: out.append(('h' if ph < pa else 'a', f'w tabeli: {h} {ph}. miejsce, {a} {pa}.' + (f' (na {n})' if n else '')))
     except Exception: pass
     if x['h2h_n'] >= 3:
-        if x['h2h_w'] == 0: out.append(f'{h} nie wygrał z {a} w {x["h2h_n"]} ostatnich meczach')
-        elif x['h2h_l'] == 0: out.append(f'{a} nie wygrał z {h} w {x["h2h_n"]} ostatnich meczach')
-        elif x['h2h_w'] >= x['h2h_n'] - 1: out.append(f'{h} wygrał {x["h2h_w"]} z {x["h2h_n"]} ostatnich meczów z {a}')
-        elif x['h2h_l'] >= x['h2h_n'] - 1: out.append(f'{a} wygrał {x["h2h_l"]} z {x["h2h_n"]} ostatnich meczów z {h}')
+        if x['h2h_w'] == 0: out.append(('a', f'{h} nie wygrał z {a} w {x["h2h_n"]} ostatnich meczach'))
+        elif x['h2h_l'] == 0: out.append(('h', f'{a} nie wygrał z {h} w {x["h2h_n"]} ostatnich meczach'))
+        elif x['h2h_w'] >= x['h2h_n'] - 1: out.append(('h', f'{h} wygrał {x["h2h_w"]} z {x["h2h_n"]} ostatnich meczów z {a}'))
+        elif x['h2h_l'] >= x['h2h_n'] - 1: out.append(('a', f'{a} wygrał {x["h2h_l"]} z {x["h2h_n"]} ostatnich meczów z {h}'))
         if x['h2h_g'] == x['h2h_g'] and x['h2h_n'] >= 4:
-            if x['h2h_g'] >= 3.4: out.append(f'w ich meczach średnio {x["h2h_g"]:.1f} gola')
-            elif x['h2h_g'] <= 1.6: out.append(f'w ich meczach średnio tylko {x["h2h_g"]:.1f} gola')
-    for s, nazwa in (('h', h), ('a', a)):
-        if x[f'{s}_n'] >= 4 and x[f'{s}_ga5'] == x[f'{s}_ga5']:
-            if x[f'{s}_ga5'] >= 2.2: out.append(f'{nazwa} traci średnio {x[f"{s}_ga5"]:.1f} gola na mecz')
-            elif x[f'{s}_ga5'] <= 0.6: out.append(f'{nazwa} prawie nie traci goli ({x[f"{s}_ga5"]:.1f} na mecz)')
-    return out[:4]
+            if x['h2h_g'] >= 3.4: out.append(('over', f'w ich meczach średnio {x["h2h_g"]:.1f} gola'))
+            elif x['h2h_g'] <= 1.6: out.append(('under', f'w ich meczach średnio tylko {x["h2h_g"]:.1f} gola'))
+    for s_, nazwa in (('h', h), ('a', a)):
+        if x[f'{s_}_n'] >= 4 and x[f'{s_}_ga5'] == x[f'{s_}_ga5']:
+            if x[f'{s_}_ga5'] >= 2.2: out.append(('over', f'{nazwa} traci średnio {x[f"{s_}_ga5"]:.1f} gola na mecz'))
+            elif x[f'{s_}_ga5'] <= 0.6: out.append(('under', f'{nazwa} prawie nie traci goli ({x[f"{s_}_ga5"]:.1f} na mecz)'))
+    if min(x['h_n'], x['a_n']) >= 4 and all(v == v for v in (x['h_gf5'], x['h_ga5'], x['a_gf5'], x['a_ga5'])):
+        gh = x['h_gf5'] + x['h_ga5']; ga_ = x['a_gf5'] + x['a_ga5']
+        if gh <= 2.0 and ga_ <= 2.0: out.append(('under', f'mało goli w ostatnich meczach obu drużyn ({h} {gh:.1f}, {a} {ga_:.1f} na mecz)'))
+        elif gh >= 3.2 and ga_ >= 3.2: out.append(('over', f'dużo goli w ostatnich meczach obu drużyn ({h} {gh:.1f}, {a} {ga_:.1f} na mecz)'))
+    kier = {'1': 'h', '1X': 'h', '2': 'a', 'X2': 'a', 'Over 2.5': 'over', 'Over 1.5': 'over', 'BTTS Tak': 'over',
+            'Under 2.5': 'under', 'Under 3.5': 'under', 'BTTS Nie': 'under'}.get(typ)
+    return [z for k, z in out if typ is None or k == kier][:3]
+
+
+def przeczy_golom(T, h, a, typ):
+    """Mocne sygnały z boiska przeciw typowi na gole (średnia z H2H)."""
+    x = cechy(T, h, a)
+    if x['h2h_n'] < 4 or x['h2h_g'] != x['h2h_g']: return False
+    if typ in ('Under 2.5', 'BTTS Nie') and x['h2h_g'] >= 3.4: return True
+    if typ in ('Over 2.5', 'BTTS Tak') and x['h2h_g'] <= 1.6: return True
+    return False
 
 
 def potwierdza(T, h, a, typ):
