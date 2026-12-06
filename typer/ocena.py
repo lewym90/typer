@@ -1,0 +1,184 @@
+"""Wersja 111 – JEDNA OCENA MECZU: szansa każdego typu liczona z WSZYSTKIEGO naraz – kursy (zdanie rynku) + forma, dom/wyjazd,
+remisy, gole, obie strzelają, czyste konta, tabela sezonu, mecze bezpośrednie. Model sam uczy się, ile waży każdy fakt
+(LightGBM, uczony na football-data.co.uk: 19 lig × sezony od 2015/16; uczenie do 2021/22, test od 2022/23 na meczach,
+których nie widział). Wynik: szanse 1/X/2 (→ 1X, X2, 12), powyżej 1,5 / 2,5, poniżej 3,5, obie strzelą.
+
+Braki kadrowe i zmęczenie NIE są w modelu (brak danych historycznych) – pokazywane jako informacja.
+Uczenie: python typer/ocena.py [katalog_football_data]  (zapis tylko, gdy model nie gorszy od samych kursów w teście).
+"""
+import os, sys, re, json, glob, collections
+import numpy as np
+
+KAT = os.path.dirname(__file__)
+PLIKI = {c: os.path.join(KAT, f'model_ocena_{c}.txt') for c in ('wyn', 'o25', 'o15', 'u35', 'btts')}
+DRUZ = ['pkt5', 'gf5', 'ga5', 'pkt_dom', 'd5', 'o25_5', 'bt5', 'cs5', 'fts5', 'ppg', 'gd', 'm', 'dr', 'gpm']
+CECHY = [f'{s}_{c}' for s in 'ha' for c in DRUZ] + ['h2h_n', 'h2h_w', 'h2h_d', 'h2h_l', 'h2h_g', 'r1', 'rX', 'r2', 'ro25']
+_M = {}
+
+
+def _gole(w):
+    try: a, b = [int(x) for x in re.findall(r'\d+', str(w))[:2]]; return a, b
+    except Exception: return None
+
+
+def _forma_cechy(mecze, gosp):
+    """mecze: lista (nasze_gole, ich_gole, u_siebie) – najstarszy pierwszy, maks. 5 ostatnich."""
+    L = mecze[-5:]; x = {}
+    f = lambda v: float(np.mean(v)) if v else np.nan
+    pk = [3 if g > s else (1 if g == s else 0) for g, s, _ in L]
+    x['pkt5'], x['gf5'], x['ga5'] = f(pk), f([g for g, _, _ in L]), f([s for _, s, _ in L])
+    x['pkt_dom'] = f([3 if g > s else (1 if g == s else 0) for g, s, d in L if d == gosp])
+    n = len(L)
+    x['d5'] = sum(1 for g, s, _ in L if g == s) if n else np.nan
+    x['o25_5'] = sum(1 for g, s, _ in L if g + s >= 3) if n else np.nan
+    x['bt5'] = sum(1 for g, s, _ in L if g > 0 and s > 0) if n else np.nan
+    x['cs5'] = sum(1 for g, s, _ in L if s == 0) if n else np.nan
+    x['fts5'] = sum(1 for g, s, _ in L if g == 0) if n else np.nan
+    return x, n
+
+
+def _sezon_cechy(pkt, w, d, l, gf, ga):
+    m = w + d + l
+    if not m: return dict(ppg=np.nan, gd=np.nan, m=0.0, dr=np.nan, gpm=np.nan)
+    return dict(ppg=pkt / m, gd=(gf - ga) / m, m=float(m), dr=d / m, gpm=(gf + ga) / m)
+
+
+def _rynek_cechy(r1, rX, r2, ro25):
+    return dict(r1=r1, rX=rX, r2=r2, ro25=ro25)
+
+
+# ------------------------------------------------------------------ na żywo (teczka FotMob + rynek Pinnacle)
+def _podobne(a, b):
+    a, b = a.lower(), b.lower()
+    return a in b or b in a or a.split()[:1] == b.split()[:1]
+
+
+def cechy_meczu(T, h, a, rynek):
+    T = T or {}; rn = rynek or {}; x = {}
+    for s, k, gosp in (('h', 'forma_h', True), ('a', 'forma_a', False)):
+        M = []
+        for m in (T.get(k) or [])[-5:]:
+            g = _gole(m.get('wynik'))
+            if not g: continue
+            M.append((g[0], g[1], True) if m.get('dom') else (g[1], g[0], False))
+        f, n = _forma_cechy(M, gosp)
+        x.update({f'{s}_{c}': v for c, v in f.items()}); x[f'{s}_n'] = n
+        tb = (T.get('tabela') or {}).get(s) or {}
+        try:
+            w, d, l = [int(v) for v in str(tb['bilans']).split('-')]; gf, ga = _gole(tb.get('bramki'))
+            sz = _sezon_cechy(float(tb['pkt']), w, d, l, gf, ga)
+        except Exception: sz = _sezon_cechy(0, 0, 0, 0, 0, 0); sz['m'] = np.nan
+        x.update({f'{s}_{c}': v for c, v in sz.items()})
+    w = d = l = 0; gg = []
+    for m in ((T.get('h2h') or {}).get('ostatnie') or [])[:5]:
+        g = _gole(m.get('wynik')); mecz = str(m.get('mecz', ''))
+        if not g or ' – ' not in mecz: continue
+        gh, ga_ = g if _podobne(mecz.split(' – ', 1)[0].strip(), h) else (g[1], g[0])
+        w += gh > ga_; d += gh == ga_; l += gh < ga_; gg.append(g[0] + g[1])
+    x.update(h2h_n=w + d + l, h2h_w=w, h2h_d=d, h2h_l=l, h2h_g=float(np.mean(gg)) if gg else np.nan)
+    x.update(_rynek_cechy(rn.get('1', np.nan), rn.get('X', np.nan), rn.get('2', np.nan), rn.get('Over 2.5', np.nan)))
+    return x
+
+
+def szanse(T, h, a, rynek):
+    """Szanse wszystkich typów z jednej oceny albo None (za mało danych o formie / brak kursów 1X2)."""
+    try:
+        x = cechy_meczu(T, h, a, rynek)
+        if x['h_n'] < 4 or x['a_n'] < 4 or not (x['r1'] == x['r1']): return None
+        import lightgbm as lgb
+        for c, p in PLIKI.items():
+            if c not in _M: _M[c] = lgb.Booster(model_file=p)
+        v = np.array([[x[c] for c in CECHY]], dtype=float)
+        p1, pX, p2 = _M['wyn'].predict(v)[0]
+        o25, o15, u35, bt = (float(_M[c].predict(v)[0]) for c in ('o25', 'o15', 'u35', 'btts'))
+        return {'1': float(p1), 'X': float(pX), '2': float(p2), '1X': float(p1 + pX), 'X2': float(p2 + pX), '12': float(p1 + p2),
+                'Over 2.5': o25, 'Under 2.5': 1 - o25, 'Over 1.5': o15, 'Under 3.5': u35, 'BTTS Tak': bt, 'BTTS Nie': 1 - bt}
+    except Exception:
+        return None
+
+
+# ------------------------------------------------------------------ historia (football-data.co.uk) i uczenie
+def _kol(d, *nazwy):
+    for n in nazwy:
+        if n in d.columns: return d[n]
+    return None
+
+
+def dane_historyczne(kat):
+    import pandas as pd
+    R = []
+    for f in sorted(glob.glob(os.path.join(kat, '*_*.csv'))):
+        try: d = pd.read_csv(f, encoding='latin1', on_bad_lines='skip')
+        except Exception: continue
+        if 'FTHG' not in d or 'HomeTeam' not in d: continue
+        d = d.dropna(subset=['HomeTeam', 'AwayTeam', 'FTHG', 'FTAG']).copy()
+        nm = os.path.basename(f)[:-4]; d['lig'], d['sez'] = nm.split('_')[0], nm.split('_')[-1]
+        d['dt'] = pd.to_datetime(d['Date'], dayfirst=True, errors='coerce')
+        out = d[['lig', 'sez', 'dt', 'HomeTeam', 'AwayTeam', 'FTHG', 'FTAG']].copy()
+        for s, k in (('H', 'k1'), ('D', 'kX'), ('A', 'k2')):
+            c = _kol(d, f'PS{s}', f'Avg{s}', f'B365{s}', f'BbAv{s}'); out[k] = c if c is not None else np.nan
+        for s, k in (('>2.5', 'ko'), ('<2.5', 'ku')):
+            c = _kol(d, f'P{s}', f'Avg{s}', f'B365{s}', f'BbAv{s}'); out[k] = c if c is not None else np.nan
+        R.append(out)
+    D = pd.concat(R).dropna(subset=['dt']).sort_values('dt', kind='stable').reset_index(drop=True)
+    D.columns = ['lig', 'sez', 'dt', 'h', 'a', 'gh', 'ga', 'k1', 'kX', 'k2', 'ko', 'ku']
+    for c in ('k1', 'kX', 'k2', 'ko', 'ku'): D[c] = pd.to_numeric(D[c], errors='coerce')
+    hist = collections.defaultdict(list); h2h = collections.defaultdict(list)
+    tab = collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0])      # pkt, w, d, l, gf, ga
+    rows = []
+    for r in D.itertuples():
+        x = {}
+        for s, t, gosp in (('h', r.h, True), ('a', r.a, False)):
+            f, n = _forma_cechy(hist[t], gosp); x.update({f'{s}_{c}': v for c, v in f.items()}); x[f'{s}_n'] = n
+            T = tab[(r.lig, r.sez, t)]; x.update({f'{s}_{c}': v for c, v in _sezon_cechy(*T).items()})
+        k = tuple(sorted((r.h, r.a))); hh = h2h[k][-5:]
+        x.update(h2h_n=len(hh), h2h_w=sum(1 for w, g1, g2 in hh if (g1 > g2) == (w == r.h) and g1 != g2),
+                 h2h_d=sum(1 for _, g1, g2 in hh if g1 == g2), h2h_g=float(np.mean([g1 + g2 for _, g1, g2 in hh])) if hh else np.nan)
+        x['h2h_l'] = len(hh) - x['h2h_w'] - x['h2h_d']
+        inv = [1 / v if v and v > 1 else np.nan for v in (r.k1, r.kX, r.k2)]; S = sum(inv)
+        io = [1 / v if v and v > 1 else np.nan for v in (r.ko, r.ku)]
+        x.update(_rynek_cechy(inv[0] / S, inv[1] / S, inv[2] / S, io[0] / (io[0] + io[1])))
+        x.update(sez=r.sez, dt=r.dt, gh=r.gh, ga=r.ga)
+        rows.append(x)
+        hist[r.h].append((r.gh, r.ga, True)); hist[r.a].append((r.ga, r.gh, False)); h2h[k].append((r.h, r.gh, r.ga))
+        for t, gf, ga in ((r.h, r.gh, r.ga), (r.a, r.ga, r.gh)):
+            T = tab[(r.lig, r.sez, t)]; T[0] += 3 if gf > ga else (1 if gf == ga else 0)
+            T[1 + (0 if gf > ga else (1 if gf == ga else 2))] += 1; T[4] += gf; T[5] += ga
+    X = pd.DataFrame(rows)
+    X['wyn'] = np.select([X.gh > X.ga, X.gh == X.ga], [0, 1], 2)
+    s = X.gh + X.ga
+    X['o25'], X['o15'], X['u35'], X['btts'] = (s >= 3).astype(int), (s >= 2).astype(int), (s <= 3).astype(int), ((X.gh > 0) & (X.ga > 0)).astype(int)
+    return X
+
+
+PARAM = dict(n_estimators=400, learning_rate=0.02, num_leaves=7, min_child_samples=400, reg_lambda=10, subsample=0.8, subsample_freq=1,
+             colsample_bytree=0.8, random_state=1, verbose=-1)
+
+
+def ucz(kat='/tmp/fd', zapisz=True):
+    import lightgbm as lgb
+    from sklearn.metrics import log_loss
+    X = dane_historyczne(kat)
+    X = X[(X.h_n >= 4) & (X.a_n >= 4) & X.r1.notna()].copy()
+    tr, te = X[X.sez < '2223'], X[X.sez >= '2223']
+    raport = {}
+    m = lgb.LGBMClassifier(objective='multiclass', **PARAM).fit(tr[CECHY], tr.wyn)
+    p = m.predict_proba(te[CECHY]); r = te[['r1', 'rX', 'r2']].values
+    raport['wyn'] = dict(rynek=round(log_loss(te.wyn, r), 5), model=round(log_loss(te.wyn, p), 5), n=len(te))
+    ok = raport['wyn']['model'] <= raport['wyn']['rynek'] + 0.0005      # równy rynkowi (nie gorszy niż o 0,05%)
+    for c in ('o25', 'o15', 'u35', 'btts'):
+        t2 = te if c != 'o25' else te[te.ro25.notna()]
+        pm = lgb.LGBMClassifier(**PARAM).fit(tr[CECHY], tr[c]).predict_proba(t2[CECHY])[:, 1]
+        raport[c] = dict(model=round(log_loss(t2[c], pm), 5), bazowo=round(log_loss(t2[c], np.full(len(t2), tr[c].mean())), 5), n=len(t2))
+        if c == 'o25': raport[c]['rynek'] = round(log_loss(t2[c], t2.ro25.clip(0.01, 0.99)), 5)
+    print(json.dumps(raport, indent=1))
+    if not zapisz: return raport, te.assign(p1=p[:, 0], pX=p[:, 1], p2=p[:, 2])
+    if not ok: print('Model 1/X/2 gorszy od samych kursów – nie zapisuję.'); return raport, None
+    lgb.LGBMClassifier(objective='multiclass', **PARAM).fit(X[CECHY], X.wyn).booster_.save_model(PLIKI['wyn'])
+    for c in ('o25', 'o15', 'u35', 'btts'):
+        lgb.LGBMClassifier(**PARAM).fit(X[CECHY], X[c]).booster_.save_model(PLIKI[c])
+    print('zapisano'); return raport, None
+
+
+if __name__ == '__main__':
+    ucz(sys.argv[1] if len(sys.argv) > 1 else '/tmp/fd')

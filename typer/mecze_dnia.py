@@ -524,30 +524,53 @@ def _p_ai(a, k):
     return float(v) if isinstance(v, (int, float)) and 0 < v < 1 else None
 
 
-def _pewny(r):
-    """Wersja 100: JEDEN typ na mecz – najbardziej prawdopodobny sensowny zakład (kurs ≥ 1,25), szansa = 65% rynek (Pinnacle)
-    + 35% Analityk (jego ocena całego meczu). Polski kurs nie może być gorszy od uczciwego o więcej niż 6%."""
-    a = r.get('ai') or {}; rn = r.get('rynek') or {}; best = None
-    for k in OPCJE_PEWNE:
-        pm = rynek_typu(rn, k); pa = _p_ai(a, k)
-        if pm is None and k.startswith('BTTS'): continue          # bez ceny rynku nie typujemy
-        if pm is None: continue
-        p = 0.65 * pm + 0.35 * pa if pa is not None else pm
-        nc = _najlepsza_cena(r, k)
-        kurs, buk = (nc if nc else (round(1 / pm, 2), None))
-        if kurs < 1.25 or (nc and kurs < 0.94 / pm): continue
-        if _boisko_przeczy(r, k): continue
-        zp = _za_przeciw(r, k)
-        if len(zp[1]) >= 2 and len(zp[1]) > len(zp[0]): continue          # wersja 110: boisko wyraźnie przeciw
-        if best is None or p > best['szansa']: best = dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
-                                                          ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
+import ocena as OC
+
+
+def _ocena(r):
+    """Wersja 111: jedna ocena meczu – kursy + forma, dom/wyjazd, remisy, gole, tabela, H2H (typer/ocena.py)."""
+    k = ('_oc', r.get('mid'))
+    if k not in _OC_CACHE:
+        _OC_CACHE[k] = OC.szanse(r.get('teczka'), r['h'], r['a'], r.get('rynek') or {})
+    return _OC_CACHE[k]
+_OC_CACHE = {}
+
+
+def _szansa(r, k):
+    """(szansa po pełnej ocenie, szansa z samych kursów albo None)."""
+    pm = rynek_typu(r.get('rynek') or {}, k)
+    oc = _ocena(r)
+    if oc and k in oc: return oc[k], pm
+    return pm, pm
+
+
+def _typ_dict(r, k, p, pm, kurs, buk):
+    return dict(typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3) if pm else None, min_kurs=round(0.95 / p, 2),
+                ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
+
+
+def _domknij(r, best):
     if best:
         best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
         best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
-        best.pop('_ocena', None)
         best['boisko'], best['przeciw'] = _za_przeciw(r, best['typ'])
         best['boisko'], best['przeciw'] = best['boisko'][:4], best['przeciw'][:3]
+        best['ocena_pelna'] = bool(_ocena(r))
     return best
+
+
+def _pewny(r):
+    """Wersja 111: JEDEN typ na mecz – najbardziej prawdopodobny sensowny zakład (kurs ≥ 1,25). Szansa = jedna ocena meczu
+    (kursy + wszystko o drużynach, typer/ocena.py). Polski kurs nie może być gorszy od uczciwego o więcej niż 6%."""
+    best = None
+    for k in OPCJE_PEWNE:
+        p, pm = _szansa(r, k)
+        if p is None: continue
+        nc = _najlepsza_cena(r, k)
+        kurs, buk = nc if nc else (round(1 / (pm or p), 2), None)
+        if kurs < 1.25 or (nc and kurs < 0.94 / (pm or p)): continue
+        if best is None or p > best['szansa']: best = _typ_dict(r, k, p, pm, kurs, buk)
+    return _domknij(r, best)
 
 
 OPCJE_WYZSZE = ('1', '2', 'X', '12', 'Over 2.5', 'Under 2.5', 'BTTS Tak', 'BTTS Nie')
@@ -555,33 +578,18 @@ WYZSZE_KURS_MIN, WYZSZE_P_MIN = 1.75, 0.45
 
 
 def _wyzszy(r):
-    """Wersja 107: WYŻSZE KURSY z realną szansą – w meczu zakład za min. 1,75, który według rynku (Pinnacle) i analizy meczu
-    wchodzi najczęściej, i tylko gdy szansa ≥ 45% (mniej więcej co drugi wchodzi). Tylko 1/X/2, gole 2,5, obie strzelą –
-    bez zakładów łączonych. Polski kurs nie gorszy od uczciwego o więcej niż 6%."""
-    a = r.get('ai') or {}; rn = r.get('rynek') or {}; best = None
+    """Wersja 111: WYŻSZE KURSY – zakład za min. 1,75 z największą szansą wg pełnej oceny meczu, tylko gdy szansa ≥ 45%.
+    Bez zakładów łączonych. Polski kurs nie gorszy od uczciwego o więcej niż 6%."""
+    best = None
     for k in OPCJE_WYZSZE:
-        pm = rynek_typu(rn, k)
-        if pm is None: continue
-        pa = _p_ai(a, k)
-        p = 0.65 * pm + 0.35 * pa if pa is not None else pm
+        p, pm = _szansa(r, k)
+        if p is None: continue
         nc = _najlepsza_cena(r, k)
         if not nc: continue
         kurs, buk = nc
-        if kurs < WYZSZE_KURS_MIN or kurs < 0.94 / pm or p < WYZSZE_P_MIN: continue
-        if _boisko_przeczy(r, k): continue
-        za, przeciw = _za_przeciw(r, k)    # wersja 110: wyższy kurs tylko, gdy powodów z boiska ZA jest więcej niż PRZECIW
-        if not za or len(za) <= len(przeciw): continue
-        ocena = (len(za) - len(przeciw), p)
-        if best is None or ocena > best['_ocena']:
-            best = dict(_ocena=ocena, typ=k, szansa=round(p, 3), kurs=kurs, buk=buk, szansa_rynku=round(pm, 3), min_kurs=round(0.95 / p, 2),
-                        ceny={BUK_N.get(b_, b_): kk[k] for b_, kk in (r.get('ceny') or {}).items() if kk.get(k)})
-    if best:
-        best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
-        best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
-        best.pop('_ocena', None)
-        best['boisko'], best['przeciw'] = _za_przeciw(r, best['typ'])
-        best['boisko'], best['przeciw'] = best['boisko'][:4], best['przeciw'][:3]
-    return best
+        if kurs < WYZSZE_KURS_MIN or kurs < 0.94 / (pm or p) or p < WYZSZE_P_MIN: continue
+        if best is None or p > best['szansa']: best = _typ_dict(r, k, p, pm, kurs, buk)
+    return _domknij(r, best)
 
 
 def _karta(r):
@@ -677,7 +685,7 @@ def eksport(rek, dni):
                and pd.Timestamp(f"{k['data']} {k['godz']}").tz_localize('Europe/Warsaw') > teraz_u
                and not (k.get('pewny') and k['pewny'].get('typ') == k['wyzszy']['typ'])]
     # wersja 110: najpierw typy z najmocniejszą analizą boiska (powody za minus przeciw), potem szansa
-    wolne_w.sort(key=lambda k: (-(len(k['wyzszy'].get('boisko') or []) - len(k['wyzszy'].get('przeciw') or [])), -k['wyzszy']['szansa']))
+    wolne_w.sort(key=lambda k: -k['wyzszy']['szansa'])
     wyzsze = [dict(mid=k['mid'], data=k['data'], godz=k['godz'], h=k['h'], a=k['a'], liga=k['liga'], kraj=k['kraj_pl'], **k['wyzszy']) for k in wolne_w[:10]]
     wyn_w = dict(typow=0, weszlo=0, zl=0.0, lista=[])
     for f in sorted(os.listdir(ARCH))[-30:] if os.path.isdir(ARCH) else []:
