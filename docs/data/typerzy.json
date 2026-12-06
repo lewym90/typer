@@ -1,7 +1,7 @@
 {
- "czas": "2026-12-06 08:52",
+ "czas": "2026-12-06 09:26",
  "okres": "2026-10-05 … 2026-12-05",
- "typow": 31617,
+ "typow": 31626,
  "dopasowanych": 25042,
  "rozliczonych": 25042,
  "serwisy": {
@@ -26,14 +26,14 @@
   "bettingexpert": {
    "typow": 856,
    "rozliczonych": 749,
-   "weszlo": 0.485,
+   "weszlo": 0.486,
    "sredni_kurs": 2.16,
    "n": 749,
-   "roi": -0.0435,
-   "dol": -0.1063
+   "roi": -0.042,
+   "dol": -0.1056
   },
   "blogabet": {
-   "typow": 113,
+   "typow": 122,
    "rozliczonych": 28,
    "weszlo": 0.179,
    "sredni_kurs": 1.94,
@@ -66,7 +66,7 @@
    "sredni_kurs": 2.0,
    "n": 805,
    "roi": -0.0465,
-   "dol": -0.1062
+   "dol": -0.1066
   },
   "olbg": {
    "typow": 4120,
@@ -75,7 +75,7 @@
    "sredni_kurs": 2.14,
    "n": 3744,
    "roi": -0.0164,
-   "dol": -0.0457
+   "dol": -0.0456
   },
   "predictz": {
    "typow": 5069,
@@ -84,16 +84,16 @@
    "sredni_kurs": 2.45,
    "n": 3766,
    "roi": -0.0783,
-   "dol": -0.11
+   "dol": -0.1103
   },
   "sportytrader": {
    "typow": 1030,
    "rozliczonych": 959,
-   "weszlo": 0.521,
+   "weszlo": 0.522,
    "sredni_kurs": 1.94,
    "n": 951,
-   "roi": -0.037,
-   "dol": -0.0883
+   "roi": -0.035,
+   "dol": -0.0862
   },
   "typersi": {
    "typow": 2338,
@@ -107,11 +107,11 @@
   "typydnia": {
    "typow": 789,
    "rozliczonych": 673,
-   "weszlo": 0.666,
+   "weszlo": 0.664,
    "sredni_kurs": 1.64,
    "n": 673,
-   "roi": 0.0368,
-   "dol": -0.0113
+   "roi": 0.0255,
+   "dol": -0.0222
   },
   "vitibet": {
    "typow": 9749,
@@ -127,7 +127,7 @@
    "sredni_kurs": 2.41,
    "n": 2671,
    "roi": -0.0873,
-   "dol": -0.1262
+   "dol": -0.1257
   },
   "zagranie": {
    "typow": 16,
@@ -656,7 +656,7 @@
   "reszta_w_2_polowie": {
    "n": 7535,
    "roi": -0.0641,
-   "dol": -0.0855
+   "dol": -0.0853
   }
  },
  "konsensus": {
@@ -673,22 +673,22 @@
   "olbg_75-90%": {
    "n": 403,
    "roi": -0.0088,
-   "dol": -0.086
+   "dol": -0.0862
   },
   "olbg_90-100%": {
    "n": 2318,
    "roi": -0.0242,
-   "dol": -0.0578
+   "dol": -0.0577
   },
   "serwisow_zgodnych_1+": {
    "n": 11842,
-   "roi": -0.0498,
-   "dol": -0.0673
+   "roi": -0.0502,
+   "dol": -0.0679
   },
   "serwisow_zgodnych_2+": {
    "n": 3755,
-   "roi": -0.0637,
-   "dol": -0.0911
+   "roi": -0.0634,
+   "dol": -0.0908
   },
   "serwisow_zgodnych_3+": {
    "n": 1414,
@@ -704,21 +704,21 @@
  "blogabet": {
   "grupy": {
    "wszyscy": {
-    "typow": 113,
+    "typow": 122,
     "n": 28,
     "roi": -0.5223,
     "dol": -0.7322,
     "weszlo": 0.179
    },
    "historia_500+": {
-    "typow": 57,
+    "typow": 59,
     "n": 17,
     "roi": -0.4032,
     "dol": -0.6851,
     "weszlo": 0.176
    },
    "historia_500+_yield_5%+": {
-    "typow": 28,
+    "typow": 29,
     "n": 14,
     "roi": -0.5506,
     "dol": -0.8214,
@@ -732,7 +732,7 @@
     "weszlo": 0.333
    },
    "yield_ponizej_0": {
-    "typow": 19,
+    "typow": 20,
     "n": 5,
     "roi": -0.4292,
     "dol": NaN,
@@ -776,11 +776,20 @@
    {
     "typer": "Aikawa",
     "yield_hist": 0.05,
-    "typow_hist": 3440,
+    "typow_hist": 3469,
     "zweryf": false,
-    "typow_u_nas": 3,
+    "typow_u_nas": 4,
     "rozl": 1.0,
     "zysk_suma": -1.0
+   },
+   {
+    "typer": "JaMs",
+    "yield_hist": 0.05,
+    "typow_hist": 2131,
+    "zweryf": true,
+    "typow_u_nas": 2,
+    "rozl": 2.0,
+    "zysk_suma": -0.5
    },
    {
     "typer": "TipsterLennon",
@@ -801,15 +810,6 @@
     "zysk_suma": -3.938
    },
    {
-    "typer": "JaMs",
-    "yield_hist": 0.05,
-    "typow_hist": 2131,
-    "zweryf": true,
-    "typow_u_nas": 2,
-    "rozl": 2.0,
-    "zysk_suma": -0.5
-   },
-   {
     "typer": "cqc2003N",
     "yield_hist": 0.05,
     "typow_hist": 976,
@@ -817,6 +817,15 @@
     "typow_u_nas": 6,
     "rozl": 4.0,
     "zysk_suma": -3.0
+   },
+   {
+    "typer": "Mirko Capelli",
+    "yield_hist": 0.04,
+    "typow_hist": 1447,
+    "zweryf": false,
+    "typow_u_nas": 1,
+    "rozl": null,
+    "zysk_suma": null
    },
    {
     "typer": "Benny1887",
