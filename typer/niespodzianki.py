@@ -314,6 +314,8 @@ def licz(teraz=None, oferta_sb=None):
             not any(b2 != x['buk'] and b2 in ('fortuna', 'superbet') and e2 < 0.05 for b2, e2 in KURSY_FIRM.get((x.get('_pkey'), x['zaklad']), {}).items())]
     STAN['sprzeciw_drugiej_firmy'] = przed - len(typy)
     for x in typy: x.pop('_pkey', None)
+    # wersja 104: łączone wracają, ale tylko z Superbetu (każdy sprawdzany na żywo w ofercie meczu – błąd Gagry był z pliku Fortuny)
+    typy = [x for x in typy if x.get('rynek') != 'łączony' or x['buk'] == 'superbet']
     # jeden typ na mecz (najwyższa przewaga), najlepszy bukmacher
     najl = {}
     for x in sorted(typy, key=lambda x: -x['przewaga']):
@@ -322,11 +324,42 @@ def licz(teraz=None, oferta_sb=None):
             najl[kl] = x
     wynik = sorted(najl.values(), key=lambda x: x['start'])
     wynik = sprawdz_na_zywo(wynik)
+    try: wynik = ceny_z_serwera(wynik)
+    except Exception as e: _blad(f'ceny z serwera: {e}')
     for x in wynik:                       # godzina odczytu kursu po polsku (pliki i odczyty są w UTC)
         try: x['odczyt_pl'] = pd.Timestamp(str(x.get('kurs_odczyt'))[:16]).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%H:%M')
         except Exception: x['odczyt_pl'] = None
     STAN['typy'] = len(wynik)
     return wynik
+
+
+def _klucz_vps(x):
+    import hashlib
+    return 'n_' + hashlib.md5(f"{x['gospodarz']}|{x['gosc']}|{str(x['start'])[:16]}".encode()).hexdigest()[:12]
+
+
+def ceny_z_serwera(typy):
+    """Wersja 104: kursy Fortuny, STS i Betclic z serwera (kursy_vps.json, klucz n_<md5> – lista z kursy_pl.nasze_mecze).
+    Przy każdym typie: ceny_pl {firma: kurs}, min_kurs („graj od” = uczciwy × 1,10) i świeży kurs Fortuny (≤ 45 min) –
+    typ Fortuny poniżej progu wypada (wcześniej Fortuny nie dało się sprawdzić przed publikacją)."""
+    try:
+        kv = json.load(open(os.path.join(OUT, 'kursy_vps.json')))
+        swiezy = (pd.Timestamp.now(tz='UTC') - pd.Timestamp(kv.get('czas', '').replace(' UTC', '')).tz_localize('UTC')) <= pd.Timedelta(minutes=45)
+        M = kv.get('mecze') or {}
+    except Exception: M, swiezy = {}, False
+    out = []
+    for x in typy:
+        x = dict(x, min_kurs=round(x['kurs_uczciwy'] * 1.10, 2))
+        e = M.get(_klucz_vps(x)) or {}
+        ceny = {b: (v.get('kursy') or {}).get(x['zaklad']) for b, v in e.items() if isinstance(v, dict)}
+        ceny = {b: float(k) for b, k in ceny.items() if isinstance(k, (int, float)) and k > 1.01}
+        if ceny: x['ceny_pl'] = ceny
+        if x['buk'] == 'fortuna' and swiezy and ceny.get('fortuna'):
+            przew = ceny['fortuna'] * x['szansa'] - 1
+            if przew < _prog(x): STAN['fortuna_odrzucone_serwer'] = STAN.get('fortuna_odrzucone_serwer', 0) + 1; continue
+            x.update(kurs=ceny['fortuna'], przewaga=round(przew, 3), kurs_odczyt=kv['czas'][:16], sprawdzony=True)
+        out.append(x)
+    return out
 
 
 def sprawdz_na_zywo(typy):
@@ -569,8 +602,9 @@ def rozlicz():
         if not w or None in w[:2]: continue
         hg, ag = int(w[0]), int(w[1]); traf = trafiony(r['zaklad'], hg, ag)
         if traf is None: continue
-        d.loc[i, 'wynik'] = f'{hg}:{ag}'; d.loc[i, 'trafiony'] = int(traf)
-        d.loc[i, 'zysk'] = round(float(r['kurs']) - 1, 3) if traf else -1.0; zm += 1
+        # wersja 104: tekst (pandas 3 – kolumny z dtype=str nie przyjmują liczb; wcześniej rozliczenie padało i typy wisiały jako „czeka”)
+        d.loc[i, 'wynik'] = f'{hg}:{ag}'; d.loc[i, 'trafiony'] = str(int(traf))
+        d.loc[i, 'zysk'] = str(round(float(r['kurs']) - 1, 3) if traf else -1.0); zm += 1
     if zm: d.to_csv(PLIK, index=False)
     return d
 
@@ -584,6 +618,28 @@ def podsumowanie():
                 wynik_10zl=round(float(r.zysk.sum()) * 10, 2), sredni_kurs=round(float(r.kurs.mean()), 2), czeka=int(d.trafiony.isna().sum()))
 
 
+def uzasadnij(typy):
+    """Wersja 104: do dziennika – dlaczego typ: przewaga i uczciwy kurs, ceny innych firm, a z analizy meczu (Mecze dnia):
+    jedno zdanie Analityka, jego szansa dla tej strony, braki w kadrze i odpoczynek."""
+    try: md = json.load(open(os.path.join(OUT, 'mecze_dnia.json'))).get('mecze') or []
+    except Exception: md = []
+    import kursy_pl as K
+    out = []
+    for x in typy:
+        u = [f"kurs {x['kurs']:.2f} vs uczciwy {x['kurs_uczciwy']:.2f} (+{round(x['przewaga'] * 100)}%)"]
+        if x.get('ceny_pl'): u.append('inne firmy: ' + ', '.join(f'{b} {k:.2f}' for b, k in sorted(x['ceny_pl'].items(), key=lambda q: -q[1])))
+        m = next((m for m in md if f"{m.get('data')} {m.get('godz')}" == str(x['start'])[:16] and K.podobne_w(m['h'], x['gospodarz']) >= 0.7 and K.podobne_w(m['a'], x['gosc']) >= 0.7), None)
+        if m:
+            if m.get('skrot'): u.append('analiza: ' + m['skrot'])
+            sa = m.get('szanse_ai') or {}
+            if x['zaklad'] in ('1', '2') and sa.get(x['zaklad']) is not None: u.append(f"Analityk daje tej stronie {round(float(sa[x['zaklad']]) * 100)}%")
+            T = m.get('teczka') or {}
+            br = [f"{n}: {len(T.get(k) or [])} braków" for n, k in ((m['h'], 'braki_h'), (m['a'], 'braki_a')) if T.get(k)]
+            if br: u.append(', '.join(br))
+        out.append(dict(x, uzasadnienie=' | '.join(u)))
+    return out
+
+
 def main(wyslij=True, oferta_sb=None):
     """Liczenie + dziennik + rozliczenie + powiadomienie o nowych typach; wynik do docs/data/niespodzianki.json."""
     try: typy = licz(oferta_sb=oferta_sb)
@@ -592,7 +648,12 @@ def main(wyslij=True, oferta_sb=None):
     # bez łączonych „obie strzelą” od 2,5 i bez łączonych powyżej 5)
     # wersja 91: tylko zwycięzca meczu (1 lub 2). Łączone („wygra i powyżej 1,5” itp.) wycięte: kurs z oferty nie zgadzał się
     # z tym, co bukmacher daje w kreatorze (Gagra: 4,60 w ofercie z 8:16, w Fortunie 3,03, w Superbecie 3,00).
-    typy = [x for x in typy if str(x.get('zaklad')) in ('1', '2') and KURS_MIN <= float(x.get('kurs') or 0) <= KURS_MAX]
+    def _laczony_ok(x):
+        reg = next((r for r in LACZONE if r[0](str(x.get('zaklad')))), None)
+        return bool(reg and x.get('rynek') == 'łączony' and x.get('buk') == 'superbet' and x.get('sprawdzony') and reg[1] <= float(x.get('kurs') or 0) <= reg[2])
+    typy = [x for x in typy if (str(x.get('zaklad')) in ('1', '2') and KURS_MIN <= float(x.get('kurs') or 0) <= KURS_MAX) or _laczony_ok(x)]
+    try: typy = uzasadnij(typy)
+    except Exception as e: _blad(f'uzasadnienie: {e}')
     def _swiezy(x, minut=60):                # wersja 91: kurs pokazujemy tylko ze świeżego odczytu
         try: return pd.Timestamp.now(tz='UTC').tz_localize(None) - pd.Timestamp(str(x.get('kurs_odczyt'))[:16]) <= pd.Timedelta(minutes=minut)
         except Exception: return False
@@ -608,7 +669,7 @@ def main(wyslij=True, oferta_sb=None):
         d = pd.read_csv(PLIK)
         if 'trafiony' in d:
             h = d[d.trafiony.notna()].sort_values('start', ascending=False).head(40)
-            hist = json.loads(h[['mecz', 'start', 'opis', 'kurs', 'buk', 'wynik', 'trafiony']].to_json(orient='records', force_ascii=False))
+            hist = json.loads(h[[c for c in ['mecz', 'start', 'opis', 'kurs', 'buk', 'wynik', 'trafiony', 'uzasadnienie'] if c in h]].to_json(orient='records', force_ascii=False))
     except Exception: pass
     # Kupon podwójny: 2 niespodzianki z największą przewagą (różne mecze). Test archiwum: 1301 par z tego samego dnia,
     # weszło 86 (6,6%), średni kurs ok. 52, zysk +132% (kupon „top 2 dnia”: 39 dni, weszły 2 – kursy 44 i 24, zysk +74%).
