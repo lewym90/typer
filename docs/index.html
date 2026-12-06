@@ -445,7 +445,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 104;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 105;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1957,10 +1957,15 @@ function widokMeczeDnia(){
     if(L.length) return h + `<p class="wstecz" data-set="mzLiga:">‹ ${esc(L[0].kraj_pl)} – ${esc(L[0].liga)}</p>` + L.map(kartaMd).join('');
   }
   const grupy = {};
-  for(const x of dzien){ const k = x.kraj_pl || 'Inne'; grupy[k] = grupy[k] || {}; const lk = x.kraj + '|' + x.liga; grupy[k][lk] = grupy[k][lk] || {nazwa: x.liga, n: 0}; grupy[k][lk].n++; }
+  for(const x of dzien){ const k = x.kraj_pl || 'Inne'; grupy[k] = grupy[k] || {}; const lk = x.kraj + '|' + x.liga; grupy[k][lk] = grupy[k][lk] || {nazwa: x.liga, n: 0, r: x.ranga || 0}; grupy[k][lk].n++; }
+  /* wersja 105: ligi od najwyższej klasy (ranga FotMob), puchary i reprezentacje wg ważności */
+  const PUCH = [/^Champions League/i, /^Europa League/i, /^Conference League/i, /^(?!.*Women).*World Cup/i, /^EURO|European Championship/i, /Nations League/i,
+    /Copa Libertadores/i, /Copa Sudamericana/i, /Club World Cup/i, /AFC Champions League Elite/i, /CONCACAF Champions/i, /CAF Champions League/i,
+    /AFC Champions League/i, /CAF Confed/i, /CONCACAF/i, /AFC/i, /Women/i, /Friendl/i];
+  const waga = (kraj, g) => kraj === 'Puchary i reprezentacje' ? -((PUCH.findIndex(re => re.test(g.nazwa)) + 1) || 99) * 1000 : g.r * 1000;
   const KOL = ['Polska', 'Puchary i reprezentacje', 'Anglia', 'Hiszpania', 'Włochy', 'Niemcy', 'Francja'];
   const kraje = Object.keys(grupy).sort((a, b) => ((KOL.indexOf(a) + 1 || 99) - (KOL.indexOf(b) + 1 || 99)) || a.localeCompare(b, 'pl'));
-  for(const k of kraje) h += `<div class="tyt">${esc(k)}</div><div class="pan">` + Object.entries(grupy[k]).map(([lk, g]) =>
+  for(const k of kraje) h += `<div class="tyt">${esc(k)}</div><div class="pan">` + Object.entries(grupy[k]).sort((q, w) => (waga(k, w[1]) - waga(k, q[1])) || q[1].nazwa.localeCompare(w[1].nazwa, 'pl', {numeric: true})).map(([lk, g]) =>
     `<div class="lrow" data-set="mzLiga:${esc(lk)}" style="cursor:pointer"><span>${esc(g.nazwa)}</span><b>${g.n}</b><em>›</em></div>`).join('') + `</div>`;
   return h;
 }

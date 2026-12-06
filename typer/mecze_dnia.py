@@ -35,7 +35,13 @@ NAZWY_KRAJOW = {'POL': 'Polska', 'INT': 'Puchary i reprezentacje', 'ENG': 'Angli
                 'FIN': 'Finlandia', 'ISL': 'Islandia', 'USA': 'USA', 'MEX': 'Meksyk', 'BRA': 'Brazylia', 'ARG': 'Argentyna', 'CHI': 'Chile',
                 'COL': 'Kolumbia', 'URU': 'Urugwaj', 'PAR': 'Paragwaj', 'PER': 'Peru', 'ECU': 'Ekwador', 'JPN': 'Japonia', 'KOR': 'Korea Płd.',
                 'CHN': 'Chiny', 'AUS': 'Australia', 'KSA': 'Arabia Saudyjska', 'UAE': 'ZEA', 'QAT': 'Katar', 'EGY': 'Egipt', 'MAR': 'Maroko',
-                'RSA': 'RPA', 'IND': 'Indie', 'IDN': 'Indonezja', 'THA': 'Tajlandia', 'VIE': 'Wietnam', 'MAS': 'Malezja', 'IRN': 'Iran'}
+                'RSA': 'RPA', 'IND': 'Indie', 'IDN': 'Indonezja', 'THA': 'Tajlandia', 'VIE': 'Wietnam', 'MAS': 'Malezja', 'IRN': 'Iran',
+                'ALG': 'Algieria', 'TUN': 'Tunezja', 'NGA': 'Nigeria', 'GHA': 'Ghana', 'CRC': 'Kostaryka', 'HON': 'Honduras', 'GUA': 'Gwatemala',
+                'SLV': 'Salwador', 'BOL': 'Boliwia', 'VEN': 'Wenezuela', 'CAN': 'Kanada', 'NZL': 'Nowa Zelandia', 'UZB': 'Uzbekistan', 'KAZ': 'Kazachstan',
+                'GEO': 'Gruzja', 'ARM': 'Armenia', 'AZE': 'Azerbejdżan', 'BLR': 'Białoruś', 'LTU': 'Litwa', 'LVA': 'Łotwa', 'EST': 'Estonia', 'BIH': 'Bośnia',
+                'MKD': 'Macedonia Płn.', 'MNE': 'Czarnogóra', 'ALB': 'Albania', 'KOS': 'Kosowo', 'MLT': 'Malta', 'LUX': 'Luksemburg', 'FRO': 'Wyspy Owcze',
+                'JOR': 'Jordania', 'KUW': 'Kuwejt', 'BHR': 'Bahrajn', 'OMA': 'Oman', 'IRQ': 'Irak', 'SGP': 'Singapur', 'HKG': 'Hongkong', 'PHI': 'Filipiny',
+                'MDA': 'Mołdawia', 'ISL': 'Islandia', 'CMR': 'Kamerun', 'SEN': 'Senegal', 'CIV': 'Wybrzeże Kości Słoniowej', 'KEN': 'Kenia', 'ZAM': 'Zambia'}
 TYPY = {'1': 'wygra gospodarz', 'X': 'remis', '2': 'wygra gość', '1X': 'gospodarz lub remis', 'X2': 'gość lub remis', '12': 'bez remisu',
         'Over 2.5': 'powyżej 2,5 gola', 'Under 2.5': 'poniżej 2,5 gola', 'Over 1.5': 'powyżej 1,5 gola', 'Under 3.5': 'poniżej 3,5 gola',
         'BTTS Tak': 'obie strzelą – tak', 'BTTS Nie': 'obie strzelą – nie'}
@@ -519,7 +525,7 @@ def _karta(r):
     t = pd.Timestamp(r['t']).tz_convert('Europe/Warsaw')
     h, g = r['h'], r['a']
     opis = (TYPY.get(k, k) or '').replace('gospodarz', h).replace('gość', g) if k else None
-    return dict(mid=r['mid'], kraj=r['kraj'], kraj_pl=NAZWY_KRAJOW.get(r['kraj'], r['kraj'] or 'Inne'), liga=r['liga'], godz=t.strftime('%H:%M'),
+    return dict(mid=r['mid'], kraj=r['kraj'], kraj_pl=NAZWY_KRAJOW.get(r['kraj'], r['kraj'] or 'Inne'), liga=r['liga'], ranga=r.get('ranga') if isinstance(r.get('ranga'), int) and r.get('ranga') < 900 else 0, godz=t.strftime('%H:%M'),
                 data=t.strftime('%Y-%m-%d'), h=h, a=g, wynik=r.get('wynik'), koniec=r.get('koniec'), start=r.get('start'),
                 rynek={x: round(v, 3) for x, v in rn.items() if x in ('1', 'X', '2', 'Over 2.5', 'Under 2.5')},
                 pl={x: pl.get(x) for x in ('1', 'X', '2') if pl.get(x)}, typ=k, opis=opis, szansa=a.get('szansa_typu'),
