@@ -727,11 +727,42 @@ def eksport(rek, dni):
     except Exception: Z = {}
     for k_ in ('najp', 'wyzsze', 'kupon', 'niesp'): Z.setdefault(k_, {})
     czas_pub = teraz.strftime('%Y-%m-%d %H:%M')
+    # wersja 117 (właściciel: „rano na WhatsApp mają być typy już sprawdzone drugi raz”):
+    # (1) POCZEKALNIA – nowy typ trafia na listę dopiero, gdy przy kolejnym liczeniu (min. 25 min później) nadal jest typem,
+    #     rynek nie odjechał od niego (szansa z kursów nie spadła o więcej niż 2 pkt) i polski kurs nadal jest co najmniej „graj od”.
+    # (2) PORANNE SPRAWDZENIE – każde liczenie sprawdza od nowa już opublikowane typy dnia (świeże kursy); na WhatsApp idą tylko te,
+    #     które przeszły sprawdzenie w tym samym liczeniu. Typ, który nie przeszedł, zostaje w aplikacji (nie znika), z dopiskiem.
+    rmap = {r['mid']: r for d in dni[1:] for r in rek[d].values()}
+    def _sprawdz(y, pm0):
+        r = rmap.get(y['mid'])
+        if not r: return False, 'brak świeżych kursów'
+        pm = rynek_typu(r.get('rynek') or {}, y['typ']); nc = _najlepsza_cena(r, y['typ'])
+        if not nc: return False, 'brak świeżego kursu u polskich bukmacherów'
+        if pm0 and not pm: return False, 'brak świeżych kursów rynku'
+        if pm0 and pm < pm0 - 0.02: return False, f'rynek przeciw: szansa z kursów {round(pm0 * 100)}% → {round(pm * 100)}%'
+        if y.get('min_kurs') and nc[0] < y['min_kurs'] * 0.99: return False, f'kurs spadł do {nc[0]:.2f} (graj od {y["min_kurs"]:.2f})'
+        return True, None
+    Z.setdefault('czeka', {})
+    t_now = pd.Timestamp(czas_pub)
     for klucz, lista, limit in (('najp', najp, 15), ('wyzsze', wyzsze, 10), ('niesp', niesp, 8)):
+        cz = Z['czeka'].setdefault(klucz, {})
         for x in lista:
             if x['mid'] in Z[klucz] or not x.get('ocena_pelna'): continue
             if sum(1 for y in Z[klucz].values() if y['data'] == x['data']) >= limit: continue
-            Z[klucz][x['mid']] = dict(x, opublikowano=czas_pub)
+            c = cz.get(x['mid'])
+            if not c or c.get('typ') != x['typ']:
+                cz[x['mid']] = dict(typ=x['typ'], od=czas_pub, szansa_rynku=x.get('szansa_rynku')); continue
+            if (t_now - pd.Timestamp(c['od'])).total_seconds() < 25 * 60: continue
+            ok, powod = _sprawdz(x, c.get('szansa_rynku'))
+            if not ok: cz[x['mid']] = dict(typ=x['typ'], od=czas_pub, szansa_rynku=x.get('szansa_rynku'), odrzucony=powod); continue
+            Z[klucz][x['mid']] = dict(x, opublikowano=czas_pub, potwierdzony=f"{c['od'][11:16]} i {czas_pub[11:16]}")
+            cz.pop(x['mid'], None)
+        Z['czeka'][klucz] = {m: v for m, v in cz.items() if t_now - pd.Timestamp(v['od']) < pd.Timedelta(hours=6)}
+    for klucz in ('najp', 'wyzsze', 'niesp'):
+        for mid, y in Z[klucz].items():
+            if y.get('trafiony') is not None or pd.Timestamp(f"{y['data']} {y['godz']}") <= t_now: continue
+            ok, powod = _sprawdz(y, y.get('szansa_rynku'))
+            y['spr'] = dict(czas=czas_pub, ok=ok, powod=powod)
     kart = {k['mid']: k for k in karty}
     rek_mid = {r['mid']: r for d in dni[1:] for r in rek[d].values()}
     for klucz in ('najp', 'wyzsze'):          # wersja 113: dopisanie wyjaśnienia do już opublikowanych typów (typ i procent bez zmian)
@@ -747,9 +778,12 @@ def eksport(rek, dni):
             if k and k.get('koniec') and y.get('trafiony') is None:
                 y['trafiony'] = trafiony(y['typ'], k.get('wynik')); y['wynik'] = k.get('wynik')
     dzis_w = teraz.strftime('%Y-%m-%d')
+    for d_, kp_ in list(Z['kupon'].items()):        # wersja 117: kupon z typem, który nie przeszedł sprawdzenia, układany od nowa
+        if d_ >= dzis_w and any(((Z['najp'].get(t.get('mid')) or {}).get('spr') or {}).get('ok') is False for t in kp_.get('typy') or []) \
+                and all(_start(t) > teraz_u for t in kp_.get('typy') or []): Z['kupon'].pop(d_, None)
     for d_ in sorted({y['data'] for y in Z['najp'].values()}):
         if d_ < dzis_w or d_ in Z['kupon']: continue
-        z = sorted([y for y in Z['najp'].values() if y['data'] == d_ and y.get('buk') and _start(y) > teraz_u], key=lambda y: -y['szansa'])
+        z = sorted([y for y in Z['najp'].values() if y['data'] == d_ and y.get('buk') and _start(y) > teraz_u and (y.get('spr') or {}).get('ok')], key=lambda y: -y['szansa'])
         best = None
         for buk in {y['buk'] for y in z}:
             q = [y for y in z if y['buk'] == buk][:2]
@@ -765,8 +799,12 @@ def eksport(rek, dni):
         if WA.wlaczone():
             wa = Z.setdefault('whatsapp', {})
             dz = lambda k: sorted([y for y in Z[k].values() if y['data'] == dzis_w], key=lambda y: -y['szansa'])
-            if teraz.hour >= 8 and wa.get('rano') != dzis_w and len(dz('najp')) >= 5:
-                if WA.wyslij(WA.wiadomosc_rano(dzis_w, Z['kupon'].get(dzis_w), dz('najp'), dz('wyzsze'), dz('niesp'))): wa['rano'] = dzis_w
+            # wersja 117: rano tylko typy sprawdzone w tym liczeniu, mecze jeszcze przed startem; kupon tylko gdy oba typy przeszły
+            dz_ok = lambda k: [y for y in dz(k) if (y.get('spr') or {}).get('ok') and (y.get('spr') or {}).get('czas') == czas_pub]
+            kup_ok = Z['kupon'].get(dzis_w)
+            if kup_ok and not all(((Z['najp'].get(t.get('mid')) or {}).get('spr') or {}).get('ok') for t in kup_ok['typy']): kup_ok = None
+            if teraz.hour >= 8 and wa.get('rano') != dzis_w and len(dz_ok('najp')) >= 5:
+                if WA.wyslij(WA.wiadomosc_rano(dzis_w, kup_ok, dz_ok('najp'), dz_ok('wyzsze'), dz_ok('niesp'))): wa['rano'] = dzis_w
             if teraz.hour >= 23 and wa.get('wieczor') != dzis_w:
                 t_ = WA.wiadomosc_wieczor(dzis_w, dz('najp'), dz('wyzsze'), dz('niesp'))
                 if t_ and WA.wyslij(t_): wa['wieczor'] = dzis_w
