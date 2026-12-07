@@ -753,7 +753,7 @@ def eksport(rek, dni):
             # wersja 118 (właściciel: „albo typ jest dobry i jest w aplikacji i w porannym powiadomieniu, albo nie ma go wcale”):
             # typy publikowane tylko na bieżący dzień – poranna paczka od 8:00 (razem z WhatsAppem), wcześniej tylko mecze przed 8:30.
             # Przed 8:00 typ jedynie czeka i jest obserwowany (pierwsze liczenie ok. 6:00) – do aplikacji trafia już sprawdzony dwa razy.
-            if x['data'] != czas_pub[:10]:
+            if x['data'] != czas_pub[:10] or x['mid'] in (Z.get('odrzucone') or {}).get(czas_pub[:10], []):
                 continue
             if teraz.hour < 8 and x['godz'] >= '08:30':
                 if not c or c.get('typ') != x['typ']: cz[x['mid']] = dict(typ=x['typ'], od=czas_pub, szansa_rynku=x.get('szansa_rynku'))
