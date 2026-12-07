@@ -446,7 +446,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 117;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 118;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1919,7 +1919,7 @@ function widokDzis(){
   /* wersja 107: WYŻSZE KURSY – zakłady za min. 1,75 z realną szansą (≥45%, rynek + analiza meczu); bez „źle wycenionych” i bez łączonych */
   const WY = D.wyzsze || [];
   if(N.length) h += `<div class="tyt">Najpewniejsze</div><div class="pan">` + N.map(x => rzadTypu(x, x, true)).join('') + `</div>`;
-  else h += `<div class="empty">Typy na dziś pojawią się za chwilę.</div>`;
+  else h += `<div class="empty">Typy na dziś pojawią się o 8:00 – każdy sprawdzony dwa razy. Razem z nimi przyjdzie powiadomienie na WhatsApp.</div>`;
   if(WY.length) h += `<div class="tyt">Wyższe kursy</div><div class="pan">` + WY.map(x => rzadTypu(x, x, true)).join('') + `</div>`;
   const W = (D.wyniki_dni || [])[0];
   if(W) h += `<div class="pan" data-go="wyniki" style="cursor:pointer"><div class="row3" style="border:0"><span>Ostatnio: weszło ${W.weszlo} z ${W.typow}</span><span class="r"><b class="${W.zl >= 0 ? 'pos' : 'neg'}">${W.zl >= 0 ? '+' : ''}${num(W.zl, 0)} zł</b> ›</span></div></div>`;
@@ -1929,7 +1929,7 @@ function widokDzis(){
 function widokNiespNowe(){
   const D = S.md || {}, N = D.niespodzianki || [], W = D.wyniki_niesp || {};
   let h = `<div class="tyt">Niespodzianki</div>`;
-  h += N.length ? `<div class="pan">` + N.map(x => rzadTypu(x, x, true)).join('') + `</div>` : `<div class="empty">Dziś brak meczów, w których słabsza drużyna ma realną szansę.</div>`;
+  h += N.length ? `<div class="pan">` + N.map(x => rzadTypu(x, x, true)).join('') + `</div>` : `<div class="empty">Dziś brak niespodzianek, które przeszły oba sprawdzenia (typy pojawiają się o 8:00).</div>`;
   if(W.typow) h += `<div class="pan" data-go="wyniki" style="cursor:pointer"><div class="row3" style="border:0"><span>Dotąd: weszło ${W.weszlo} z ${W.typow}</span><span class="r"><b class="${W.zl >= 0 ? 'pos' : 'neg'}">${W.zl >= 0 ? '+' : ''}${num(W.zl, 0)} zł</b> ›</span></div></div>`;
   return h;
 }
@@ -1982,7 +1982,7 @@ function rzadTypu(x, p, kup){
   /* wersja 114: czysty wiersz – mecz, typ, kurs i jedna szansa z całej oceny; w nawiasie: ile z kursów, ile dodała wiedza o drużynach */
   const roz = p.p_kursy != null ? Math.round((p.szansa - p.p_kursy) * 100) : null;
   return `<div class="tr">
-    <div class="tr-l"><small>${esc(x.godz)}${x.liga ? ' · ' + esc(x.liga) : ''}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span>${esc(p.opis)}</span>${roz != null ? `<small class="muted">(kursy ${pct(p.p_kursy)} / wiedza ${roz >= 0 ? '+' : '−'}${Math.abs(roz)} pkt)</small>` : ''}${p.spr && p.spr.ok === false ? `<small style="color:var(--loss);font-weight:600">⚠️ Nie graj – ${esc(p.spr.powod || 'nie przeszedł ponownego sprawdzenia')}</small>` : ''}</div>
+    <div class="tr-l"><small>${esc(x.godz)}${x.liga ? ' · ' + esc(x.liga) : ''}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span>${esc(p.opis)}</span>${roz != null ? `<small class="muted">(kursy ${pct(p.p_kursy)} / wiedza ${roz >= 0 ? '+' : '−'}${Math.abs(roz)} pkt)</small>` : ''}</div>
     <div class="tr-r"><b>${num(p.kurs)}</b><em>${pct(p.szansa)}</em>${kup ? kupBtn({event_id: 'md_' + x.mid, mecz: x.h + ' – ' + x.a, zaklad: p.opis, szansa: p.szansa, kurs: p.kurs}).replace('+ kupon', '+').replace('✓ w kuponie', '✓') : ''}</div></div>`;
 }
 function kartaMd(x){

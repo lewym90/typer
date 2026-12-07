@@ -750,6 +750,14 @@ def eksport(rek, dni):
             if x['mid'] in Z[klucz] or not x.get('ocena_pelna'): continue
             if sum(1 for y in Z[klucz].values() if y['data'] == x['data']) >= limit: continue
             c = cz.get(x['mid'])
+            # wersja 118 (właściciel: „albo typ jest dobry i jest w aplikacji i w porannym powiadomieniu, albo nie ma go wcale”):
+            # typy publikowane tylko na bieżący dzień – poranna paczka od 8:00 (razem z WhatsAppem), wcześniej tylko mecze przed 8:30.
+            # Przed 8:00 typ jedynie czeka i jest obserwowany (pierwsze liczenie ok. 6:00) – do aplikacji trafia już sprawdzony dwa razy.
+            if x['data'] != czas_pub[:10]:
+                continue
+            if teraz.hour < 8 and x['godz'] >= '08:30':
+                if not c or c.get('typ') != x['typ']: cz[x['mid']] = dict(typ=x['typ'], od=czas_pub, szansa_rynku=x.get('szansa_rynku'))
+                continue
             if not c or c.get('typ') != x['typ']:
                 cz[x['mid']] = dict(typ=x['typ'], od=czas_pub, szansa_rynku=x.get('szansa_rynku')); continue
             if (t_now - pd.Timestamp(c['od'])).total_seconds() < 25 * 60: continue
@@ -758,11 +766,9 @@ def eksport(rek, dni):
             Z[klucz][x['mid']] = dict(x, opublikowano=czas_pub, potwierdzony=f"{c['od'][11:16]} i {czas_pub[11:16]}")
             cz.pop(x['mid'], None)
         Z['czeka'][klucz] = {m: v for m, v in cz.items() if t_now - pd.Timestamp(v['od']) < pd.Timedelta(hours=6)}
+    # wersja 118: opublikowany typ już się nie zmienia i nie dostaje dopisków (bez ponownego sprawdzania po publikacji)
     for klucz in ('najp', 'wyzsze', 'niesp'):
-        for mid, y in Z[klucz].items():
-            if y.get('trafiony') is not None or pd.Timestamp(f"{y['data']} {y['godz']}") <= t_now: continue
-            ok, powod = _sprawdz(y, y.get('szansa_rynku'))
-            y['spr'] = dict(czas=czas_pub, ok=ok, powod=powod)
+        for y in Z[klucz].values(): y.pop('spr', None)
     kart = {k['mid']: k for k in karty}
     rek_mid = {r['mid']: r for d in dni[1:] for r in rek[d].values()}
     for klucz in ('najp', 'wyzsze'):          # wersja 113: dopisanie wyjaśnienia do już opublikowanych typów (typ i procent bez zmian)
@@ -778,12 +784,9 @@ def eksport(rek, dni):
             if k and k.get('koniec') and y.get('trafiony') is None:
                 y['trafiony'] = trafiony(y['typ'], k.get('wynik')); y['wynik'] = k.get('wynik')
     dzis_w = teraz.strftime('%Y-%m-%d')
-    for d_, kp_ in list(Z['kupon'].items()):        # wersja 117: kupon z typem, który nie przeszedł sprawdzenia, układany od nowa
-        if d_ >= dzis_w and any(((Z['najp'].get(t.get('mid')) or {}).get('spr') or {}).get('ok') is False for t in kp_.get('typy') or []) \
-                and all(_start(t) > teraz_u for t in kp_.get('typy') or []): Z['kupon'].pop(d_, None)
     for d_ in sorted({y['data'] for y in Z['najp'].values()}):
         if d_ < dzis_w or d_ in Z['kupon']: continue
-        z = sorted([y for y in Z['najp'].values() if y['data'] == d_ and y.get('buk') and _start(y) > teraz_u and (y.get('spr') or {}).get('ok')], key=lambda y: -y['szansa'])
+        z = sorted([y for y in Z['najp'].values() if y['data'] == d_ and y.get('buk') and _start(y) > teraz_u], key=lambda y: -y['szansa'])
         best = None
         for buk in {y['buk'] for y in z}:
             q = [y for y in z if y['buk'] == buk][:2]
@@ -799,10 +802,7 @@ def eksport(rek, dni):
         if WA.wlaczone():
             wa = Z.setdefault('whatsapp', {})
             dz = lambda k: sorted([y for y in Z[k].values() if y['data'] == dzis_w], key=lambda y: -y['szansa'])
-            # wersja 117: rano tylko typy sprawdzone w tym liczeniu, mecze jeszcze przed startem; kupon tylko gdy oba typy przeszły
-            dz_ok = lambda k: [y for y in dz(k) if (y.get('spr') or {}).get('ok') and (y.get('spr') or {}).get('czas') == czas_pub]
-            kup_ok = Z['kupon'].get(dzis_w)
-            if kup_ok and not all(((Z['najp'].get(t.get('mid')) or {}).get('spr') or {}).get('ok') for t in kup_ok['typy']): kup_ok = None
+            dz_ok = dz; kup_ok = Z['kupon'].get(dzis_w)     # wersja 118: wszystkie opublikowane typy dnia są już sprawdzone dwa razy
             if teraz.hour >= 8 and wa.get('rano') != dzis_w and len(dz_ok('najp')) >= 5:
                 if WA.wyslij(WA.wiadomosc_rano(dzis_w, kup_ok, dz_ok('najp'), dz_ok('wyzsze'), dz_ok('niesp'))): wa['rano'] = dzis_w
             if teraz.hour >= 23 and wa.get('wieczor') != dzis_w:
