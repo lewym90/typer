@@ -37,6 +37,16 @@ jobs:
           def uruchomienia(plik, status=None):
               q = f'actions/workflows/{plik}/runs?per_page=20' + (f'&status={status}' if status else '')
               return api(q).get('workflow_runs') or []
+          def trwa_teraz(runs):
+              # 8.12: GitHub potrafi zostawić uruchomienie „queued” na wiele godzin (duch) – blokowało Mecze dnia całą noc;
+              # oczekujące starsze niż 60 min nie blokują (prawdziwe liczenie trwa maks. ~50 min)
+              tn = dt.datetime.now(dt.timezone.utc)
+              for r in runs:
+                  if r['status'] == 'in_progress': return True
+                  if r['status'] in ('queued', 'waiting', 'pending', 'requested'):
+                      wiek = (tn - dt.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00'))).total_seconds() / 60
+                      if wiek < 60: return True
+              return False
           # inny budzik już działa → ten niepotrzebny (czekamy do 3 min – poprzednik kończy się chwilę po uruchomieniu następcy)
           for proba in range(7):
               try: inne = [r for r in uruchomienia('budzik.yml', 'in_progress') if r['id'] != JA]
@@ -50,7 +60,7 @@ jobs:
                   teraz = dt.datetime.now(ZoneInfo('Europe/Warsaw'))
                   if 6 <= teraz.hour <= 23:
                       typer = [r for r in uruchomienia('typer.yml') if r.get('display_title') != 'Na żywo' and r.get('event') != 'push']   # push = tylko dopisanie kursów z serwera
-                      trwa = any(r['status'] in ('queued', 'in_progress', 'waiting', 'pending', 'requested') for r in typer)
+                      trwa = trwa_teraz(typer)
                       ost = max((dt.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00')) for r in typer), default=None)
                       minut = (dt.datetime.now(dt.timezone.utc) - ost).total_seconds() / 60 if ost else 999
                       if not trwa and minut >= 30:
@@ -58,7 +68,7 @@ jobs:
                           print(teraz.strftime('%H:%M'), f'uruchomiłem Typera (ostatnie liczenie {round(minut)} min temu)', flush=True)
                       # wersja 94: Mecze dnia (analiza wszystkich meczów) – co 40 min
                       md = uruchomienia('mecze.yml')
-                      trwa_m = any(r['status'] in ('queued', 'in_progress', 'waiting', 'pending', 'requested') for r in md)
+                      trwa_m = trwa_teraz(md)
                       ost_m = max((dt.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00')) for r in md), default=None)
                       min_m = (dt.datetime.now(dt.timezone.utc) - ost_m).total_seconds() / 60 if ost_m else 999
                       if not trwa_m and min_m >= 40:
