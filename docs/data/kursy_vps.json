@@ -1,5 +1,5 @@
 {
- "czas": "2026-12-10 22:15 UTC",
+ "czas": "2026-12-10 23:01 UTC",
  "wersja": "czytnik-3",
  "bukmacherzy": {
   "fortuna": {
@@ -1053,7 +1053,7 @@
  ],
  "diag": {
   "bledy": [
-   "turnieje ufo:sprt:19 today: Expecting value: line 1 column 1 (char 0)"
+   "mecze ufo:tour:0c-01p: Expecting value: line 1 column 1 (char 0)"
   ],
   "nasze_mecze": 7,
   "sporty": [
@@ -1090,10 +1090,6 @@
     "POJEDYNEK"
    ],
    [
-    "ufo:sprt:0t",
-    "Siatkówka plażowa"
-   ],
-   [
     "ufo:sprt:27",
     "Szachy"
    ],
@@ -1124,10 +1120,6 @@
    [
     "ufo:sprt:13",
     "Zakłady Specjalne"
-   ],
-   [
-    "ufo:sprt:35",
-    "eHokej"
    ],
    [
     "ufo:sprt:1v",
@@ -1224,15 +1216,15 @@
    "sporty walki": "ufo:sprt:19",
    "pilka": "ufo:sprt:00"
   },
-  "turniejow": 158,
-  "meczow_fortuny": 641,
+  "turniejow": 191,
+  "meczow_fortuny": 900,
   "pelna_oferta": 2,
   "niedopasowane": [
    "walki: Kelvin Davis – Arnold Gonzalez",
-   "walki: Sam Gilley – Brad Pauls",
    "walki: Christopher Diaz-Velez – Alan Abel Chaves",
    "pilka: Freiburg – Panathinaikos",
-   "pilka: AFC Bournemouth – Viktoria Plzeň"
+   "pilka: AFC Bournemouth – Viktoria Plzeň",
+   "walki: Sam Gilley – Brad Pauls"
   ],
   "rynki_nazwy": {
    "pilka": {
@@ -1299,8 +1291,8 @@
      "+ 0.5"
     ],
     "Mecz: Cruz Azul - liczba Żółtych Kartek (Nie liczy się: druga ŻK dla zawodnika, ŻK dla ławki, po meczu, dla sztabu) (OPTA)": [
-     "Mniej niż 1.5",
-     "Więcej niż 1.5"
+     "Więcej niż 2.5",
+     "Mniej niż 2.5"
     ],
     "Cruz Azul liczba czerwonych kartek (Nie liczy się: CK dla ławki, po meczu, dla sztabu)": [
      "+ 0.5"
@@ -1332,13 +1324,13 @@
      "Mniej niż 3",
      "Więcej niż 3"
     ],
-    "Mecz: Cruz Azul - strzeli gola w obu połowach": [
-     "Tak",
-     "Nie"
-    ],
     "Mecz: Cruz Azul - liczba rzutów rożnych": [
      "Mniej niż 3.5",
      "Więcej niż 3.5"
+    ],
+    "Mecz: Cruz Azul - strzeli gola w obu połowach": [
+     "Tak",
+     "Nie"
     ],
     "Mecz: Guadalajara Chivas - liczba rzutów rożnych": [
      "Mniej niż 6.5",
@@ -1530,33 +1522,33 @@
    "bledy": [],
    "meczow_sts": 1456,
    "sporty": {
-    "1": 1163,
-    "3": 167,
+    "1": 1161,
+    "3": 169,
     "166": 64,
     "19": 62
    },
    "niedopasowane": [
-    "walki: Sam Gilley – Brad Pauls",
     "pilka: Freiburg – Panathinaikos",
-    "pilka: AFC Bournemouth – Viktoria Plzeň"
+    "pilka: AFC Bournemouth – Viktoria Plzeň",
+    "walki: Sam Gilley – Brad Pauls"
    ],
-   "szczegoly_ramek": 5,
+   "szczegoly_ramek": 4,
    "szczegoly_odpowiedzi": "4 z 4",
    "szczegoly_tematy": {
-    "f_f3930574_pl": 1,
+    "f_f3891778_pl": 1,
     "f_f3936421_pl": 1,
-    "f_f3891778_pl": 2,
+    "f_f3930574_pl": 1,
     "f_f3936423_pl": 1
    },
    "szczegoly_meczow": {
     "Cruz Azul - CD Guadalajara": {
      "1m77575742": 97
     },
-    "Davis Kelvin - Gonzalez Arnold": {
-     "16m70454": 4
-    },
     "Tshikeva Jeamie - Huni Justis": {
      "1m77276580": 6
+    },
+    "Davis Kelvin - Gonzalez Arnold": {
+     "16m70454": 4
     },
     "Diaz-Velez Christopher - Chaves Alan Abel": {
      "16m70456": 4
@@ -1806,26 +1798,6 @@
       "1. połowa / wynik końcowy | 141:X / 1=5"
      ]
     },
-    "Davis Kelvin - Gonzalez Arnold": {
-     "25 Liczba rund": [
-      "Liczba rund | 12:+8.5=1.22",
-      "Liczba rund | 13:-8.5=3.75"
-     ],
-     "259 Zwycięzca walki": [
-      "Zwycięzca walki | 4:1=1.22",
-      "Zwycięzca walki | 5:2=3.9"
-     ],
-     "1068 Metoda zwycięstwa": [
-      "Metoda zwycięstwa | 1734:1. zawodnik - KO/TKO/DSQ lub poddanie=4",
-      "Metoda zwycięstwa | 1735:1. zawodnik - na punkty=1.65",
-      "Metoda zwycięstwa | 1736:X=18",
-      "Metoda zwycięstwa | 1737:2. zawodnik - KO/TKO/DSQ lub poddanie=11"
-     ],
-     "1070 Walka potrwa pełen dystans": [
-      "Walka potrwa pełen dystans | 26:tak=1.3",
-      "Walka potrwa pełen dystans | 27:nie=3.2"
-     ]
-    },
     "Tshikeva Jeamie - Huni Justis": {
      "25 Liczba rund": [
       "Liczba rund | 12:+10.5=1.92",
@@ -1857,6 +1829,26 @@
       "Zwycięzca walki - rundy | 1741:1. zawodnik - rundy 7-9=81",
       "Zwycięzca walki - rundy | 1742:1. zawodnik - rundy 10-12=81"
      ]
+    },
+    "Davis Kelvin - Gonzalez Arnold": {
+     "25 Liczba rund": [
+      "Liczba rund | 12:+8.5=1.22",
+      "Liczba rund | 13:-8.5=3.75"
+     ],
+     "259 Zwycięzca walki": [
+      "Zwycięzca walki | 4:1=1.22",
+      "Zwycięzca walki | 5:2=3.9"
+     ],
+     "1068 Metoda zwycięstwa": [
+      "Metoda zwycięstwa | 1734:1. zawodnik - KO/TKO/DSQ lub poddanie=4",
+      "Metoda zwycięstwa | 1735:1. zawodnik - na punkty=1.65",
+      "Metoda zwycięstwa | 1736:X=18",
+      "Metoda zwycięstwa | 1737:2. zawodnik - KO/TKO/DSQ lub poddanie=11"
+     ],
+     "1070 Walka potrwa pełen dystans": [
+      "Walka potrwa pełen dystans | 26:tak=1.3",
+      "Walka potrwa pełen dystans | 27:nie=3.2"
+     ]
     }
    },
    "z_wieloma_rynkami": 1
@@ -1869,10 +1861,10 @@
    "bledy": [],
    "niedopasowane": [
     "walki: Kelvin Davis – Arnold Gonzalez (2026-12-10 23:05)",
-    "walki: Sam Gilley – Brad Pauls (2026-12-10 23:30)",
     "walki: Christopher Diaz-Velez – Alan Abel Chaves (2026-12-11 04:00)",
     "pilka: Freiburg – Panathinaikos (2026-12-10 18:45)",
-    "pilka: AFC Bournemouth – Viktoria Plzeň (2026-12-10 21:00)"
+    "pilka: AFC Bournemouth – Viktoria Plzeň (2026-12-10 21:00)",
+    "walki: Sam Gilley – Brad Pauls (2026-12-10 23:30)"
    ],
    "stron": 9,
    "dopasowane": 2,
@@ -1908,6 +1900,6 @@
    "z_kursami": 2
   }
  },
- "lista": "9abab2bdebc3",
- "sekund": 58
+ "lista": "8f274428a33f",
+ "sekund": 65
 }
