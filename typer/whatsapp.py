@@ -71,7 +71,7 @@ def wiadomosc_rano(dzien, kupon, najp, wyzsze, niesp):
         L.append(f"*Kupon dnia* – kurs {_k(kupon['kurs'])}, szansa {_p(kupon['szansa'])} ({kupon.get('buk') or ''})")
         L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])}" for y in kupon['typy']]
         L.append("")
-    for nazwa, lista, n in (('Okazje – bukmacher płaci więcej niż reszta rynku', niesp, 6), ('Wyższe kursy', wyzsze, 6), ('Najpewniejsze', najp, 8)):
+    for nazwa, lista, n in (('Okazje – kurs prawie bez marży', niesp, 6), ('Wyższe kursy', wyzsze, 6), ('Najpewniejsze', najp, 8)):
         if not lista: continue
         L.append(f"*{nazwa}*")
         L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])} ({y.get('buk') or ''}) – {_p(y['szansa'])}"

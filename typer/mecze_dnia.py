@@ -529,7 +529,20 @@ def main():
 BUK_N = {'superbet': 'Superbet', 'fortuna': 'Fortuna', 'sts': 'STS', 'betclic': 'Betclic'}
 
 
+# wersja 121 (właściciel 18.12: „gram i będę grał w Betclic”): typ ma mieć kurs BETCLIC. Betclic sam płaci 12% podatku od stawki
+# (u pozostałych firm bez promocji stawka × 0,88), więc jego kurs 7% poniżej uczciwego i tak jest lepszy niż 3% poniżej gdzie indziej.
+BUK_GRACZA = 'betclic'
+MARZA_GRACZA = 0.93
+_JEST_KURS_GRACZA = [False]
+
+
+def _marza_max(): return MARZA_GRACZA if (BUK_GRACZA and _JEST_KURS_GRACZA[0]) else MARZA_MAX
+
+
 def _najlepsza_cena(r, k):
+    if BUK_GRACZA and _JEST_KURS_GRACZA[0]:
+        v = ((r.get('ceny') or {}).get(BUK_GRACZA) or {}).get(k)
+        return (v, BUK_N.get(BUK_GRACZA, BUK_GRACZA)) if v else None
     best = None
     for buk, kk in (r.get('ceny') or {}).items():
         v = kk.get(k)
@@ -632,7 +645,7 @@ def _pewny(r):
         if p is None: continue
         nc = _najlepsza_cena(r, k)
         kurs, buk = nc if nc else (round(1 / (pm or p), 2), None)
-        if kurs < 1.25 or (nc and kurs < MARZA_MAX / (pm or p)): continue
+        if kurs < 1.25 or (nc and kurs < _marza_max() / (pm or p)): continue
         if best is None or p > best['szansa']: best = _typ_dict(r, k, p, pm, kurs, buk)
     return _domknij(r, best)
 
@@ -651,7 +664,7 @@ def _wyzszy(r):
         nc = _najlepsza_cena(r, k)
         if not nc: continue
         kurs, buk = nc
-        if kurs < WYZSZE_KURS_MIN or kurs < MARZA_MAX / (pm or p) or p < WYZSZE_P_MIN: continue
+        if kurs < WYZSZE_KURS_MIN or kurs < _marza_max() / (pm or p) or p < WYZSZE_P_MIN: continue
         if best is None or p > best['szansa']: best = _typ_dict(r, k, p, pm, kurs, buk)
     return _domknij(r, best)
 
@@ -686,6 +699,27 @@ def _okazja(r):
     bez LV BET (najczęściej spóźniony, nie zbieramy go) 144 sytuacje, +9%. Szansa = średnia pozostałych firm."""
     rn = r.get('rynek') or {}; ceny = r.get('ceny') or {}
     if not all(rn.get(x) for x in ('1', 'X', '2')): return None
+    if BUK_GRACZA and _JEST_KURS_GRACZA[0]:
+        # wersja 121: OKAZJA W BETCLIC – Betclic płaci min. 97% uczciwego kursu (zwykle ok. 91%). Historia OddsPortal (13,4 tys. meczów
+        # z kursem Betclic, typy 1/2, kurs 1,3–3,2): zwykły typ −4…−9%; przy ≥97% uczciwego 552 typy, weszło 50%, +5% (sezony +2 / +6 / +6%).
+        kk = ceny.get(BUK_GRACZA) or {}; best = None
+        for k in ('1', '2'):
+            kurs = kk.get(k)
+            if not kurs or not (1.6 <= kurs <= OKAZJA_KURS[1]): continue
+            ps = [rn[k]]
+            for b2, k2 in ceny.items():
+                if b2 == BUK_GRACZA: continue
+                bm = _bez_marzy({x: k2.get(x) for x in ('1', 'X', '2')})
+                if bm: ps.append(bm[k])
+            if len(ps) < 2: continue
+            p = sum(ps) / len(ps); w = kurs * p
+            if w < 0.97 or w > 1.20 or kurs * min(ps) < 0.94: continue
+            if best is None or w > best[0]: best = (w, k, p, kurs)
+        if not best: return None
+        w, k, p, kurs = best
+        t = _typ_dict(r, k, p, rn[k], kurs, BUK_N.get(BUK_GRACZA))
+        t.update(min_kurs=round(0.96 / p, 2), rodzaj='okazja', przewaga=round(w - 1, 3))
+        return _domknij(r, t)
     best = None
     for k in ('1', '2'):
         for buk, kk in ceny.items():
@@ -740,6 +774,8 @@ def _karta(r):
 
 def eksport(rek, dni):
     teraz = _warszawa()
+    _JEST_KURS_GRACZA[0] = bool(BUK_GRACZA) and sum(1 for d in dni[1:] for r in rek[d].values() if not r.get('start') and (r.get('ceny') or {}).get(BUK_GRACZA)) >= 5
+    STAN['kursy_gracza'] = sum(1 for d in dni[1:] for r in rek[d].values() if not r.get('start') and (r.get('ceny') or {}).get(BUK_GRACZA))
     karty = [_karta(r) for d in dni[1:] for r in rek[d].values()
              if not r.get('anul') and pd.Timestamp(r['t']).tz_convert('Europe/Warsaw').strftime('%Y-%m-%d') in dni[1:]]
     karty = list({x['mid']: x for x in karty}.values())
@@ -936,7 +972,29 @@ def eksport(rek, dni):
         wyn_w['typow'] += 1; wyn_w['weszlo'] += int(y['trafiony']); wyn_w['zl'] += 10 * (y['kurs'] - 1) if y['trafiony'] else -10
         wyn_w['lista'].append(dict(dzien=y['data'], mecz=f"{y['h']} – {y['a']}", typ=y['opis'], kurs=y['kurs'], wynik=y.get('wynik'), ok=y['trafiony'], szansa=y['szansa']))
     wyn_w['zl'] = round(wyn_w['zl'], 2); wyn_w['lista'] = sorted(wyn_w['lista'], key=lambda y: y['dzien'], reverse=True)[:60]
-    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn, najpewniejsze=najp, wyzsze=wyzsze, wyniki_wyzsze=wyn_w, niespodzianki=niesp, wyniki_niesp=wyn_n, kupon_dnia=kupon, wyniki_dni=wyniki_dni[:14],
+    # wersja 121: KANDYDACI – mecze, dla których serwer ma przeczytać kurs Betclic (maks. 45): typy już pokazane i czekające,
+    # potem mecze z najwyższą szansą „pewnego” typu, typu z wyższym kursem i możliwej okazji (start w ciągu 20 h)
+    kand, wid = [], set()
+    def _kand(mid):
+        r = rmap.get(mid)
+        if not r or mid in wid or r.get('start') or r.get('koniec') or r.get('anul') or len(kand) >= 45: return
+        t = pd.Timestamp(r['t'])
+        if t <= teraz_u + pd.Timedelta(minutes=5) or t > teraz_u + pd.Timedelta(hours=20): return
+        tw = t.tz_convert('Europe/Warsaw'); wid.add(mid)
+        kand.append(dict(mid=mid, h=r['h'], a=r['a'], liga=r.get('liga'), data=tw.strftime('%Y-%m-%d'), godz=tw.strftime('%H:%M')))
+    for klucz in ('najp', 'wyzsze', 'niesp'):
+        for mid in list(Z[klucz]) + list((Z.get('czeka') or {}).get(klucz) or {}): _kand(mid)
+    def _naj(r, opcje, lo, hi):
+        v = [rynek_typu(r.get('rynek') or {}, k) for k in opcje]
+        v = [x for x in v if x and lo <= x <= hi]
+        return max(v) if v else 0
+    wsz = [r for r in rmap.values() if r.get('rynek')]
+    for opcje, lo, hi, ile in ((OPCJE_PEWNE, 0.60, 0.745, 18), (('1', '2', '12', 'Over 2.5', 'Under 2.5'), 0.45, 0.535, 12), (('1', '2'), 0.30, 0.60, 15)):
+        n0 = len(kand)
+        for r in sorted(wsz, key=lambda r: -_naj(r, opcje, lo, hi)):
+            if len(kand) - n0 >= ile or not _naj(r, opcje, lo, hi): break
+            _kand(r['mid'])
+    out = dict(czas=teraz.strftime('%Y-%m-%d %H:%M'), mecze=karty, wyniki=wyn, najpewniejsze=najp, wyzsze=wyzsze, wyniki_wyzsze=wyn_w, niespodzianki=niesp, wyniki_niesp=wyn_n, kupon_dnia=kupon, kandydaci=kand, bukmacher=BUK_N.get(BUK_GRACZA) if _JEST_KURS_GRACZA[0] else None, wyniki_dni=wyniki_dni[:14],
                stan=dict(STAN, ai_model=AI.STAN.get('model'), przegladarka_s=round(A._PW.get('czas', 0)), meczow=len(karty),
                          z_analiza=sum(1 for x in karty if x['typ'])))
     with open(os.path.join(OUT, 'mecze_dnia.json'), 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, default=str)

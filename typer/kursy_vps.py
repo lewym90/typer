@@ -660,6 +660,13 @@ BC_ALIASY = {'brasileirao': 'brazylia serie a', 'brazil': 'brazylia', 'argentina
              'colombia': 'kolumbia', 'chile': 'chile', 'sweden': 'szwecja', 'norway': 'norwegia', 'denmark': 'dania', 'austria': 'austria',
              'switzerland': 'szwajcaria', 'greece': 'grecja', 'czech': 'czechy', 'saudi': 'arabia saudyjska', 'australia': 'australia',
              'ireland': 'irlandia', 'finland': 'finlandia', 'russia': 'rosja', 'ukraine': 'ukraina', 'croatia': 'chorwacja', 'romania': 'rumunia',
+             'english': 'anglia', 'efl': 'anglia', 'national league': 'anglia', 'italian': 'wlochy', 'serie a': 'wlochy serie a', 'laliga': 'hiszpania laliga',
+             'copa del rey': 'hiszpania puchar', 'ligue 1': 'francja ligue 1', 'ligue 2': 'francja ligue 2', 'coupe de france': 'francja puchar', 'spfl': 'szkocja',
+             'scottish': 'szkocja', 'turkish': 'turcja', 'greek': 'grecja', 'belgian': 'belgia', 'japanese': 'japonia', 'dutch': 'holandia',
+             'keuken kampioen divisie': 'holandia eerste divisie', 'liga portugal': 'portugalia', 'a-league': 'australia', 'south african': 'rpa',
+             'indian': 'indie', 'argentine': 'argentyna', 'mexican': 'meksyk', 'liga mx': 'meksyk', 'austrian': 'austria', 'swiss': 'szwajcaria',
+             'danish': 'dania', 'german': 'niemcy', 'dfb pokal': 'niemcy puchar', 'coppa italia': 'wlochy puchar', 'fa cup': 'anglia puchar',
+             'champions league': 'liga mistrzow', 'europa league': 'liga europy', 'conference league': 'liga konferencji',
              'south korea': 'korea poludniowa', 'uruguay': 'urugwaj', 'peru': 'peru', 'paraguay': 'paragwaj', 'ecuador': 'ekwador'}
 
 def _bc_aliasy(t):
@@ -703,6 +710,11 @@ def betclic_kursy(s, KP, nasze):
             for m in ((d.get(sp) or {}).get('mecze') or []):
                 if m.get('event_id'): info[m['event_id']] = ([m.get('turniej'), m.get('turniej_oryg'), m.get('gala'), m.get('sport_key')],
                                                              m.get('turniej_oryg') or m.get('turniej') or m.get('gala') or m.get('sport_key'))
+    except Exception: pass
+    try:        # wersja 121: rozgrywki meczów z ekranu Dziś i kandydatów (nazwy z ESPN, np. „English Premier League”)
+        d = json.load(open(os.path.join(KATALOG, 'mecze_dnia.json')))
+        for m in (d.get('kandydaci') or []) + (d.get('najpewniejsze') or []) + (d.get('wyzsze') or []) + (d.get('niespodzianki') or []) + ((d.get('kupon_dnia') or {}).get('typy') or []):
+            if m.get('mid') and m.get('liga'): info['md_' + str(m['mid'])] = ([m.get('liga')], m.get('liga'))
     except Exception: pass
     try: pamiec = json.load(open(BC_LIGI_PLIK))
     except Exception: pamiec = {}
@@ -943,7 +955,11 @@ def czytnik(KP=None):
     try: ksw = scal_ksw(ksw_f, diag_sts.pop('ksw', []) if isinstance(diag_sts, dict) else [])
     except Exception as e: diag['bledy'].append(f'KSW: {e}'[:160]); ksw = []
     diag['ksw'] = dict(fortuna=len(ksw_f), razem=len(ksw))
-    try: bc, diag_bc = betclic_kursy(s, KP, KP.nasze_mecze(z_listy=True))
+    nasze_bc = KP.nasze_mecze(z_listy=True)
+    try:        # wersja 121: dodatkowo kandydaci na typy dnia – tylko Betclic (lekkie zapytania)
+        juz = {x[1] for x in nasze_bc}; nasze_bc = nasze_bc + [x for x in KP.kandydaci_gracza() if x[1] not in juz]
+    except Exception as e: diag['bledy'].append(f'kandydaci: {e}'[:120])
+    try: bc, diag_bc = betclic_kursy(s, KP, nasze_bc)
     except Exception as e: bc, diag_bc = {}, dict(bledy=[f'{type(e).__name__}: {e}'[:200]])
     for eid, v in bc.items(): wynik.setdefault(eid, {})['betclic'] = v
     diag['betclic'] = diag_bc

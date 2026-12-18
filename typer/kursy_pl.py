@@ -271,6 +271,18 @@ def _zapisz_przyklad(event, odds):
     DIAG['rynki_przyklad'][str(event.get('matchName'))[:60]] = rynki
 
 # ---------------------------------------------------------------- nasze mecze
+def kandydaci_gracza():
+    """Wersja 121: mecze-kandydaci z mecze_dnia.json (lista „kandydaci”) – serwer czyta dla nich TYLKO kursy Betclic
+    (zwykłe zapytania, bez przeglądarki), bo właściciel gra w Betclic i typ ma mieć kurs Betclic."""
+    wyn = []
+    try:
+        d = json.load(open(os.path.join(OUT, 'mecze_dnia.json')))
+        for m in (d.get('kandydaci') or [])[:45]:
+            if m.get('mid') and m.get('h'): wyn.append(('pilka', 'md_' + str(m['mid']), m['h'], m['a'], f"{m['data']} {m['godz']}", 0))
+    except Exception: pass
+    return wyn
+
+
 def nasze_mecze(z_listy=False):
     """[(sport, event_id, h, a, start, bo)] z dzis.json (piłka) i inne.json (tenis, walki);
     z_listy=True (serwer) – także z lista_vps.json (lista wysłana na serwer w trakcie liczenia, zanim dzis/inne trafią do repozytorium)."""

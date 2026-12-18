@@ -446,7 +446,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 120;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 121;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1929,7 +1929,7 @@ function widokDzis(){
 function widokNiespNowe(){
   const D = S.md || {}, N = D.niespodzianki || [], W = D.wyniki_niesp || {};
   /* wersja 120: OKAZJE – jeden polski bukmacher płaci min. 4% więcej niż reszta rynku (kurs 1,7–3,3, bez remisów) */
-  let h = `<div class="tyt">Okazje</div><p class="lead">Jeden bukmacher płaci tu wyraźnie więcej niż reszta rynku. Graj tylko po kursie „graj od” lub wyższym.</p>`;
+  let h = `<div class="tyt">Okazje</div><p class="lead">${D.bukmacher ? esc(D.bukmacher) + ' płaci tu prawie pełny uczciwy kurs (zwykle obcina ok. 9%).' : 'Jeden bukmacher płaci tu wyraźnie więcej niż reszta rynku.'} Graj tylko po kursie „graj od” lub wyższym.</p>`;
   h += N.length ? `<div class="pan">` + N.map(x => rzadTypu(x, x, true)).join('') + `</div>` : `<div class="empty">Dziś na razie brak okazji. Trafiają się rzadko – zwykle od zera do kilku dziennie.</div>`;
   if(W.typow) h += `<div class="pan" data-go="wyniki" style="cursor:pointer"><div class="row3" style="border:0"><span>Dotąd: weszło ${W.weszlo} z ${W.typow}</span><span class="r"><b class="${W.zl >= 0 ? 'pos' : 'neg'}">${W.zl >= 0 ? '+' : ''}${num(W.zl, 0)} zł</b> ›</span></div></div>`;
   return h;
