@@ -774,6 +774,9 @@ def betclic_kursy(s, KP, nasze):
                 if sp == 'walki' and re.search(r'\bufc\b|\bksw\b|\bpfl\b|walki', nz, re.I) and not re.search(r'specjaln', nz, re.I): sc = max(sc, 0.55)
                 if sc >= 0.5: oceny.append((sc, kod, i, nz))
         oceny.sort(key=lambda x: -x[0])
+        if eid.startswith('md_') and len(diag.setdefault('ligi_proby', {})) < 40 and opis not in diag['ligi_proby']:     # wersja 121: podgląd doboru ligi
+            wsz = sorted(((round(_bc_liga_wynik(nazwy, nz, KP), 2), nz) for kod in BC_SPORT_NASZ.get(sp, ()) for i, nz in ligi_menu.get(kod, [])), reverse=True)
+            diag['ligi_proby'][opis] = [f'{nz} {sc}' for sc, nz in wsz[:6] if sc > 0]
         for sc, kod, i, nz in (kand + oceny)[:4]:
             strona(f'{url_sportu.get(kod)}/{_slug(nz)}-c{i}')
             b = znajdz(sp, h, a, start)
@@ -996,6 +999,9 @@ def tryb_cron():
     except Exception: lista = None
     minut = (time.time() - stan.get('czas', 0)) / 60
     zmiana = podpis != stan.get('podpis') or lista != stan.get('lista')
+    try: kand_id = sorted(x[1] for x in KP.kandydaci_gracza())      # wersja 121: nowi kandydaci na typy → odczyt (kursy Betclic)
+    except Exception: kand_id = []
+    if set(kand_id) - set(stan.get('kand') or []) and minut >= 12: zmiana = True
     przed = minut >= 40 and _mecz_wkrotce(nasze, teraz)    # wersja 33: kurs „zamknięcia” do dziennika (CLV) i do alarmu przed meczem
     dzis = teraz.strftime('%Y-%m-%d')
     analityk = stan.get('analityk') != dzis and 9 <= teraz.hour < 22
@@ -1008,7 +1014,7 @@ def tryb_cron():
         return
     print(teraz.strftime('%Y-%m-%d %H:%M'), 'cron:', 'nowa lista meczów' if zmiana else ('mecz za chwilę – kursy przed startem' if przed else f'{round(minut)} min od ostatniego odczytu'))
     if czytnik(KP):
-        stan.update(podpis=podpis, lista=lista, czas=time.time())
+        stan.update(podpis=podpis, lista=lista, czas=time.time(), kand=kand_id)
         json.dump(stan, open(STAN_CRON, 'w'))
     if stan.get('bc_strumien') != dzis and 9 <= teraz.hour < 22:      # raz dziennie: format zakładek Betclic (Wynik & gole…)
         stan['bc_strumien'] = dzis; json.dump(stan, open(STAN_CRON, 'w'))
