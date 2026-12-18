@@ -71,10 +71,11 @@ def wiadomosc_rano(dzien, kupon, najp, wyzsze, niesp):
         L.append(f"*Kupon dnia* – kurs {_k(kupon['kurs'])}, szansa {_p(kupon['szansa'])} ({kupon.get('buk') or ''})")
         L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])}" for y in kupon['typy']]
         L.append("")
-    for nazwa, lista, n in (('Najpewniejsze', najp, 8), ('Wyższe kursy', wyzsze, 5), ('Niespodzianki', niesp, 4)):
+    for nazwa, lista, n in (('Okazje – bukmacher płaci więcej niż reszta rynku', niesp, 6), ('Wyższe kursy', wyzsze, 6), ('Najpewniejsze', najp, 8)):
         if not lista: continue
         L.append(f"*{nazwa}*")
-        L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])} – {_p(y['szansa'])}" for y in lista[:n]]
+        L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])} ({y.get('buk') or ''}) – {_p(y['szansa'])}"
+              + (f", graj od {_k(y['min_kurs'])}" if y.get('rodzaj') == 'okazja' and y.get('min_kurs') else '') for y in lista[:n]]
         L.append("")
     return '\n'.join(L).strip()
 
@@ -82,7 +83,7 @@ def wiadomosc_rano(dzien, kupon, najp, wyzsze, niesp):
 def wiadomosc_wieczor(dzien, najp, wyzsze, niesp):
     L = [f"*TYPER – wyniki {dzien[8:10]}.{dzien[5:7]}*"]
     razem = 0.0
-    for nazwa, lista in (('Najpewniejsze', najp), ('Wyższe kursy', wyzsze), ('Niespodzianki', niesp)):
+    for nazwa, lista in (('Najpewniejsze', najp), ('Wyższe kursy', wyzsze), ('Okazje', niesp)):
         r = [y for y in lista if y.get('trafiony') is not None]
         if not r: continue
         w = sum(1 for y in r if y['trafiony']); zl = sum(10 * (y['kurs'] - 1) if y['trafiony'] else -10 for y in r); razem += zl
