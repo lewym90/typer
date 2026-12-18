@@ -774,9 +774,11 @@ def betclic_kursy(s, KP, nasze):
                 if sp == 'walki' and re.search(r'\bufc\b|\bksw\b|\bpfl\b|walki', nz, re.I) and not re.search(r'specjaln', nz, re.I): sc = max(sc, 0.55)
                 if sc >= 0.5: oceny.append((sc, kod, i, nz))
         oceny.sort(key=lambda x: -x[0])
-        if eid.startswith('md_') and len(diag.setdefault('ligi_proby', {})) < 40 and opis not in diag['ligi_proby']:     # wersja 121: podgląd doboru ligi
-            wsz = sorted(((round(_bc_liga_wynik(nazwy, nz, KP), 2), nz) for kod in BC_SPORT_NASZ.get(sp, ()) for i, nz in ligi_menu.get(kod, [])), reverse=True)
-            diag['ligi_proby'][opis] = [f'{nz} {sc}' for sc, nz in wsz[:6] if sc > 0]
+        try:                                                 # wersja 121: podgląd doboru ligi (do poprawiania nazw)
+            if str(eid).startswith('md_') and len(diag.setdefault('ligi_proby', {})) < 40 and str(opis) not in diag['ligi_proby']:
+                wsz = sorted(((round(_bc_liga_wynik(nazwy, nz, KP), 2), nz) for kod in BC_SPORT_NASZ.get(sp, ()) for i, nz in ligi_menu.get(kod, [])), reverse=True)
+                diag['ligi_proby'][str(opis)] = [f'{nz} {sc}' for sc, nz in wsz[:6] if sc > 0]
+        except Exception: pass
         for sc, kod, i, nz in (kand + oceny)[:4]:
             strona(f'{url_sportu.get(kod)}/{_slug(nz)}-c{i}')
             b = znajdz(sp, h, a, start)
