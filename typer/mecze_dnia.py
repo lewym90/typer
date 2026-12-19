@@ -472,7 +472,7 @@ def main():
                 if k: ceny['superbet'] = dict(ceny.get('superbet') or {}, **{x: k[x] for x in ('1', 'X', '2')})   # świeży Superbet
                 try:    # wersja 102: Fortuna/STS/Betclic z serwera dla typów z ekranu Dziś (kursy_vps.json, klucz md_<mid>)
                     for buk, v in ((KURSY_VPS.get('md_' + str(m['mid'])) or {}).items()):
-                        if buk == BUK_GRACZA and isinstance(v, dict) and v.get('t') and time.time() - v['t'] > KURS_GRACZA_WIEK * 60: continue   # wersja 122: stary kurs = brak kursu
+                        if buk == 'betclic' and isinstance(v, dict) and v.get('t') and time.time() - v['t'] > KURS_GRACZA_WIEK * 60: continue   # wersja 122: stary kurs = brak kursu
                         if isinstance(v, dict) and v.get('kursy'):
                             kk_ = {x: y for x, y in v['kursy'].items() if x in KLUCZE_PL and isinstance(y, (int, float)) and y > 1.01}
                             if kk_: ceny[buk] = dict(ceny.get(buk) or {}, **kk_)
@@ -547,7 +547,8 @@ BUK_N = {'superbet': 'Superbet', 'fortuna': 'Fortuna', 'sts': 'STS', 'betclic': 
 
 # wersja 121 (właściciel 18.12: „gram i będę grał w Betclic”): typ ma mieć kurs BETCLIC. Betclic sam płaci 12% podatku od stawki
 # (u pozostałych firm bez promocji stawka × 0,88), więc jego kurs 7% poniżej uczciwego i tak jest lepszy niż 3% poniżej gdzie indziej.
-BUK_GRACZA = 'betclic'
+BUK_GRACZA = None      # wersja 123 (właściciel 19.12: „bez znaczenia, gdzie postawię – mam mieć typy, które wejdą”): typ NIE jest wiązany z jednym bukmacherem;
+                       # kurs = najlepszy z polskich firm (Superbet, Fortuna, STS, Betclic), pokazywany tylko informacyjnie. Ustawienie 'betclic' przywraca tryb z wersji 121/122.
 MARZA_GRACZA = 0.93
 _JEST_KURS_GRACZA = [False]
 KURS_GRACZA_WIEK = 50          # wersja 122: kurs Betclic starszy niż tyle minut nie liczy się wcale
@@ -598,7 +599,7 @@ def _boisko_przeczy(r, k):
 
 # wersja 120: historia 13,7 tys. meczów z kursami 7 polskich firm (OddsPortal): przy NAJLEPSZYM polskim kursie typy do 2,0
 # wychodzą na zero (−1%…+2%), 2,0–3,2 tracą 3%; przy typowym kursie 3–7%. Dlatego typ tylko, gdy kurs jest najwyżej 3% poniżej uczciwego.
-MARZA_MAX = 0.97
+MARZA_MAX = 0.94      # wersja 123: z powrotem 0,94 (jak 6–14.12: Najpewniejsze 81%, Wyższe 58%). Przy 0,97 wygrywał zakład, za który ktoś dobrze płaci, a nie ten z największą szansą
 OPCJE_PEWNE = ('1', '2', '1X', 'X2', '12', 'Over 1.5', 'Under 3.5', 'Over 2.5', 'Under 2.5', 'BTTS Tak', 'BTTS Nie')
 
 
