@@ -80,9 +80,15 @@ def wiadomosc_rano(dzien, kupon, najp, wyzsze, niesp):
     return '\n'.join(L).strip()
 
 
-def wiadomosc_wieczor(dzien, najp, wyzsze, niesp):
+def wiadomosc_wieczor(dzien, najp, wyzsze, niesp, kupon=None):
     L = [f"*TYPER – wyniki {dzien[8:10]}.{dzien[5:7]}*"]
     razem = 0.0
+    try:      # wersja 122: wynik Kuponu dnia
+        if kupon and kupon.get('typy'):
+            st = [y.get('trafiony') for y in kupon['typy']]; kurs = f"{kupon['kurs']:.2f}".replace('.', ',')
+            if kupon.get('wszedl') is True: L.append(f"Kupon dnia @ {kurs}: WSZEDŁ ✅")
+            elif kupon.get('wszedl') is False: L.append(f"Kupon dnia @ {kurs}: nie wszedł ({sum(1 for x in st if x)} z {len(st)} typów)")
+    except Exception: pass
     for nazwa, lista in (('Najpewniejsze', najp), ('Wyższe kursy', wyzsze), ('Okazje', niesp)):
         r = [y for y in lista if y.get('trafiony') is not None]
         if not r: continue

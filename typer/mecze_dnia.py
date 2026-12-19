@@ -934,6 +934,17 @@ def eksport(rek, dni):
             k = kart.get(mid)
             if k and k.get('koniec') and y.get('trafiony') is None:
                 y['trafiony'] = trafiony(y['typ'], k.get('wynik')); y['wynik'] = k.get('wynik')
+    # wersja 122: rozliczenie Kuponu dnia (każdy typ osobno + cały kupon: wszedł / nie wszedł)
+    rek_wsz = {r['mid']: r for d in dni for r in rek[d].values()}
+    for kp in Z['kupon'].values():
+        try:
+            for y in kp.get('typy') or []:
+                r = rek_wsz.get(y['mid'])
+                if r and r.get('koniec') and y.get('trafiony') is None:
+                    y['trafiony'] = trafiony(y['typ'], r.get('wynik')); y['wynik'] = r.get('wynik')
+            st_ = [y.get('trafiony') for y in kp.get('typy') or []]
+            kp['wszedl'] = False if any(x is False for x in st_) else (True if st_ and all(x is True for x in st_) else None)
+        except Exception as e: _blad(f'kupon: {e}')
     dzis_w = teraz.strftime('%Y-%m-%d')
     # wersja 120: KUPON DNIA pod wyższy kurs – 3 typy (2, gdy brak trzech) u JEDNEGO bukmachera, każdy z innego meczu, kurs łączny 5–12.
     # Z historii: typy do ok. 2,2 kosztują najmniej marży, remisy −8,5%, kursy 4–8 −17…−20% na każdym typie. Wybór: najmniej marży
@@ -973,7 +984,7 @@ def eksport(rek, dni):
             if teraz.hour >= 8 and wa.get('rano') != dzis_w and (ile_ >= 4 or (ile_ >= 1 and (teraz.hour, teraz.minute) >= (9, 30))):
                 if WA.wyslij(WA.wiadomosc_rano(dzis_w, kup_ok, dz_ok('najp'), dz_ok('wyzsze'), dz_ok('niesp'))): wa['rano'] = dzis_w
             if teraz.hour >= 23 and wa.get('wieczor') != dzis_w:
-                t_ = WA.wiadomosc_wieczor(dzis_w, dz('najp'), dz('wyzsze'), dz('niesp'))
+                t_ = WA.wiadomosc_wieczor(dzis_w, dz('najp'), dz('wyzsze'), dz('niesp'), Z['kupon'].get(dzis_w))
                 if t_ and WA.wyslij(t_): wa['wieczor'] = dzis_w
     except Exception as e: _blad(f'whatsapp: {e}')
     json.dump(Z, open(plik_z, 'w'), ensure_ascii=False, default=str)

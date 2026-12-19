@@ -1913,8 +1913,8 @@ function mdDni(){ const M = (S.md || {}).mecze || []; return [...new Set(M.map(x
 function widokDzis(){
   const D = S.md || {}, K = D.kupon_dnia, N = D.najpewniejsze || [];
   let h = '';
-  if(K) h += `<section class="kd"><div class="kd-h"><span>Kupon dnia</span><b>${num(K.kurs)}</b></div>` +
-    K.typy.map(x => `<div class="kd-r"><div><small>${esc(x.godz)} · ${esc(x.h)} – ${esc(x.a)}</small><b>${esc(x.opis)}</b></div><em>${num(x.kurs)}</em></div>`).join('') +
+  if(K) h += `<section class="kd"><div class="kd-h"><span>Kupon dnia${K.wszedl === true ? ' – wszedł ✓' : K.wszedl === false ? ' – nie wszedł' : ''}</span><b>${num(K.kurs)}</b></div>` +
+    K.typy.map(x => `<div class="kd-r"><div><small>${esc(x.godz)} · ${esc(x.h)} – ${esc(x.a)}${x.wynik ? ' · ' + esc(x.wynik) : ''}</small><b>${x.trafiony === true ? '✓ ' : x.trafiony === false ? '✗ ' : ''}${esc(x.opis)}</b></div><em>${num(x.kurs)}</em></div>`).join('') +
     `<div class="kd-s">${esc(K.buk)} · ${K.typy.length} mecze na jednym kuponie · szansa ${pct(K.szansa)} · ${kupBtn({event_id: 'kd_' + K.typy.map(x => x.mid).join('_'), mecz: K.typy.map(x => x.h + ' – ' + x.a).join(' + '), zaklad: 'Kupon dnia', szansa: K.szansa, kurs: K.kurs})}</div></section>`;
   /* wersja 107: WYŻSZE KURSY – zakłady za min. 1,75 z realną szansą (≥45%, rynek + analiza meczu); bez „źle wycenionych” i bez łączonych */
   const WY = D.wyzsze || [];
