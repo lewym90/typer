@@ -86,6 +86,9 @@ ZRODLO = 'espn'
 _ESPN = {}
 
 
+BEZ_DOGRYWKI = r'Coupe de France|Carabao|EFL Cup|League Cup|EFL Trophy|Community Shield|Trophée des Champions|Supercopa|Supercoppa'   # po remisie od razu karne
+
+
 def _espn_dzien(ymd):
     if ymd in _ESPN: return _ESPN[ymd]
     out = []
@@ -107,7 +110,11 @@ def _espn_dzien(ymd):
                 koniec = bool(st.get('completed')) and st.get('state') == 'post'
                 dogr = koniec and ('PEN' in nz or 'AET' in nz or 'EXTRA' in nz)
                 wynik = None
-                if koniec: wynik = 'remis po 90 min (dogrywka)' if dogr else f"{dr['home'].get('score')} - {dr['away'].get('score')}"
+                if koniec:
+                    wynik = f"{dr['home'].get('score')} - {dr['away'].get('score')}"
+                    if dogr:      # wersja 122: karne bez dogrywki (np. Puchar Francji) = wynik po 90 min; inaczej remis po 90 min i gole „najwyżej tyle”
+                        bez_dogrywki = 'PEN' in nz and re.search(BEZ_DOGRYWKI, liga_, re.I)
+                        wynik = f'{wynik} (karne)' if bez_dogrywki else f'remis po 90 min (dogrywka), końcowo {wynik}'
                 out.append(dict(mid='e' + str(e.get('id')), kraj='', liga=str(c.get('altGameNote') or '').split(',')[0], liga_id=(e.get('season') or {}).get('slug'),
                                 ranga=999, h=h, a=a_, h_id=(dr['home'].get('team') or {}).get('id'), a_id=(dr['away'].get('team') or {}).get('id'), t=t,
                                 koniec=koniec, anul=any(x in nz for x in ('POSTPONED', 'CANCEL', 'ABANDON', 'SUSPENDED')),
@@ -401,7 +408,15 @@ def rynek_typu(rn, k):
 
 def trafiony(k, wynik):
     if str(wynik).startswith('remis po 90'):       # wersja 120: dogrywka/karne – w regulaminowym czasie remis, liczba goli nieznana
-        return {'1': False, '2': False, 'X': True, '1X': True, 'X2': True, '12': False}.get(k)
+        w = {'1': False, '2': False, 'X': True, '1X': True, 'X2': True, '12': False}.get(k)
+        if w is not None: return w
+        try:      # wersja 122: goli po 90 min było najwyżej tyle, co po dogrywce – część zakładów na gole da się rozliczyć na pewno
+            g1, g2 = [int(x) for x in re.findall(r'\d+', str(wynik).split('końcowo')[1])[:2]]; s = g1 + g2
+            if k.startswith('Under'): return True if s < float(k.split()[1]) else None
+            if k.startswith('Over'): return False if s < float(k.split()[1]) else None
+            if k in ('BTTS Tak', 'BTTS Nie') and (g1 == 0 or g2 == 0): return k == 'BTTS Nie'
+        except Exception: pass
+        return None
     try: g1, g2 = [int(x) for x in re.findall(r'\d+', str(wynik))[:2]]
     except Exception: return None
     s = g1 + g2
@@ -457,6 +472,7 @@ def main():
                 if k: ceny['superbet'] = dict(ceny.get('superbet') or {}, **{x: k[x] for x in ('1', 'X', '2')})   # świeży Superbet
                 try:    # wersja 102: Fortuna/STS/Betclic z serwera dla typów z ekranu Dziś (kursy_vps.json, klucz md_<mid>)
                     for buk, v in ((KURSY_VPS.get('md_' + str(m['mid'])) or {}).items()):
+                        if buk == BUK_GRACZA and isinstance(v, dict) and v.get('t') and time.time() - v['t'] > KURS_GRACZA_WIEK * 60: continue   # wersja 122: stary kurs = brak kursu
                         if isinstance(v, dict) and v.get('kursy'):
                             kk_ = {x: y for x, y in v['kursy'].items() if x in KLUCZE_PL and isinstance(y, (int, float)) and y > 1.01}
                             if kk_: ceny[buk] = dict(ceny.get(buk) or {}, **kk_)
@@ -534,6 +550,9 @@ BUK_N = {'superbet': 'Superbet', 'fortuna': 'Fortuna', 'sts': 'STS', 'betclic': 
 BUK_GRACZA = 'betclic'
 MARZA_GRACZA = 0.93
 _JEST_KURS_GRACZA = [False]
+KURS_GRACZA_WIEK = 50          # wersja 122: kurs Betclic starszy niż tyle minut nie liczy się wcale
+KURS_GRACZA_AWARIA_H = 3       # dopiero po tylu godzinach bez ŻADNEGO kursu Betclic typy liczone są z najlepszego polskiego kursu
+NAJP_SZANSA_MIN = 0.60         # wersja 122: „Najpewniejsze” to typ z szansą min. 60% (19.12 rano trafiały tam typy po 49–58%)
 
 
 def _marza_max(): return MARZA_GRACZA if (BUK_GRACZA and _JEST_KURS_GRACZA[0]) else MARZA_MAX
@@ -643,7 +662,9 @@ def _pewny(r):
     for k in OPCJE_PEWNE:
         p, pm = _szansa(r, k)
         if p is None: continue
+        if p < NAJP_SZANSA_MIN: continue
         nc = _najlepsza_cena(r, k)
+        if not nc and BUK_GRACZA and _JEST_KURS_GRACZA[0]: continue        # wersja 122: bez kursu Betclic nie ma typu
         kurs, buk = nc if nc else (round(1 / (pm or p), 2), None)
         if kurs < 1.25 or (nc and kurs < _marza_max() / (pm or p)): continue
         if best is None or p > best['szansa']: best = _typ_dict(r, k, p, pm, kurs, buk)
@@ -774,8 +795,15 @@ def _karta(r):
 
 def eksport(rek, dni):
     teraz = _warszawa()
-    _JEST_KURS_GRACZA[0] = bool(BUK_GRACZA) and sum(1 for d in dni[1:] for r in rek[d].values() if not r.get('start') and (r.get('ceny') or {}).get(BUK_GRACZA)) >= 5
-    STAN['kursy_gracza'] = sum(1 for d in dni[1:] for r in rek[d].values() if not r.get('start') and (r.get('ceny') or {}).get(BUK_GRACZA))
+    # wersja 122: typ ma kurs Betclic ALBO go nie ma. Powrót do „najlepszego polskiego kursu” tylko przy dłuższej awarii odczytu Betclic.
+    ile_g = sum(1 for d in dni[1:] for r in rek[d].values() if not r.get('start') and (r.get('ceny') or {}).get(BUK_GRACZA))
+    try: ost_g = json.load(open(os.path.join(OUT, 'typy_dnia.json'))).get('kurs_gracza_ostatnio')
+    except Exception: ost_g = None
+    if ile_g: ost_g = teraz.strftime('%Y-%m-%d %H:%M')
+    try: awaria = ost_g is not None and (teraz - pd.Timestamp(ost_g, tz='Europe/Warsaw')) > pd.Timedelta(hours=KURS_GRACZA_AWARIA_H)
+    except Exception: awaria = False
+    _JEST_KURS_GRACZA[0] = bool(BUK_GRACZA) and (ile_g > 0 or (ost_g is not None and not awaria))
+    STAN['kursy_gracza'] = ile_g; STAN['kursy_gracza_ostatnio'] = ost_g
     karty = [_karta(r) for d in dni[1:] for r in rek[d].values()
              if not r.get('anul') and pd.Timestamp(r['t']).tz_convert('Europe/Warsaw').strftime('%Y-%m-%d') in dni[1:]]
     karty = list({x['mid']: x for x in karty}.values())
@@ -848,6 +876,7 @@ def eksport(rek, dni):
     try: Z = json.load(open(plik_z))
     except Exception: Z = {}
     for k_ in ('najp', 'wyzsze', 'kupon', 'niesp'): Z.setdefault(k_, {})
+    Z['kurs_gracza_ostatnio'] = STAN.get('kursy_gracza_ostatnio')
     czas_pub = teraz.strftime('%Y-%m-%d %H:%M')
     # wersja 117 (właściciel: „rano na WhatsApp mają być typy już sprawdzone drugi raz”):
     # (1) POCZEKALNIA – nowy typ trafia na listę dopiero, gdy przy kolejnym liczeniu (min. 25 min później) nadal jest typem,
@@ -917,6 +946,7 @@ def eksport(rek, dni):
                 if y['data'] != dzis_w or not y.get('buk') or _start(y) <= teraz_u + pd.Timedelta(minutes=20) or y.get('trafiony') is not None: continue
                 if klucz == 'niesp' and y.get('rodzaj') != 'okazja': continue
                 if not (1.45 <= y['kurs'] <= 3.3): continue
+                if BUK_GRACZA and _JEST_KURS_GRACZA[0] and y['buk'] != BUK_N.get(BUK_GRACZA): continue      # wersja 122: kupon tylko z kursów Betclic
                 pula.setdefault(y['buk'], {}).setdefault(y['mid'], y)
         best = None
         for n_, kmin, kmax in ((3, 5.0, 12.0), (2, 3.2, 12.0)):

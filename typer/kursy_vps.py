@@ -692,12 +692,76 @@ def _bc_liga_wynik(nazwy, nazwa_bc, KP):
         najl = max(najl, sc)
     return najl
 
+BC_PAMIEC_PLIK = '/opt/typer/betclic_pamiec.json'      # wersja 122: ostatnio odczytane kursy i adresy stron meczów
+BC_STRON_MAX = 80                 # najwyżej tyle stron Betclic w jednym odczycie (19.12 rano przy ok. 150 stronach Betclic odmawiał – błąd 403)
+BC_PRZERWA = 0.7                  # sekundy przerwy między stronami
+BC_TTL = {'kand': 22, 'inne': 45}         # po tylu minutach kurs czytamy od nowa
+BC_WIEK_MAX = {'kand': 45, 'inne': 75}    # starszego kursu z pamięci nie podajemy wcale
+BC_PAUZA_MIN = 20                 # po odmowie (403/429) tyle minut nie pytamy Betclic w ogóle
+
 def betclic_kursy(s, KP, nasze):
-    """Kursy Betclic PL naszych meczów: strony sportów i lig (dobranych po nazwie rozgrywek) → dopasowanie → strona meczu."""
-    diag = dict(bledy=[], niedopasowane=[], stron=0)
+    """Kursy Betclic PL naszych meczów: strony sportów i lig (dobranych po nazwie rozgrywek) → dopasowanie → strona meczu.
+    Wersja 122: najpierw kandydaci na typy dnia (md_…), potem reszta od najdawniej czytanych; limit stron na odczyt, przerwy,
+    pamięć kursów i adresów (mniej stron), po odmowie Betclic przerwa BC_PAUZA_MIN minut – nie obchodzimy blokady, tylko pytamy rzadziej."""
+    diag = dict(bledy=[], niedopasowane=[], stron=0, z_pamieci=0, swiezych=0)
     wynik = {}
-    t_start = time.time()
+    t_start = time.time(); teraz = time.time()
     if not nasze: return wynik, diag
+    try: pam = json.load(open(BC_PAMIEC_PLIK))
+    except Exception: pam = {}
+    if not isinstance(pam, dict): pam = {}
+    pm = pam.setdefault('mecze', {})
+    for k in [k for k, v in pm.items() if teraz - (v or {}).get('t', 0) > 8 * 3600]: pm.pop(k, None)
+    rodzaj = lambda eid: 'kand' if str(eid).startswith('md_') else 'inne'
+    def wiek(eid):
+        v = pm.get(str(eid)) or {}
+        return (teraz - v['t']) / 60 if v.get('dane') and v.get('t') else None
+    def z_pamieci(eid):
+        w = wiek(eid)
+        if w is None or w > BC_WIEK_MAX[rodzaj(eid)]: return None
+        return dict(pm[str(eid)]['dane'], t=int(pm[str(eid)]['t']), wiek_min=round(w))
+    zapis_linkow, przyklady = [], {}
+    def koniec():
+        for sp, eid, h, a, start, bo in nasze:
+            if eid not in wynik:
+                d = z_pamieci(eid)
+                if d: wynik[eid] = d; diag['z_pamieci'] += 1
+        try:
+            tmp = BC_PAMIEC_PLIK + '.tmp'
+            json.dump(pam, open(tmp, 'w'), ensure_ascii=False); os.replace(tmp, BC_PAMIEC_PLIK)
+        except Exception: pass
+        try:
+            if zapis_linkow: json.dump(dict(data=dt.date.today().isoformat(), mecze=zapis_linkow), open(BC_LINKI_PLIK, 'w'), ensure_ascii=False)
+        except Exception: pass
+        diag.update(dopasowane=len(wynik), nasze_mecze=len(nasze), rynki_przyklad=przyklady, sekund=round(time.time() - t_start),
+                    z_kursami=sum(1 for v in wynik.values() if v.get('kursy')),
+                    kandydaci=sum(1 for x in nasze if rodzaj(x[1]) == 'kand'), kandydaci_z_kursem=sum(1 for e, v in wynik.items() if rodzaj(e) == 'kand' and v.get('kursy')))
+        return wynik, diag
+    if teraz < pam.get('pauza', 0):
+        diag['pauza_min'] = round((pam['pauza'] - teraz) / 60); return koniec()
+    # kolejność: kandydaci na typy dnia, potem reszta; w każdej grupie najpierw nigdy nieczytane i najdawniej czytane
+    def pilnosc(x):
+        w = wiek(x[1]); brak = (pm.get(str(x[1])) or {}).get('brak')
+        return (0 if rodzaj(x[1]) == 'kand' else 1, 1 if brak else 0, -(w if w is not None else 9999))
+    do_odczytu = []
+    for x in sorted(nasze, key=pilnosc):
+        eid = x[1]; v = pm.get(str(eid)) or {}; w = wiek(eid)
+        if w is not None and w <= BC_TTL[rodzaj(eid)]: continue                       # świeży kurs w pamięci
+        if v.get('brak') and (teraz - v.get('t', 0)) / 60 <= (30 if rodzaj(eid) == 'kand' else 60): continue      # niedawno szukany – brak w ofercie
+        do_odczytu.append(x)
+    diag['do_odczytu'] = len(do_odczytu)
+    if not do_odczytu: return koniec()
+    blok = [False]
+    def pobierz_ng(url):
+        if blok[0]: raise RuntimeError('przerwa po odmowie Betclic')
+        if diag['stron'] >= BC_STRON_MAX or time.time() - t_start > 270: raise RuntimeError('limit stron na odczyt')
+        try:
+            ng, ln = _bc_get_ng(s, url); diag['stron'] += 1; time.sleep(BC_PRZERWA); return ng, ln
+        except Exception as e:
+            kod = getattr(getattr(e, 'response', None), 'status_code', None)
+            if kod in (403, 429):
+                blok[0] = True; pam['pauza'] = time.time() + BC_PAUZA_MIN * 60; diag['odmowa'] = f'{kod} po {diag["stron"]} stronach'
+            raise
     # informacje o rozgrywkach naszych meczów (liga / turniej) z dzis.json i inne.json
     info = {}
     try:
@@ -719,29 +783,28 @@ def betclic_kursy(s, KP, nasze):
     except Exception: pass
     try: pamiec = json.load(open(BC_LIGI_PLIK))
     except Exception: pamiec = {}
-    # 1. menu (wszystkie sporty i ligi) + mecze ze stron sportów
+    # 1. menu (wszystkie sporty i ligi) + mecze ze strony piłki
     mecze, linki, menu, url_sportu = {}, {}, [], {}
-    potrzebne = sorted({kod for sp, *_ in nasze for kod in BC_SPORT_NASZ.get(sp, ())})
+    potrzebne = sorted({kod for sp, *_ in do_odczytu for kod in BC_SPORT_NASZ.get(sp, ())})
     try:
-        ng, ln = _bc_get_ng(s, f'{BC}/pilka-nozna-sfootball'); diag['stron'] += 1
+        ng, ln = pobierz_ng(f'{BC}/pilka-nozna-sfootball')
         menu = _bc_menu_z_ng(ng)
         if 'football' in potrzebne: mecze.update(_bc_mecze_z_ng(ng)); linki.update(ln)
-    except Exception as e: diag['bledy'].append(f'menu: {type(e).__name__}: {e}'[:150])
+    except Exception as e:
+        diag['bledy'].append(f'menu: {type(e).__name__}: {e}'[:150]); return koniec()
     for kod, nazwa, _ in menu: url_sportu[kod] = f'{BC}/{_slug(nazwa)}-s{kod}'
     url_sportu.setdefault('football', f'{BC}/pilka-nozna-sfootball'); url_sportu.setdefault('tennis', f'{BC}/tenis-stennis')
     url_sportu.setdefault('martial_arts', f'{BC}/sztuki-walki-smartial_arts'); url_sportu.setdefault('boxing', f'{BC}/boks-sboxing')
     ligi_menu = {kod: l for kod, _, l in menu}
     odwiedzone = set()
     def strona(url):
-        if url in odwiedzone or time.time() - t_start > 240: return
+        if url in odwiedzone: return
         odwiedzone.add(url)
         try:
-            ng, ln = _bc_get_ng(s, url); diag['stron'] += 1
+            ng, ln = pobierz_ng(url)
             mecze.update({i: m for i, m in _bc_mecze_z_ng(ng).items() if i not in mecze}); linki.update(ln)
-        except Exception as e: diag['bledy'].append(f'{url[-60:]}: {type(e).__name__}: {e}'[:150])
-        time.sleep(0.3)
-    for kod in potrzebne:
-        if kod != 'football': strona(url_sportu[kod])
+        except Exception as e:
+            if len(diag['bledy']) < 12: diag['bledy'].append(f'{url[-60:]}: {type(e).__name__}: {e}'[:150])
     def znajdz(sp, h, a, start):
         try: t0 = KP._utc_nasz(start)
         except Exception: t0 = None
@@ -758,9 +821,8 @@ def betclic_kursy(s, KP, nasze):
             sc = max(s1, s2)
             if sc >= 0.55 and (best is None or sc > best[0]): best = (sc, m, cz)
         return best
-    # 2. ligi: zapamiętane przypisania, potem najbardziej podobne nazwy z menu Betclic
-    for sp, eid, h, a, start, bo in nasze:
-        if znajdz(sp, h, a, start): continue
+    def szukaj_w_ligach(sp, eid, h, a, start):
+        """Strony lig: zapamiętane przypisania, potem najbardziej podobne nazwy z menu Betclic (najwyżej 4 strony na mecz)."""
         nazwy, opis = info.get(eid, ([], None))
         klucz = f'{sp}|{opis}'
         kand = []
@@ -781,40 +843,79 @@ def betclic_kursy(s, KP, nasze):
                 diag['ligi_proby'][str(opis)] = [f'{nz} {sc}' for sc, nz in wsz[:6] if sc > 0]
         except Exception: pass
         for sc, kod, i, nz in (kand + oceny)[:4]:
+            if blok[0]: return None
             strona(f'{url_sportu.get(kod)}/{_slug(nz)}-c{i}')
             b = znajdz(sp, h, a, start)
             if b:
                 if b[1].get('liga_id'):
                     pamiec[klucz] = list(dict.fromkeys([str(b[1]['liga_id'])] + pamiec.get(klucz, [])))[:3]
-                break
-    try: json.dump(pamiec, open(BC_LIGI_PLIK, 'w'), ensure_ascii=False)
-    except Exception: pass
-    # 3. strony dopasowanych meczów – pełna oferta (zakładka Top), tłumaczenie na nasze klucze
-    zapis_linkow, przyklady = [], {}
-    for sp, eid, h, a, start, bo in nasze:
-        b = znajdz(sp, h, a, start)
-        if not b: diag['niedopasowane'].append(f'{sp}: {h} – {a} ({start})'); continue
-        sc, m, cz = b
-        kod = m.get('sport') or BC_SPORT_NASZ[sp][0]
-        link = linki.get(m['id']) or (f"{url_sportu.get(kod)}/{_slug(m.get('liga'))}-c{m.get('liga_id')}/{_slug(m['nazwa'])}-m{m['id']}" if m.get('liga_id') else None)
-        if not link or time.time() - t_start > 300:
-            diag['bledy'].append(f'brak strony meczu / limit czasu: {m["nazwa"]}'[:120]); continue
+                return b
+        return None
+    sporty_wczytane = set()
+    # 2. mecz po meczu w kolejności pilności: adres strony (z pamięci albo z list) → strona meczu → kursy
+    for sp, eid, h, a, start, bo in do_odczytu:
+        if blok[0] or diag['stron'] >= BC_STRON_MAX or time.time() - t_start > 270:
+            diag['nie_zdazono'] = diag.get('nie_zdazono', 0) + 1; continue
+        v = pm.get(str(eid)) or {}
+        link, nazwa_bc, cz, kod, sc, bid = v.get('link'), v.get('nazwa'), v.get('cz'), v.get('kod'), v.get('sc'), v.get('bid')
+        if not (link and cz and kod):
+            if sp != 'pilka':
+                for k_ in BC_SPORT_NASZ.get(sp, ()):
+                    if k_ not in sporty_wczytane: sporty_wczytane.add(k_); strona(url_sportu[k_])
+            b = znajdz(sp, h, a, start) or szukaj_w_ligach(sp, eid, h, a, start)
+            if not b:
+                if not blok[0] and diag['stron'] < BC_STRON_MAX and time.time() - t_start <= 270:
+                    pm[str(eid)] = dict(t=time.time(), brak=True); diag['niedopasowane'].append(f'{sp}: {h} – {a} ({start})')
+                continue
+            sc, m, cz = b
+            kod = m.get('sport') or BC_SPORT_NASZ[sp][0]; bid = m['id']; nazwa_bc = m['nazwa']
+            link = linki.get(m['id']) or (f"{url_sportu.get(kod)}/{_slug(m.get('liga'))}-c{m.get('liga_id')}/{_slug(m['nazwa'])}-m{m['id']}" if m.get('liga_id') else None)
+            if not link:
+                diag['bledy'].append(f'brak strony meczu: {m["nazwa"]}'[:120]); continue
         try:
-            ng, _ = _bc_get_ng(s, link); diag['stron'] += 1
+            ng, _ = pobierz_ng(link)
             rynki, kont = _bc_rynki_meczu(ng)
         except Exception as e:
-            diag['bledy'].append(f'mecz {m["nazwa"]}: {type(e).__name__}: {e}'[:150]); continue
+            if len(diag['bledy']) < 12: diag['bledy'].append(f'mecz {nazwa_bc}: {type(e).__name__}: {e}'[:150])
+            kod_http = getattr(getattr(e, 'response', None), 'status_code', None)
+            if kod_http == 404: pm.pop(str(eid), None)             # strona meczu zniknęła – następnym razem szukamy od nowa
+            continue
         kk = betclic_klucze(rynki, sp, KP, (h, a), kont or cz, bo, kod)
-        wynik[eid] = dict(id=m['id'], nazwa=m['nazwa'], zgodnosc=round(sc, 2), kursy=kk, pelna=bool(rynki), rynkow=len(rynki),
-                          oferta={rn: sel[:30] for rn, sel in list(rynki.items())[:60]})
-        if sp == 'pilka' and len(zapis_linkow) < 4: zapis_linkow.append(dict(link=link, nazwa=m['nazwa']))
-        if len(przyklady.setdefault(sp, {})) < 2: przyklady[sp][m['nazwa']] = sorted(rynki)[:40]
-        time.sleep(0.3)
-    try: json.dump(dict(data=dt.date.today().isoformat(), mecze=zapis_linkow), open(BC_LINKI_PLIK, 'w'), ensure_ascii=False)
+        dane = dict(id=bid, nazwa=nazwa_bc, zgodnosc=round(sc or 0, 2), kursy=kk, pelna=bool(rynki), rynkow=len(rynki),
+                    oferta={rn: sel[:30] for rn, sel in list(rynki.items())[:60]})
+        pm[str(eid)] = dict(t=time.time(), dane=dane, link=link, nazwa=nazwa_bc, cz=list(cz), kod=kod, sc=sc, bid=bid)
+        wynik[eid] = dict(dane, t=int(time.time()), wiek_min=0); diag['swiezych'] += 1
+        if sp == 'pilka' and len(zapis_linkow) < 4: zapis_linkow.append(dict(link=link, nazwa=nazwa_bc))
+        if len(przyklady.setdefault(sp, {})) < 2: przyklady[sp][nazwa_bc] = sorted(rynki)[:40]
+    try: json.dump(pamiec, open(BC_LIGI_PLIK, 'w'), ensure_ascii=False)
     except Exception: pass
-    diag.update(dopasowane=len(wynik), nasze_mecze=len(nasze), rynki_przyklad=przyklady, sekund=round(time.time() - t_start),
-                z_kursami=sum(1 for v in wynik.values() if v['kursy']))
-    return wynik, diag
+    return koniec()
+
+def betclic_tylko(s, KP):
+    """Wersja 122: lekki odczyt samych kursów Betclic między pełnymi odczytami (kandydaci na typy dnia mają mieć świeży kurs).
+    Uzupełnia ostatni kursy_vps.json (kopia na serwerze) i wysyła go; pole „czas” zostaje z pełnego odczytu, dochodzi „czas_bc”."""
+    try: dane = json.load(open(VPS_OSTATNI))
+    except Exception:
+        try: dane = s.get(f'{RAW}/docs/data/kursy_vps.json', timeout=30).json()
+        except Exception as e: print('betclic_tylko: brak kursy_vps.json:', e); return False
+    nasze = KP.nasze_mecze(z_listy=True)
+    try:
+        juz = {x[1] for x in nasze}; nasze = nasze + [x for x in KP.kandydaci_gracza() if x[1] not in juz]
+    except Exception: pass
+    bc, diag_bc = betclic_kursy(s, KP, nasze)
+    print('Betclic (lekki odczyt): świeżych', diag_bc.get('swiezych'), 'z pamięci', diag_bc.get('z_pamieci'), 'stron', diag_bc.get('stron'), '| błędy:', (diag_bc.get('bledy') or [])[:2])
+    if not diag_bc.get('swiezych'): return False
+    mecze = dane.setdefault('mecze', {})
+    for v in mecze.values():
+        if isinstance(v, dict): v.pop('betclic', None)
+    for eid, v in bc.items(): mecze.setdefault(eid, {})['betclic'] = v
+    dane.setdefault('diag', {})['betclic'] = diag_bc
+    dane['czas_bc'] = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    try: json.dump(dane, open(VPS_OSTATNI, 'w'), ensure_ascii=False)
+    except Exception: pass
+    return zapisz_github('docs/data/kursy_vps.json', dane)
+
+VPS_OSTATNI = '/opt/typer/kursy_vps_ostatni.json'
 
 # ----------------------------------------------------------------------- ROZPOZNANIE STRUMIENIA ZAKŁADEK (wersja 28, raz dziennie)
 BC_PODSLUCH_JS = r"""(() => {
@@ -977,6 +1078,8 @@ def czytnik(KP=None):
     print('Fortuna: dopasowane', ile_fortuna, 'z', diag.get('nasze_mecze'), '| błędy:', diag['bledy'][:3])
     print('STS: dopasowane', len(sts), '| błędy:', (diag_sts.get('bledy') or [])[:3])
     print('Betclic PL: dopasowane', len(bc), '| błędy:', (diag_bc.get('bledy') or [])[:3])
+    try: json.dump(dane, open(VPS_OSTATNI, 'w'), ensure_ascii=False)
+    except Exception: pass
     return zapisz_github('docs/data/kursy_vps.json', dane)
 
 STAN_CRON = '/opt/typer/stan_cron.json'
@@ -1004,11 +1107,17 @@ def tryb_cron():
     zmiana = podpis != stan.get('podpis') or lista != stan.get('lista')
     try: kand_id = sorted(x[1] for x in KP.kandydaci_gracza())      # wersja 121: nowi kandydaci na typy → odczyt (kursy Betclic)
     except Exception: kand_id = []
-    if set(kand_id) - set(stan.get('kand') or []) and minut >= 12: zmiana = True
+    nowi_kand = bool(set(kand_id) - set(stan.get('kand') or []))
     przed = minut >= 40 and _mecz_wkrotce(nasze, teraz)    # wersja 33: kurs „zamknięcia” do dziennika (CLV) i do alarmu przed meczem
     dzis = teraz.strftime('%Y-%m-%d')
     analityk = stan.get('analityk') != dzis and 9 <= teraz.hour < 22
     if not zmiana and not przed and (minut < 110 or teraz.hour < 7):
+        try:        # wersja 122: między pełnymi odczytami lekki odczyt samych kursów Betclic dla kandydatów na typy dnia (co ok. 20 min, od 5:00; nowi kandydaci – po 8 min)
+            od_bc = time.time() - max(stan.get('bc_czas', 0), stan.get('czas', 0))
+            if kand_id and teraz.hour >= 5 and (od_bc >= 20 * 60 or (nowi_kand and od_bc >= 8 * 60)):
+                stan.update(bc_czas=time.time(), kand=kand_id); json.dump(stan, open(STAN_CRON, 'w'))
+                betclic_tylko(s, KP)
+        except Exception as e: print('betclic_tylko:', type(e).__name__, e)
         if analityk: _analityk_raz_dziennie(stan, dzis)
         elif not _radar_cron(stan, teraz):
             if _radar_typy_cron(stan, teraz): return
