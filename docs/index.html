@@ -446,7 +446,7 @@ async function laduj(){
   S.dzis = a.value || null; S.modele = b.value || null; S.dziennik = c.value || null; S.kal = k.value || null; S.status = st.value || null; S.inne = inn.value || null; S.glowne = gl.value || null;
 }
 
-const WERSJA_APLIKACJI = 123;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
+const WERSJA_APLIKACJI = 124;   // wersja 42: numer wersji w Ustawieniach (zmieniać razem z core.WERSJA)
 /* ---------- model (ten sam co w Pythonie) ---------- */
 const MAXG = 10;
 function pois(l){ const out = [Math.exp(-l)]; for(let k=1;k<=MAXG;k++) out.push(out[k-1]*l/k); return out; }
@@ -1913,9 +1913,11 @@ function mdDni(){ const M = (S.md || {}).mecze || []; return [...new Set(M.map(x
 function widokDzis(){
   const D = S.md || {}, K = D.kupon_dnia, N = D.najpewniejsze || [];
   let h = '';
-  if(K) h += `<section class="kd"><div class="kd-h"><span>Kupon dnia${K.wszedl === true ? ' – wszedł ✓' : K.wszedl === false ? ' – nie wszedł' : ''}</span><b>${num(K.kurs)}</b></div>` +
-    K.typy.map(x => `<div class="kd-r"><div><small>${esc(x.godz)} · ${esc(x.h)} – ${esc(x.a)}${x.wynik ? ' · ' + esc(x.wynik) : ''}</small><b>${x.trafiony === true ? '✓ ' : x.trafiony === false ? '✗ ' : ''}${esc(x.opis)}</b></div><em>${num(x.kurs)}</em></div>`).join('') +
-    `<div class="kd-s">${esc(K.buk)} · ${K.typy.length} mecze na jednym kuponie · szansa ${pct(K.szansa)} · ${kupBtn({event_id: 'kd_' + K.typy.map(x => x.mid).join('_'), mecz: K.typy.map(x => x.h + ' – ' + x.a).join(' + '), zaklad: 'Kupon dnia', szansa: K.szansa, kurs: K.kurs})}</div></section>`;
+  /* wersja 124: pokazujemy kurs AKTUALNY (odświeżany przy każdym liczeniu) i godzinę odczytu – kursy u bukmacherów zmieniają się w ciągu dnia */
+  const KK = K ? (K.kurs_teraz || K.kurs) : 0;
+  if(K) h += `<section class="kd"><div class="kd-h"><span>Kupon dnia${K.wszedl === true ? ' – wszedł ✓' : K.wszedl === false ? ' – nie wszedł' : ''}</span><b>${num(KK)}</b></div>` +
+    K.typy.map(x => `<div class="kd-r"><div><small>${esc(x.godz)} · ${esc(x.h)} – ${esc(x.a)}${x.wynik ? ' · ' + esc(x.wynik) : ''}</small><b>${x.trafiony === true ? '✓ ' : x.trafiony === false ? '✗ ' : ''}${esc(x.opis)}</b></div><em>${num(x.kurs_teraz || x.kurs)}</em></div>`).join('') +
+    `<div class="kd-s">${esc(K.buk)}${K.kurs_czas ? ' · kursy z ' + esc(K.kurs_czas) : ''} · ${K.typy.length} mecze na jednym kuponie · szansa ${pct(K.szansa)} · ${kupBtn({event_id: 'kd_' + K.typy.map(x => x.mid).join('_'), mecz: K.typy.map(x => x.h + ' – ' + x.a).join(' + '), zaklad: 'Kupon dnia', szansa: K.szansa, kurs: KK})}</div></section>`;
   /* wersja 107: WYŻSZE KURSY – zakłady za min. 1,75 z realną szansą (≥45%, rynek + analiza meczu); bez „źle wycenionych” i bez łączonych */
   const WY = D.wyzsze || [];
   if(N.length) h += `<div class="tyt">Najpewniejsze</div><div class="pan">` + N.map(x => rzadTypu(x, x, true)).join('') + `</div>`;
@@ -1983,8 +1985,8 @@ function rzadTypu(x, p, kup){
   /* wersja 114: czysty wiersz – mecz, typ, kurs i jedna szansa z całej oceny; w nawiasie: ile z kursów, ile dodała wiedza o drużynach */
   const roz = p.p_kursy != null ? Math.round((p.szansa - p.p_kursy) * 100) : null;
   return `<div class="tr">
-    <div class="tr-l"><small>${esc(x.godz)}${x.liga ? ' · ' + esc(x.liga) : ''}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span>${esc(p.opis)}${p.buk ? ' · ' + esc(p.buk) : ''}</span>${p.rodzaj === 'okazja' && p.min_kurs ? `<small class="muted">graj od ${num(p.min_kurs)}</small>` : ''}${roz != null ? `<small class="muted">(kursy ${pct(p.p_kursy)} / wiedza ${roz >= 0 ? '+' : '−'}${Math.abs(roz)} pkt)</small>` : ''}</div>
-    <div class="tr-r"><b>${num(p.kurs)}</b><em>${pct(p.szansa)}</em>${kup ? kupBtn({event_id: 'md_' + x.mid, mecz: x.h + ' – ' + x.a, zaklad: p.opis, szansa: p.szansa, kurs: p.kurs}).replace('+ kupon', '+').replace('✓ w kuponie', '✓') : ''}</div></div>`;
+    <div class="tr-l"><small>${esc(x.godz)}${x.liga ? ' · ' + esc(x.liga) : ''}</small><b>${esc(x.h)} – ${esc(x.a)}</b><span>${esc(p.opis)}${(p.buk_teraz || p.buk) ? ' · ' + esc(p.buk_teraz || p.buk) : ''}${p.kurs_czas ? ' · kurs z ' + esc(p.kurs_czas) : ''}</span>${p.rodzaj === 'okazja' && p.min_kurs ? `<small class="muted">graj od ${num(p.min_kurs)}</small>` : ''}${roz != null ? `<small class="muted">(kursy ${pct(p.p_kursy)} / wiedza ${roz >= 0 ? '+' : '−'}${Math.abs(roz)} pkt)</small>` : ''}</div>
+    <div class="tr-r"><b>${num(p.kurs_teraz || p.kurs)}</b><em>${pct(p.szansa)}</em>${kup ? kupBtn({event_id: 'md_' + x.mid, mecz: x.h + ' – ' + x.a, zaklad: p.opis, szansa: p.szansa, kurs: p.kurs_teraz || p.kurs}).replace('+ kupon', '+').replace('✓ w kuponie', '✓') : ''}</div></div>`;
 }
 function kartaMd(x){
   const T = x.teczka || {}, tb = T.tabela || {}, p = x.pewny;

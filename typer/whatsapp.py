@@ -66,7 +66,12 @@ def _k(x): return f"{x:.2f}".replace('.', ',')
 
 
 def wiadomosc_rano(dzien, kupon, najp, wyzsze, niesp):
-    L = [f"*TYPER – typy na {dzien[8:10]}.{dzien[5:7]}*", "Każdy typ sprawdzony dwa razy przed wysłaniem. Typy nie zmieniają się do rozpoczęcia meczu.", ""]
+    try:
+        import datetime as _dt, zoneinfo as _zi
+        godz = _dt.datetime.now(_zi.ZoneInfo('Europe/Warsaw')).strftime('%H:%M')
+    except Exception: godz = None
+    L = [f"*TYPER – typy na {dzien[8:10]}.{dzien[5:7]}*", "Każdy typ sprawdzony dwa razy przed wysłaniem. Typy nie zmieniają się do rozpoczęcia meczu."
+         + (f" Kursy odczytane o {godz} – później mogą być inne, aktualne są w aplikacji." if godz else ""), ""]
     if kupon:
         L.append(f"*Kupon dnia* – kurs {_k(kupon['kurs'])}, szansa {_p(kupon['szansa'])} ({kupon.get('buk') or ''})")
         L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])}" for y in kupon['typy']]

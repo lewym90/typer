@@ -46,8 +46,14 @@ TYPY = {'1': 'wygra gospodarz', 'X': 'remis', '2': 'wygra gość', '1X': 'gospod
         'Over 2.5': 'powyżej 2,5 gola', 'Under 2.5': 'poniżej 2,5 gola', 'Over 1.5': 'powyżej 1,5 gola', 'Under 3.5': 'poniżej 3,5 gola',
         'BTTS Tak': 'obie strzelą – tak', 'BTTS Nie': 'obie strzelą – nie'}
 TYPY_NET = []
-try: KURSY_VPS = json.load(open(os.path.join(OUT, 'kursy_vps.json'))).get('mecze') or {}
-except Exception: KURSY_VPS = {}
+try:
+    _vps = json.load(open(os.path.join(OUT, 'kursy_vps.json'))); KURSY_VPS = _vps.get('mecze') or {}
+    try: KURSY_VPS_T = pd.Timestamp(str(_vps.get('czas'))[:16], tz='UTC').timestamp()      # czas pełnego odczytu (Fortuna, STS)
+    except Exception: KURSY_VPS_T = 0
+except Exception: KURSY_VPS = {}; KURSY_VPS_T = 0
+KURS_WIEK_MAX = 35        # wersja 124: do typu liczy się tylko kurs odczytany najwyżej tyle minut temu (20.12: Kupon dnia 5,70 z kursów Superbetu
+                          # z 7:00, o 8:34 było 4,91 – kursy „Liczba goli”/„Podwójna szansa” szły z pliku czytanego 2× dziennie)
+SB_NA_ZYWO_MAX = 120      # najwyżej tyle meczów z pełnym, świeżym odczytem Superbetu w jednym liczeniu
 WYNIKI_LIG = {}
 STAN = dict(meczow=0, z_pinnacle=0, nowych_teczek=0, nowych_analiz=0, bledy=[])
 
@@ -159,8 +165,22 @@ def superbet_1x2():
     try:
         import kursy_pl as K, niespodzianki as N
         ev = K.oferta_superbet(K._sesja())
-        return [(k[1], k[2], pd.Timestamp(k[3]).tz_localize('UTC'), {z: v[z] for z in ('1', 'X', '2')}) for k, v in N.oferta_superbet_na_zywo(ev).items()]
+        return [(k[1], k[2], pd.Timestamp(k[3]).tz_localize('UTC'), dict({z: v[z] for z in ('1', 'X', '2')}, _eid=v.get('eid'))) for k, v in N.oferta_superbet_na_zywo(ev).items()]
     except Exception as e: _blad(f'Superbet: {e}'); return []
+
+
+def superbet_mecz(ses, eid):
+    """Wersja 124: świeże kursy jednego meczu z Superbetu (wszystkie nasze rynki: mecz, podwójna szansa, gole, obie strzelą)."""
+    import kursy_pl as K
+    r = {}
+    for o in K.rynki_meczu(ses, eid) or []:
+        try: c = round(float(o.get('price') or 0), 2)
+        except Exception: continue
+        mn = str(o.get('marketName') or '')
+        if c <= 1 or ';' in mn: continue
+        r.setdefault(mn, []).append([str(o.get('name') or ''), str(o.get('specialBetValue') or ''), c])
+    k = _sb_r([[n, v] for n, v in r.items()])
+    return {x: v for x, v in k.items() if x in KLUCZE_PL and isinstance(v, (int, float)) and v > 1.01}
 
 
 KLUCZE_PL = ('1', 'X', '2', '1X', 'X2', '12', 'Over 1.5', 'Under 1.5', 'Over 2.5', 'Under 2.5', 'Over 3.5', 'Under 3.5', 'BTTS Tak', 'BTTS Nie')
@@ -200,6 +220,8 @@ def kursy_z_plikow():
             if not k: continue
             try: tt = pd.Timestamp(m['t']).tz_localize('UTC')
             except Exception: continue
+            try: k['_t'] = pd.Timestamp(str(m.get('czas') or d.get('czas'))[:16], tz='UTC').timestamp()     # kiedy odczytano kurs
+            except Exception: k['_t'] = 0
             naj[(m['h'], m['a'], m['t'])] = (m['h'], m['a'], tt, k)       # nowszy plik nadpisuje starszy
     return {b: list(v.values()) for b, v in out.items()}
 
@@ -449,6 +471,7 @@ def main():
     rek = {d: wczytaj(d) for d in dni}
     pin = pinnacle_mecze(); sb = superbet_1x2(); pliki = kursy_z_plikow(); TYPY_NET.extend(typy_z_internetu())
     STAN['pinnacle'] = len(pin); STAN['superbet'] = len(sb); STAN['pliki_pl'] = {b: len(v) for b, v in pliki.items()}; STAN['typy_z_internetu'] = len(TYPY_NET)
+    do_sb = []
     for d in dni:
         lst = lista_espn(d) if ZRODLO == 'espn' else lista_fotmob(d.replace('-', ''))
         for m in lst:
@@ -464,24 +487,54 @@ def main():
                 rn = _dopasuj(dict(m, t=pd.Timestamp(r['t'])), pin)
                 if rn: r['rynek'] = rn
                 k = _dopasuj(dict(m, t=pd.Timestamp(r['t'])), sb)
-                if k: r['pl'] = dict(k, buk='Superbet')
+                if k: r['pl'] = dict({x: k[x] for x in ('1', 'X', '2')}, buk='Superbet')
                 ceny = {}
-                for buk, lst_ in pliki.items():
+                teraz_s = time.time()
+                for buk, lst_ in pliki.items():       # wersja 124: kurs z pliku tylko, gdy odczytany przed chwilą (pliki są czytane 2× dziennie)
                     kk = _dopasuj(dict(m, t=pd.Timestamp(r['t'])), lst_, tol_min=30)
-                    if kk: ceny[buk] = kk
-                if k: ceny['superbet'] = dict(ceny.get('superbet') or {}, **{x: k[x] for x in ('1', 'X', '2')})   # świeży Superbet
+                    if kk and teraz_s - (kk.get('_t') or 0) <= KURS_WIEK_MAX * 60: ceny[buk] = {x: y for x, y in kk.items() if x != '_t'}
+                if k:
+                    ceny['superbet'] = dict(ceny.get('superbet') or {}, **{x: k[x] for x in ('1', 'X', '2')})   # świeży Superbet (1X2 z listy)
+                    if k.get('_eid'): do_sb.append((r, k['_eid']))
                 try:    # wersja 102: Fortuna/STS/Betclic z serwera dla typów z ekranu Dziś (kursy_vps.json, klucz md_<mid>)
                     for buk, v in ((KURSY_VPS.get('md_' + str(m['mid'])) or {}).items()):
-                        if buk == 'betclic' and isinstance(v, dict) and v.get('t') and time.time() - v['t'] > KURS_GRACZA_WIEK * 60: continue   # wersja 122: stary kurs = brak kursu
+                        t_k = (v.get('t') if isinstance(v, dict) and v.get('t') else KURSY_VPS_T) or 0
+                        if teraz_s - t_k > KURS_WIEK_MAX * 60: continue          # wersja 124: stary kurs = brak kursu (każda firma)
                         if isinstance(v, dict) and v.get('kursy'):
                             kk_ = {x: y for x, y in v['kursy'].items() if x in KLUCZE_PL and isinstance(y, (int, float)) and y > 1.01}
                             if kk_: ceny[buk] = dict(ceny.get(buk) or {}, **kk_)
                 except Exception: pass
                 if ceny: r['ceny'] = ceny
+                else: r.pop('ceny', None)
                 try:
                     tz_ = _typerzy_meczu(dict(m, t=pd.Timestamp(r['t'])), TYPY_NET)
                     if tz_: r['typerzy'] = tz_
                 except Exception as e: _blad(f"typerzy {m['h']}: {e}")
+    # wersja 124: PEŁNY ŚWIEŻY ODCZYT SUPERBETU (gole, podwójna szansa) dla meczów, z których może być typ: najpierw typy już pokazane
+    # i czekające, potem mecze z szansą typu „pewnego” ≥ 60% albo typu z wyższym kursem 45–57%, od najbliższych.
+    try:
+        import kursy_pl as _K
+        try: _Z = json.load(open(os.path.join(OUT, 'typy_dnia.json')))
+        except Exception: _Z = {}
+        wazne = {mid for k_ in ('najp', 'wyzsze', 'niesp') for mid in list(_Z.get(k_) or {}) + list(((_Z.get('czeka') or {}).get(k_)) or {})}
+        wazne |= {y.get('mid') for kp in (_Z.get('kupon') or {}).values() for y in (kp.get('typy') or [])}
+        def _waga(x):
+            r_ = x[0]; rn = r_.get('rynek') or {}
+            if r_['mid'] in wazne: return (0, r_['t'])
+            p1 = max([rynek_typu(rn, k_) or 0 for k_ in OPCJE_PEWNE] or [0])
+            p2 = max([v for v in (rynek_typu(rn, k_) or 0 for k_ in ('1', '2', '12', 'Over 2.5', 'Under 2.5')) if 0.45 <= v <= 0.57] or [0])
+            return (1, r_['t']) if (p1 >= NAJP_SZANSA_MIN or p2) else (9, r_['t'])
+        kol = sorted([x for x in do_sb if _waga(x)[0] < 9], key=_waga)[:SB_NA_ZYWO_MAX]
+        ses_ = _K._sesja(); t_sb = time.time(); n_sb = 0
+        for r_, eid in kol:
+            if time.time() - t_sb > 90: break
+            try:
+                kk = superbet_mecz(ses_, eid)
+                if kk: r_.setdefault('ceny', {})['superbet'] = kk; n_sb += 1
+            except Exception: pass
+            time.sleep(0.08)
+        STAN['superbet_swieze'] = n_sb; STAN['superbet_kolejka'] = len(kol)
+    except Exception as e: _blad(f'Superbet świeże: {e}')
     # kolejka: teczki (najpierw mecze najbliższe i z priorytetowych lig; odświeżenie składu < 2 h przed meczem)
     teraz_u = pd.Timestamp.now(tz='UTC')
     kolejka = []
@@ -894,6 +947,29 @@ def eksport(rek, dni):
         if pm0 and pm < pm0 - 0.02: return False, f'rynek przeciw: szansa z kursów {round(pm0 * 100)}% → {round(pm * 100)}%'
         if y.get('min_kurs') and nc[0] < y['min_kurs'] * 0.99: return False, f'kurs spadł do {nc[0]:.2f} (graj od {y["min_kurs"]:.2f})'
         return True, None
+    # wersja 124: KURS TERAZ – przy każdym liczeniu aktualny najlepszy kurs pokazanych typów (typ się nie zmienia, zmienia się tylko cena)
+    try:
+        hm = teraz.strftime('%H:%M'); buk_klucz = {v: k for k, v in BUK_N.items()}
+        for k_ in ('najp', 'wyzsze', 'niesp'):
+            for y in Z[k_].values():
+                r = rmap.get(y['mid'])
+                if not r or r.get('start') or r.get('koniec'): continue
+                nc = _najlepsza_cena(r, y['typ'])
+                if nc: y.update(kurs_teraz=nc[0], buk_teraz=nc[1], kurs_czas=hm)
+        for kp in Z['kupon'].values():
+            kt = []
+            for y in kp.get('typy') or []:
+                r = rmap.get(y['mid'])
+                if not r or r.get('start') or r.get('koniec'): kt.append(y.get('kurs_teraz') or y['kurs']); continue
+                c = ((r.get('ceny') or {}).get(buk_klucz.get(kp.get('buk'), '')) or {}).get(y['typ'])
+                if c: y['kurs_teraz'] = c
+                kt.append(y.get('kurs_teraz'))
+            if kt and all(kt):
+                il = 1.0
+                for c in kt: il *= c
+                if round(il, 2) != kp.get('kurs_teraz'): kp['kurs_czas'] = hm
+                kp['kurs_teraz'] = round(il, 2)
+    except Exception as e: _blad(f'kurs teraz: {e}')
     Z.setdefault('czeka', {})
     t_now = pd.Timestamp(czas_pub)
     for klucz, lista, limit in (('najp', najp, 15), ('wyzsze', wyzsze, 10), ('niesp', niesp, 8)):
@@ -957,6 +1033,10 @@ def eksport(rek, dni):
             for y in Z[klucz].values():
                 if y['data'] != dzis_w or not y.get('buk') or _start(y) <= teraz_u + pd.Timedelta(minutes=20) or y.get('trafiony') is not None: continue
                 if klucz == 'niesp' and y.get('rodzaj') != 'okazja': continue
+                # wersja 124: do kuponu tylko typ z kursem odczytanym W TYM liczeniu (kurs teraz albo typ opublikowany przed chwilą)
+                if y.get('kurs_czas') == teraz.strftime('%H:%M') and y.get('kurs_teraz'): y = dict(y, kurs=y['kurs_teraz'], buk=y.get('buk_teraz') or y['buk'])
+                elif y.get('opublikowano') != czas_pub: continue
+                else: y = dict(y)
                 if not (1.45 <= y['kurs'] <= 3.3): continue
                 if BUK_GRACZA and _JEST_KURS_GRACZA[0] and y['buk'] != BUK_N.get(BUK_GRACZA): continue      # wersja 122: kupon tylko z kursów Betclic
                 pula.setdefault(y['buk'], {}).setdefault(y['mid'], y)
@@ -970,7 +1050,7 @@ def eksport(rek, dni):
                     w = (round(kurs * sz, 3), sz)
                     if best is None or w > best[0]: best = (w, dict(typy=list(komb), buk=buk, kurs=round(kurs, 2), szansa=round(sz, 3), data=dzis_w))
             if best: break
-        if best: Z['kupon'][dzis_w] = best[1]
+        if best: Z['kupon'][dzis_w] = dict(best[1], kurs_czas=teraz.strftime('%H:%M'))
     granica = (teraz - pd.Timedelta(days=35)).strftime('%Y-%m-%d')
     for klucz in ('najp', 'wyzsze', 'niesp'): Z[klucz] = {m: y for m, y in Z[klucz].items() if y['data'] >= granica}
     Z['kupon'] = {d_: v for d_, v in Z['kupon'].items() if d_ >= granica}
