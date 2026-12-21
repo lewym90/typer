@@ -124,83 +124,85 @@
     "nazwa": "Famalicao - Porto",
     "zgodnosc": 1.0,
     "kursy": {
-     "1": 8.0,
-     "X": 5.0,
-     "2": 1.33,
-     "1X": 3.08,
+     "1": 8.5,
+     "X": 4.6,
+     "2": 1.3,
+     "1X": 2.75,
      "12": 1.13,
-     "X2": 1.08,
-     "Over 0.5": 1.02,
-     "Under 0.5": 9.0,
+     "X2": 1.05,
+     "Over 0.5": 1.01,
+     "Under 0.5": 12.0,
      "Over 1.5": 1.18,
-     "Under 1.5": 4.05,
-     "Over 2.5": 1.6,
-     "Under 2.5": 2.15,
-     "Over 3.5": 2.5,
-     "Under 3.5": 1.45,
-     "Over 4.5": 4.2,
-     "Under 4.5": 1.17,
-     "Over 5.5": 7.0,
-     "Under 5.5": 1.05,
-     "BTTS Tak": 1.95,
-     "BTTS Nie": 1.74,
-     "H o0.5": 1.77,
-     "H o1.5": 4.65,
-     "H o2.5": 20.0,
+     "Under 1.5": 3.9,
+     "Over 2.5": 1.7,
+     "Under 2.5": 1.95,
+     "Over 3.5": 3.0,
+     "Under 3.5": 1.3,
+     "Over 4.5": 5.0,
+     "Under 4.5": 1.1,
+     "Over 5.5": 10.0,
+     "Under 5.5": 1.02,
+     "Over 6.5": 18.0,
+     "BTTS Tak": 2.15,
+     "BTTS Nie": 1.58,
+     "H o0.5": 1.95,
+     "H o1.5": 5.0,
+     "H o2.5": 15.0,
      "A o0.5": 1.08,
-     "A o1.5": 1.44,
-     "A o2.5": 2.33,
-     "A o3.5": 4.3,
-     "A o4.5": 8.0,
-     "H -2.5": 125.0,
-     "H -1.5": 19.25,
-     "A -1.5": 1.91,
-     "A -2.5": 3.32,
-     "A -3.5": 6.5,
-     "A -4.5": 13.0,
-     "A -5.5": 21.0
+     "A o1.5": 1.42,
+     "A o2.5": 2.4,
+     "A o3.5": 5.25,
+     "A o4.5": 9.0,
+     "A o5.5": 18.0,
+     "H -2.5": 50.0,
+     "H -1.5": 22.0,
+     "A -1.5": 1.95,
+     "A -2.5": 3.4,
+     "A -3.5": 7.25,
+     "A -4.5": 15.0,
+     "A -5.5": 29.0
     },
     "pelna": true,
-    "rynkow": 13,
+    "rynkow": 16,
     "oferta": {
      "Wynik meczu (z wyłączeniem dogrywki)": [
       [
        "Famalicao",
-       8.0
+       8.5
       ],
       [
        "Remis",
-       5.0
+       4.6
       ],
       [
        "Porto",
-       1.33
+       1.3
       ]
      ],
      "Przewaga dwoma bramkami lub wygrana w meczu (reg. czas)": [
       [
        "Famalicao",
-       7.25
+       7.75
       ],
       [
        "Porto",
-       1.31
+       1.29
       ]
      ],
      "Wynik meczu - Xtra Wygrana": [
       [
        "Famalicao",
-       7.0
+       8.5
       ],
       [
        "Porto",
-       1.16
+       1.15
       ]
      ],
      "Podwójna Szansa": [
       [
        "Famalicao lub remis",
-       3.08
+       2.75
       ],
       [
        "Famalicao lub Porto",
@@ -208,17 +210,31 @@
       ],
       [
        "Remis lub Porto",
-       1.08
+       1.05
+      ]
+     ],
+     "Następny gol w czasie regulaminowym - Gol 1": [
+      [
+       "Famalicao",
+       3.8
+      ],
+      [
+       "Brak Gola",
+       12.0
+      ],
+      [
+       "Porto",
+       1.3
       ]
      ],
      "Gole Powyżej/Poniżej": [
       [
        "Powyżej 0,5",
-       1.02
+       1.01
       ],
       [
        "Poniżej 0,5",
-       9.0
+       12.0
       ],
       [
        "Powyżej 1,5",
@@ -226,329 +242,303 @@
       ],
       [
        "Poniżej 1,5",
-       4.05
+       3.9
       ],
       [
        "Powyżej 2,5",
-       1.6
+       1.7
       ],
       [
        "Poniżej 2,5",
-       2.15
+       1.95
       ],
       [
        "Powyżej 3,5",
-       2.5
+       3.0
       ],
       [
        "Poniżej 3,5",
-       1.45
+       1.3
       ],
       [
        "Powyżej 4,5",
-       4.2
+       5.0
       ],
       [
        "Poniżej 4,5",
-       1.17
+       1.1
       ],
       [
        "Powyżej 5,5",
-       7.0
+       10.0
       ],
       [
        "Poniżej 5,5",
-       1.05
+       1.02
+      ],
+      [
+       "Powyżej 6,5",
+       18.0
       ]
      ],
      "Oba zespoły strzelą gola": [
       [
        "Tak",
-       1.95
+       2.15
       ],
       [
        "Nie",
-       1.74
-      ]
-     ],
-     "Oba zespoły strzelą gola lub Powyżej 2,5 gola w meczu": [
-      [
-       "Tak",
-       1.45
-      ],
-      [
-       "Nie",
-       2.4
+       1.58
       ]
      ],
      "Którykolwiek zawodnik strzeli gola": [
       [
-       "A. Silva / Samu Ag.",
-       1.42
-      ],
-      [
        "B. Sainz / Samu Ag.",
-       1.49
-      ],
-      [
-       "W. Gomes / Samu Ag.",
-       1.52
-      ],
-      [
-       "B. Sainz / A. Silva",
-       1.52
+       1.25
       ],
       [
        "G. Veiga / Samu Ag.",
-       1.55
-      ],
-      [
-       "A. Silva / W. Gomes",
-       1.56
-      ],
-      [
-       "G. Veiga / A. Silva",
-       1.59
-      ],
-      [
-       "B. Sainz / W. Gomes",
-       1.65
-      ],
-      [
-       "O. Pietuszewski / Samu Ag.",
-       1.68
-      ],
-      [
-       "B. Sainz / G. Veiga",
-       1.69
+       1.34
       ],
       [
        "Samu Ag. / Pepê A.C.",
-       1.72
+       1.38
       ],
       [
-       "Samu Ag. / U. Abubakar",
-       1.73
-      ],
-      [
-       "O. Pietuszewski / A. Silva",
-       1.74
-      ],
-      [
-       "G. Veiga / W. Gomes",
-       1.74
-      ],
-      [
-       "V. Froholdt / Samu Ag.",
-       1.74
-      ],
-      [
-       "G. Koutsias / Samu Ag.",
-       1.75
-      ],
-      [
-       "A. Silva / Pepê A.C.",
-       1.78
-      ],
-      [
-       "A. Silva / U. Abubakar",
-       1.79
-      ],
-      [
-       "V. Froholdt / A. Silva",
-       1.8
-      ],
-      [
-       "A. Silva / G. Koutsias",
-       1.81
-      ],
-      [
-       "A. Varela / Samu Ag.",
-       1.85
-      ],
-      [
-       "O. Aranda / Samu Ag.",
-       1.86
-      ],
-      [
-       "O. Pietuszewski / B. Sainz",
-       1.87
-      ],
-      [
-       "H. In-beom / Samu Ag.",
-       1.9
-      ],
-      [
-       "Samu Ag. / R. Beney",
-       1.91
-      ],
-      [
-       "A. Varela / A. Silva",
-       1.92
+       "B. Sainz / G. Veiga",
+       1.41
       ],
       [
        "B. Sainz / Pepê A.C.",
-       1.92
+       1.46
       ],
       [
-       "Samu Ag. / M. V. 'Sorriso'",
-       1.92
+       "V. Froholdt / Samu Ag.",
+       1.46
+      ],
+      [
+       "G. Veiga / Pepê A.C.",
+       1.54
+      ],
+      [
+       "G. Koutsias / Samu Ag.",
+       1.56
+      ],
+      [
+       "B. Sainz / V. Froholdt",
+       1.57
+      ],
+      [
+       "O. Aranda / Samu Ag.",
+       1.61
       ],
       [
        "P. Santos (10/02/2003) / Samu Ag.",
+       1.63
+      ],
+      [
+       "G. Veiga / V. Froholdt",
+       1.68
+      ],
+      [
+       "B. Sainz / G. Koutsias",
+       1.71
+      ],
+      [
+       "V. Froholdt / Pepê A.C.",
+       1.73
+      ],
+      [
+       "B. Sainz / O. Aranda",
+       1.79
+      ],
+      [
+       "B. Sainz / P. Santos (10/02/2003)",
+       1.82
+      ],
+      [
+       "G. Veiga / G. Koutsias",
+       1.87
+      ],
+      [
+       "G. Koutsias / Pepê A.C.",
        1.94
       ],
       [
-       "O. Pietuszewski / W. Gomes",
-       1.94
+       "G. Veiga / O. Aranda",
+       1.98
+      ],
+      [
+       "G. Veiga / P. Santos (10/02/2003)",
+       2.03
+      ],
+      [
+       "O. Aranda / Pepê A.C.",
+       2.08
+      ],
+      [
+       "V. Froholdt / G. Koutsias",
+       2.08
+      ],
+      [
+       "P. Santos (10/02/2003) / Pepê A.C.",
+       2.13
+      ],
+      [
+       "V. Froholdt / O. Aranda",
+       2.25
+      ],
+      [
+       "V. Froholdt / P. Santos (10/02/2003)",
+       2.33
+      ],
+      [
+       "G. Koutsias / O. Aranda",
+       2.57
+      ],
+      [
+       "P. Santos (10/02/2003) / G. Koutsias",
+       2.68
+      ],
+      [
+       "P. Santos (10/02/2003) / O. Aranda",
+       2.9
       ]
      ],
      "Którykolwiek zawodnik strzeli gola lub zaliczy asystę": [
       [
-       "Samu Ag. / A. Silva",
+       "Samu Ag. / B. Sainz",
        1.2
       ],
       [
-       "Samu Ag. / B. Sainz",
-       1.21
-      ],
-      [
        "G. Veiga / Samu Ag.",
-       1.23
-      ],
-      [
-       "W. Gomes / Samu Ag.",
-       1.23
-      ],
-      [
-       "A. Silva / B. Sainz",
        1.24
       ],
       [
-       "G. Veiga / A. Silva",
-       1.25
-      ],
-      [
-       "W. Gomes / A. Silva",
-       1.25
-      ],
-      [
        "G. Veiga / B. Sainz",
-       1.27
-      ],
-      [
-       "W. Gomes / B. Sainz",
-       1.27
+       1.28
       ],
       [
        "Samu Ag. / Pepê A.C.",
-       1.28
-      ],
-      [
-       "O. Pietuszewski / Samu Ag.",
-       1.28
-      ],
-      [
-       "W. Gomes / G. Veiga",
-       1.28
-      ],
-      [
-       "Pepê A.C. / A. Silva",
-       1.32
-      ],
-      [
-       "O. Pietuszewski / A. Silva",
-       1.32
+       1.3
       ],
       [
        "Samu Ag. / V. Froholdt",
-       1.34
+       1.35
       ],
       [
        "Pepê A.C. / B. Sainz",
-       1.34
-      ],
-      [
-       "O. Pietuszewski / B. Sainz",
-       1.34
-      ],
-      [
-       "O. Pietuszewski / W. Gomes",
        1.36
-      ],
-      [
-       "G. Veiga / Pepê A.C.",
-       1.36
-      ],
-      [
-       "O. Pietuszewski / G. Veiga",
-       1.36
-      ],
-      [
-       "W. Gomes / Pepê A.C.",
-       1.36
-      ],
-      [
-       "V. Froholdt / A. Silva",
-       1.37
-      ],
-      [
-       "Samu Ag. / H. In-beom",
-       1.38
       ],
       [
        "G. Koutsias / Samu Ag.",
        1.39
       ],
       [
-       "U. Abubakar / Samu Ag.",
-       1.39
-      ],
-      [
-       "A. Varela / Samu Ag.",
-       1.41
+       "G. Veiga / Pepê A.C.",
+       1.42
       ],
       [
        "V. Froholdt / B. Sainz",
-       1.41
+       1.42
       ],
       [
-       "H. In-beom / A. Silva",
-       1.41
+       "O. Aranda / Samu Ag.",
+       1.45
+      ],
+      [
+       "G. Koutsias / B. Sainz",
+       1.48
+      ],
+      [
+       "P. Santos (10/02/2003) / Samu Ag.",
+       1.48
       ],
       [
        "G. Veiga / V. Froholdt",
-       1.42
+       1.48
       ],
       [
-       "W. Gomes / V. Froholdt",
-       1.42
+       "O. Aranda / B. Sainz",
+       1.55
+      ],
+      [
+       "G. Koutsias / G. Veiga",
+       1.56
+      ],
+      [
+       "P. Santos (10/02/2003) / B. Sainz",
+       1.59
+      ],
+      [
+       "V. Froholdt / Pepê A.C.",
+       1.62
+      ],
+      [
+       "O. Aranda / G. Veiga",
+       1.65
+      ],
+      [
+       "P. Santos (10/02/2003) / G. Veiga",
+       1.68
+      ],
+      [
+       "G. Koutsias / Pepê A.C.",
+       1.73
+      ],
+      [
+       "O. Aranda / Pepê A.C.",
+       1.86
+      ],
+      [
+       "G. Koutsias / V. Froholdt",
+       1.87
+      ],
+      [
+       "P. Santos (10/02/2003) / Pepê A.C.",
+       1.91
+      ],
+      [
+       "O. Aranda / V. Froholdt",
+       2.03
+      ],
+      [
+       "P. Santos (10/02/2003) / V. Froholdt",
+       2.1
+      ],
+      [
+       "G. Koutsias / O. Aranda",
+       2.22
+      ],
+      [
+       "G. Koutsias / P. Santos (10/02/2003)",
+       2.32
+      ],
+      [
+       "O. Aranda / P. Santos (10/02/2003)",
+       2.63
       ]
      ],
      "Liczba goli - Famalicao": [
       [
        "Powyżej 0,5",
-       1.77
+       1.95
       ],
       [
        "Poniżej 0,5",
-       1.94
+       1.75
       ],
       [
        "Powyżej 1,5",
-       4.65
+       5.0
       ],
       [
        "Poniżej 1,5",
-       1.16
+       1.1
       ],
       [
        "Powyżej 2,5",
-       20.0
-      ],
-      [
-       "Poniżej 2,5",
-       1.02
+       15.0
       ]
      ],
      "Liczba goli - Porto": [
@@ -558,49 +548,53 @@
       ],
       [
        "Poniżej 0,5",
-       7.75
+       6.5
       ],
       [
        "Powyżej 1,5",
-       1.44
+       1.42
       ],
       [
        "Poniżej 1,5",
-       2.6
+       2.5
       ],
       [
        "Powyżej 2,5",
-       2.33
+       2.4
       ],
       [
        "Poniżej 2,5",
-       1.54
+       1.46
       ],
       [
        "Powyżej 3,5",
-       4.3
+       5.25
       ],
       [
        "Poniżej 3,5",
-       1.18
+       1.1
       ],
       [
        "Powyżej 4,5",
-       8.0
+       9.0
       ],
       [
        "Poniżej 4,5",
-       1.05
+       1.03
+      ],
+      [
+       "Powyżej 5,5",
+       18.0
       ]
      ],
      "Handicap": [
       [
        "Famalicao (-2)",
-       125.0
+       50.0
       ],
       [
        "Remis (Famalicao -2)",
-       33.0
+       30.0
       ],
       [
        "Porto (+2)",
@@ -608,63 +602,63 @@
       ],
       [
        "Famalicao (-1)",
-       19.25
+       22.0
       ],
       [
        "Remis (Famalicao -1)",
-       10.25
+       10.0
       ],
       [
        "Porto (+1)",
-       1.08
+       1.06
       ],
       [
        "Famalicao (+1)",
-       3.08
+       3.25
       ],
       [
        "Remis (Famalicao +1)",
-       3.68
+       3.7
       ],
       [
        "Porto (-1)",
-       1.91
+       1.95
       ],
       [
        "Famalicao (+2)",
-       1.75
+       1.82
       ],
       [
        "Remis (Famalicao +2)",
-       4.05
+       4.1
       ],
       [
        "Porto (-2)",
-       3.32
+       3.4
       ],
       [
        "Famalicao (+3)",
-       1.27
+       1.3
       ],
       [
        "Remis (Famalicao +3)",
-       5.6
+       5.5
       ],
       [
        "Porto (-3)",
-       6.5
+       7.25
       ],
       [
        "Famalicao (+4)",
-       1.08
+       1.09
       ],
       [
        "Remis (Famalicao +4)",
-       8.5
+       9.5
       ],
       [
        "Porto (-4)",
-       13.0
+       15.0
       ],
       [
        "Famalicao (+5)",
@@ -672,122 +666,276 @@
       ],
       [
        "Remis (Famalicao +5)",
-       11.25
+       17.0
       ],
       [
        "Porto (-5)",
-       21.0
+       29.0
       ]
      ],
      "Dokładny wynik": [
       [
        "1 - 0",
-       17.5
+       12.0
       ],
       [
        "0 - 0",
-       15.75
+       12.0
       ],
       [
        "0 - 1",
-       6.0
+       5.0
       ],
       [
        "2 - 0",
-       45.0
+       24.0
       ],
       [
        "1 - 1",
-       8.0
+       7.0
       ],
       [
        "0 - 2",
-       5.4
+       4.8
       ],
       [
        "2 - 1",
-       21.0
+       14.0
       ],
       [
        "2 - 2",
-       18.75
+       14.0
       ],
       [
        "1 - 2",
-       7.0
+       6.5
       ],
       [
        "3 - 0",
-       175.0
+       45.0
       ],
       [
        "3 - 3",
-       100.0
+       40.0
       ],
       [
        "0 - 3",
-       7.0
+       5.75
       ],
       [
        "3 - 1",
-       80.0
-      ],
-      [
-       "4 - 4",
-       900.0
+       35.0
       ],
       [
        "1 - 3",
-       9.5
-      ],
-      [
-       "3 - 2",
-       75.0
-      ],
-      [
-       "Inny",
        8.5
       ],
       [
+       "3 - 2",
+       35.0
+      ],
+      [
        "2 - 3",
-       25.0
-      ],
-      [
-       "4 - 0",
-       1000.0
-      ],
-      [
-       "0 - 4",
-       12.5
-      ],
-      [
-       "4 - 1",
-       450.0
-      ],
-      [
-       "1 - 4",
-       16.5
+       17.0
       ],
       [
        "4 - 2",
-       400.0
+       55.0
+      ],
+      [
+       "0 - 4",
+       9.5
+      ],
+      [
+       "1 - 4",
+       12.0
       ],
       [
        "2 - 4",
-       43.0
-      ],
-      [
-       "4 - 3",
-       500.0
+       26.0
       ],
       [
        "3 - 4",
-       175.0
+       50.0
+      ],
+      [
+       "0 - 5",
+       16.0
+      ],
+      [
+       "1 - 5",
+       22.0
+      ],
+      [
+       "2 - 5",
+       40.0
+      ],
+      [
+       "0 - 6",
+       30.0
+      ],
+      [
+       "1 - 6",
+       40.0
+      ],
+      [
+       "2 - 6",
+       50.0
+      ],
+      [
+       "0 - 7",
+       45.0
+      ],
+      [
+       "1 - 7",
+       50.0
+      ]
+     ],
+     "Następny gol w 1. połowa - Gol 1": [
+      [
+       "Famalicao",
+       5.25
+      ],
+      [
+       "Brak Gola",
+       3.0
+      ],
+      [
+       "Porto",
+       1.78
+      ]
+     ],
+     "Dokładny wynik - 1. połowa": [
+      [
+       "1 - 0",
+       7.0
+      ],
+      [
+       "0 - 0",
+       3.0
+      ],
+      [
+       "0 - 1",
+       2.65
+      ],
+      [
+       "2 - 0",
+       26.0
+      ],
+      [
+       "1 - 1",
+       7.75
+      ],
+      [
+       "0 - 2",
+       5.75
+      ],
+      [
+       "2 - 1",
+       28.0
+      ],
+      [
+       "2 - 2",
+       45.0
+      ],
+      [
+       "0 - 3",
+       15.0
+      ],
+      [
+       "3 - 0",
+       60.0
+      ],
+      [
+       "0 - 4",
+       40.0
+      ],
+      [
+       "1 - 2",
+       14.0
+      ],
+      [
+       "1 - 3",
+       35.0
+      ]
+     ],
+     "Dokładny wynik - 2. połowa": [
+      [
+       "1 - 0",
+       8.0
+      ],
+      [
+       "0 - 0",
+       3.6
+      ],
+      [
+       "0 - 1",
+       2.9
+      ],
+      [
+       "2 - 0",
+       21.0
+      ],
+      [
+       "1 - 1",
+       6.5
+      ],
+      [
+       "0 - 2",
+       3.9
+      ],
+      [
+       "2 - 1",
+       18.0
+      ],
+      [
+       "2 - 2",
+       25.0
+      ],
+      [
+       "0 - 3",
+       7.5
+      ],
+      [
+       "3 - 0",
+       45.0
+      ],
+      [
+       "0 - 4",
+       16.0
+      ],
+      [
+       "3 - 1",
+       40.0
+      ],
+      [
+       "0 - 5",
+       30.0
+      ],
+      [
+       "1 - 2",
+       8.5
+      ],
+      [
+       "1 - 3",
+       15.0
+      ],
+      [
+       "1 - 4",
+       28.0
+      ],
+      [
+       "1 - 5",
+       45.0
+      ],
+      [
+       "2 - 3",
+       35.0
       ]
      ]
     },
-    "t": 1797883593,
-    "wiek_min": 30
+    "t": 1797886633,
+    "wiek_min": 0
    }
   },
   "md_e401885362": {
@@ -898,63 +1046,65 @@
     "nazwa": "Famalicao - Porto",
     "zgodnosc": 1.0,
     "kursy": {
-     "1": 7.5,
-     "X": 4.85,
-     "2": 1.31,
-     "1X": 3.02,
-     "12": 1.12,
-     "X2": 1.07,
-     "Over 0.5": 1.02,
-     "Under 0.5": 7.75,
-     "Over 1.5": 1.17,
+     "1": 8.5,
+     "X": 4.6,
+     "2": 1.3,
+     "1X": 2.75,
+     "12": 1.13,
+     "X2": 1.05,
+     "Over 0.5": 1.01,
+     "Under 0.5": 12.0,
+     "Over 1.5": 1.18,
      "Under 1.5": 3.9,
-     "Over 2.5": 1.58,
-     "Under 2.5": 2.1,
-     "Over 3.5": 2.42,
-     "Under 3.5": 1.43,
-     "Over 4.5": 4.0,
-     "Under 4.5": 1.16,
-     "Over 5.5": 6.4,
-     "Under 5.5": 1.05,
-     "BTTS Tak": 1.91,
-     "BTTS Nie": 1.71,
-     "H o0.5": 1.74,
-     "H o1.5": 4.4,
-     "H o2.5": 20.0,
-     "A o0.5": 1.07,
-     "A o1.5": 1.42,
-     "A o2.5": 2.3,
-     "A o3.5": 4.1,
-     "A o4.5": 7.0,
-     "H -2.5": 125.0,
-     "H -1.5": 17.75,
-     "A -1.5": 1.89,
-     "A -2.5": 3.25,
-     "A -3.5": 6.25,
-     "A -4.5": 12.0,
-     "A -5.5": 18.75
+     "Over 2.5": 1.7,
+     "Under 2.5": 1.95,
+     "Over 3.5": 3.0,
+     "Under 3.5": 1.3,
+     "Over 4.5": 5.0,
+     "Under 4.5": 1.1,
+     "Over 5.5": 10.0,
+     "Under 5.5": 1.02,
+     "Over 6.5": 18.0,
+     "BTTS Tak": 2.15,
+     "BTTS Nie": 1.58,
+     "H o0.5": 1.95,
+     "H o1.5": 5.0,
+     "H o2.5": 15.0,
+     "A o0.5": 1.08,
+     "A o1.5": 1.4,
+     "A o2.5": 2.4,
+     "A o3.5": 5.0,
+     "A o4.5": 9.0,
+     "A o5.5": 18.0,
+     "H -2.5": 50.0,
+     "H -1.5": 22.0,
+     "A -1.5": 1.95,
+     "A -2.5": 3.4,
+     "A -3.5": 7.25,
+     "A -4.5": 14.0,
+     "A -5.5": 29.0
     },
     "pelna": true,
-    "rynkow": 13,
+    "rynkow": 16,
     "oferta": {
      "Wynik meczu (z wyłączeniem dogrywki)": [
       [
        "Famalicao",
-       7.5
+       8.5
       ],
       [
        "Remis",
-       4.85
+       4.6
       ],
       [
        "Porto",
-       1.31
+       1.3
       ]
      ],
      "Przewaga dwoma bramkami lub wygrana w meczu (reg. czas)": [
       [
        "Famalicao",
-       6.75
+       7.75
       ],
       [
        "Porto",
@@ -964,39 +1114,53 @@
      "Wynik meczu - Xtra Wygrana": [
       [
        "Famalicao",
-       7.0
+       8.5
       ],
       [
        "Porto",
-       1.16
+       1.15
       ]
      ],
      "Podwójna Szansa": [
       [
        "Famalicao lub remis",
-       3.02
+       2.75
       ],
       [
        "Famalicao lub Porto",
-       1.12
+       1.13
       ],
       [
        "Remis lub Porto",
-       1.07
+       1.05
+      ]
+     ],
+     "Następny gol w czasie regulaminowym - Gol 1": [
+      [
+       "Famalicao",
+       3.8
+      ],
+      [
+       "Brak Gola",
+       12.0
+      ],
+      [
+       "Porto",
+       1.3
       ]
      ],
      "Gole Powyżej/Poniżej": [
       [
        "Powyżej 0,5",
-       1.02
+       1.01
       ],
       [
        "Poniżej 0,5",
-       7.75
+       12.0
       ],
       [
        "Powyżej 1,5",
-       1.17
+       1.18
       ],
       [
        "Poniżej 1,5",
@@ -1004,377 +1168,355 @@
       ],
       [
        "Powyżej 2,5",
-       1.58
+       1.7
       ],
       [
        "Poniżej 2,5",
-       2.1
+       1.95
       ],
       [
        "Powyżej 3,5",
-       2.42
+       3.0
       ],
       [
        "Poniżej 3,5",
-       1.43
+       1.3
       ],
       [
        "Powyżej 4,5",
-       4.0
+       5.0
       ],
       [
        "Poniżej 4,5",
-       1.16
+       1.1
       ],
       [
        "Powyżej 5,5",
-       6.4
+       10.0
       ],
       [
        "Poniżej 5,5",
-       1.05
+       1.02
+      ],
+      [
+       "Powyżej 6,5",
+       18.0
       ]
      ],
      "Oba zespoły strzelą gola": [
       [
        "Tak",
-       1.91
+       2.15
       ],
       [
        "Nie",
-       1.71
-      ]
-     ],
-     "Oba zespoły strzelą gola lub Powyżej 2,5 gola w meczu": [
-      [
-       "Tak",
-       1.45
-      ],
-      [
-       "Nie",
-       2.4
+       1.58
       ]
      ],
      "Którykolwiek zawodnik strzeli gola": [
       [
-       "A. Silva / Samu Ag.",
-       1.42
-      ],
-      [
        "B. Sainz / Samu Ag.",
-       1.49
-      ],
-      [
-       "W. Gomes / Samu Ag.",
-       1.52
-      ],
-      [
-       "B. Sainz / A. Silva",
-       1.52
+       1.25
       ],
       [
        "G. Veiga / Samu Ag.",
-       1.55
-      ],
-      [
-       "A. Silva / W. Gomes",
-       1.56
-      ],
-      [
-       "G. Veiga / A. Silva",
-       1.59
-      ],
-      [
-       "B. Sainz / W. Gomes",
-       1.65
-      ],
-      [
-       "O. Pietuszewski / Samu Ag.",
-       1.68
-      ],
-      [
-       "B. Sainz / G. Veiga",
-       1.69
+       1.34
       ],
       [
        "Samu Ag. / Pepê A.C.",
-       1.72
+       1.37
       ],
       [
-       "Samu Ag. / U. Abubakar",
-       1.73
-      ],
-      [
-       "O. Pietuszewski / A. Silva",
-       1.74
-      ],
-      [
-       "G. Veiga / W. Gomes",
-       1.74
+       "B. Sainz / G. Veiga",
+       1.42
       ],
       [
        "V. Froholdt / Samu Ag.",
-       1.74
-      ],
-      [
-       "G. Koutsias / Samu Ag.",
-       1.75
-      ],
-      [
-       "A. Silva / Pepê A.C.",
-       1.78
-      ],
-      [
-       "A. Silva / U. Abubakar",
-       1.79
-      ],
-      [
-       "V. Froholdt / A. Silva",
-       1.8
-      ],
-      [
-       "A. Silva / G. Koutsias",
-       1.81
-      ],
-      [
-       "A. Varela / Samu Ag.",
-       1.85
-      ],
-      [
-       "O. Aranda / Samu Ag.",
-       1.86
-      ],
-      [
-       "O. Pietuszewski / B. Sainz",
-       1.87
-      ],
-      [
-       "H. In-beom / Samu Ag.",
-       1.9
-      ],
-      [
-       "Samu Ag. / R. Beney",
-       1.91
-      ],
-      [
-       "A. Varela / A. Silva",
-       1.92
+       1.45
       ],
       [
        "B. Sainz / Pepê A.C.",
-       1.92
+       1.46
       ],
       [
-       "Samu Ag. / M. V. 'Sorriso'",
-       1.92
+       "G. Veiga / Pepê A.C.",
+       1.54
+      ],
+      [
+       "G. Koutsias / Samu Ag.",
+       1.55
+      ],
+      [
+       "B. Sainz / V. Froholdt",
+       1.57
+      ],
+      [
+       "O. Aranda / Samu Ag.",
+       1.61
       ],
       [
        "P. Santos (10/02/2003) / Samu Ag.",
+       1.64
+      ],
+      [
+       "G. Veiga / V. Froholdt",
+       1.68
+      ],
+      [
+       "B. Sainz / G. Koutsias",
+       1.71
+      ],
+      [
+       "V. Froholdt / Pepê A.C.",
+       1.73
+      ],
+      [
+       "B. Sainz / O. Aranda",
+       1.79
+      ],
+      [
+       "B. Sainz / P. Santos (10/02/2003)",
+       1.83
+      ],
+      [
+       "G. Veiga / G. Koutsias",
+       1.87
+      ],
+      [
+       "G. Koutsias / Pepê A.C.",
        1.94
       ],
       [
-       "O. Pietuszewski / W. Gomes",
-       1.94
+       "G. Veiga / O. Aranda",
+       2.0
+      ],
+      [
+       "G. Veiga / P. Santos (10/02/2003)",
+       2.05
+      ],
+      [
+       "O. Aranda / Pepê A.C.",
+       2.08
+      ],
+      [
+       "V. Froholdt / G. Koutsias",
+       2.08
+      ],
+      [
+       "P. Santos (10/02/2003) / Pepê A.C.",
+       2.15
+      ],
+      [
+       "V. Froholdt / O. Aranda",
+       2.27
+      ],
+      [
+       "V. Froholdt / P. Santos (10/02/2003)",
+       2.35
+      ],
+      [
+       "G. Koutsias / O. Aranda",
+       2.58
+      ],
+      [
+       "P. Santos (10/02/2003) / G. Koutsias",
+       2.7
+      ],
+      [
+       "P. Santos (10/02/2003) / O. Aranda",
+       2.93
       ]
      ],
      "Którykolwiek zawodnik strzeli gola lub zaliczy asystę": [
       [
-       "Samu Ag. / A. Silva",
-       1.2
-      ],
-      [
        "Samu Ag. / B. Sainz",
-       1.21
+       1.2
       ],
       [
        "G. Veiga / Samu Ag.",
        1.23
-      ],
-      [
-       "W. Gomes / Samu Ag.",
-       1.23
-      ],
-      [
-       "A. Silva / B. Sainz",
-       1.24
-      ],
-      [
-       "G. Veiga / A. Silva",
-       1.25
-      ],
-      [
-       "W. Gomes / A. Silva",
-       1.25
       ],
       [
        "G. Veiga / B. Sainz",
        1.27
       ],
       [
-       "W. Gomes / B. Sainz",
-       1.27
-      ],
-      [
        "Samu Ag. / Pepê A.C.",
-       1.28
-      ],
-      [
-       "O. Pietuszewski / Samu Ag.",
-       1.28
-      ],
-      [
-       "W. Gomes / G. Veiga",
-       1.28
-      ],
-      [
-       "Pepê A.C. / A. Silva",
-       1.32
-      ],
-      [
-       "O. Pietuszewski / A. Silva",
-       1.32
+       1.29
       ],
       [
        "Samu Ag. / V. Froholdt",
-       1.34
+       1.33
       ],
       [
        "Pepê A.C. / B. Sainz",
-       1.34
-      ],
-      [
-       "O. Pietuszewski / B. Sainz",
-       1.34
-      ],
-      [
-       "O. Pietuszewski / W. Gomes",
-       1.36
-      ],
-      [
-       "G. Veiga / Pepê A.C.",
-       1.36
-      ],
-      [
-       "O. Pietuszewski / G. Veiga",
-       1.36
-      ],
-      [
-       "W. Gomes / Pepê A.C.",
-       1.36
-      ],
-      [
-       "V. Froholdt / A. Silva",
-       1.37
-      ],
-      [
-       "Samu Ag. / H. In-beom",
-       1.38
+       1.35
       ],
       [
        "G. Koutsias / Samu Ag.",
        1.39
       ],
       [
-       "U. Abubakar / Samu Ag.",
+       "G. Veiga / Pepê A.C.",
        1.39
-      ],
-      [
-       "A. Varela / Samu Ag.",
-       1.41
       ],
       [
        "V. Froholdt / B. Sainz",
        1.41
       ],
       [
-       "H. In-beom / A. Silva",
-       1.41
+       "O. Aranda / Samu Ag.",
+       1.44
       ],
       [
        "G. Veiga / V. Froholdt",
-       1.42
+       1.45
       ],
       [
-       "W. Gomes / V. Froholdt",
-       1.42
+       "G. Koutsias / B. Sainz",
+       1.47
+      ],
+      [
+       "P. Santos (10/02/2003) / Samu Ag.",
+       1.48
+      ],
+      [
+       "G. Koutsias / G. Veiga",
+       1.53
+      ],
+      [
+       "O. Aranda / B. Sainz",
+       1.55
+      ],
+      [
+       "P. Santos (10/02/2003) / B. Sainz",
+       1.59
+      ],
+      [
+       "V. Froholdt / Pepê A.C.",
+       1.59
+      ],
+      [
+       "O. Aranda / G. Veiga",
+       1.61
+      ],
+      [
+       "P. Santos (10/02/2003) / G. Veiga",
+       1.65
+      ],
+      [
+       "G. Koutsias / Pepê A.C.",
+       1.7
+      ],
+      [
+       "G. Koutsias / V. Froholdt",
+       1.8
+      ],
+      [
+       "O. Aranda / Pepê A.C.",
+       1.82
+      ],
+      [
+       "P. Santos (10/02/2003) / Pepê A.C.",
+       1.89
+      ],
+      [
+       "O. Aranda / V. Froholdt",
+       1.95
+      ],
+      [
+       "P. Santos (10/02/2003) / V. Froholdt",
+       2.05
+      ],
+      [
+       "G. Koutsias / O. Aranda",
+       2.15
+      ],
+      [
+       "G. Koutsias / P. Santos (10/02/2003)",
+       2.28
+      ],
+      [
+       "O. Aranda / P. Santos (10/02/2003)",
+       2.55
       ]
      ],
      "Liczba goli - Famalicao": [
       [
        "Powyżej 0,5",
-       1.74
+       1.95
       ],
       [
        "Poniżej 0,5",
-       1.9
+       1.75
       ],
       [
        "Powyżej 1,5",
-       4.4
+       5.0
       ],
       [
        "Poniżej 1,5",
-       1.15
+       1.1
       ],
       [
        "Powyżej 2,5",
-       20.0
-      ],
-      [
-       "Poniżej 2,5",
-       1.01
+       15.0
       ]
      ],
      "Liczba goli - Porto": [
       [
        "Powyżej 0,5",
-       1.07
+       1.08
       ],
       [
        "Poniżej 0,5",
-       7.75
+       6.5
       ],
       [
        "Powyżej 1,5",
-       1.42
+       1.4
       ],
       [
        "Poniżej 1,5",
-       2.52
+       2.55
       ],
       [
        "Powyżej 2,5",
-       2.3
+       2.4
       ],
       [
        "Poniżej 2,5",
-       1.52
+       1.46
       ],
       [
        "Powyżej 3,5",
-       4.1
+       5.0
       ],
       [
        "Poniżej 3,5",
-       1.17
+       1.1
       ],
       [
        "Powyżej 4,5",
-       7.0
+       9.0
       ],
       [
        "Poniżej 4,5",
-       1.04
+       1.03
+      ],
+      [
+       "Powyżej 5,5",
+       18.0
       ]
      ],
      "Handicap": [
       [
        "Famalicao (-2)",
-       125.0
+       50.0
       ],
       [
        "Remis (Famalicao -2)",
-       33.0
+       30.0
       ],
       [
        "Porto (+2)",
@@ -1382,186 +1524,336 @@
       ],
       [
        "Famalicao (-1)",
-       17.75
+       22.0
       ],
       [
        "Remis (Famalicao -1)",
-       10.25
-      ],
-      [
-       "Porto (+1)",
-       1.07
-      ],
-      [
-       "Famalicao (+1)",
-       3.02
-      ],
-      [
-       "Remis (Famalicao +1)",
-       3.58
-      ],
-      [
-       "Porto (-1)",
-       1.89
-      ],
-      [
-       "Famalicao (+2)",
-       1.73
-      ],
-      [
-       "Remis (Famalicao +2)",
-       3.95
-      ],
-      [
-       "Porto (-2)",
-       3.25
-      ],
-      [
-       "Famalicao (+3)",
-       1.26
-      ],
-      [
-       "Remis (Famalicao +3)",
-       5.4
-      ],
-      [
-       "Porto (-3)",
-       6.25
-      ],
-      [
-       "Famalicao (+4)",
-       1.08
-      ],
-      [
-       "Remis (Famalicao +4)",
-       8.0
-      ],
-      [
-       "Porto (-4)",
-       12.0
-      ],
-      [
-       "Famalicao (+5)",
-       1.01
-      ],
-      [
-       "Remis (Famalicao +5)",
        10.0
       ],
       [
+       "Porto (+1)",
+       1.06
+      ],
+      [
+       "Famalicao (+1)",
+       3.25
+      ],
+      [
+       "Remis (Famalicao +1)",
+       3.7
+      ],
+      [
+       "Porto (-1)",
+       1.95
+      ],
+      [
+       "Famalicao (+2)",
+       1.82
+      ],
+      [
+       "Remis (Famalicao +2)",
+       4.1
+      ],
+      [
+       "Porto (-2)",
+       3.4
+      ],
+      [
+       "Famalicao (+3)",
+       1.3
+      ],
+      [
+       "Remis (Famalicao +3)",
+       5.5
+      ],
+      [
+       "Porto (-3)",
+       7.25
+      ],
+      [
+       "Famalicao (+4)",
+       1.09
+      ],
+      [
+       "Remis (Famalicao +4)",
+       10.0
+      ],
+      [
+       "Porto (-4)",
+       14.0
+      ],
+      [
+       "Famalicao (+5)",
+       1.02
+      ],
+      [
+       "Remis (Famalicao +5)",
+       17.0
+      ],
+      [
        "Porto (-5)",
-       18.75
+       29.0
       ]
      ],
      "Dokładny wynik": [
       [
        "1 - 0",
-       17.5
+       12.0
       ],
       [
        "0 - 0",
-       15.75
+       12.0
       ],
       [
        "0 - 1",
-       6.0
+       5.0
       ],
       [
        "2 - 0",
-       45.0
+       24.0
       ],
       [
        "1 - 1",
-       8.0
+       7.0
       ],
       [
        "0 - 2",
-       5.4
+       4.8
       ],
       [
        "2 - 1",
-       21.0
+       15.0
       ],
       [
        "2 - 2",
-       18.75
+       14.0
       ],
       [
        "1 - 2",
-       7.0
+       6.5
       ],
       [
        "3 - 0",
-       175.0
+       45.0
       ],
       [
        "3 - 3",
-       100.0
+       40.0
       ],
       [
        "0 - 3",
-       7.0
+       5.75
       ],
       [
        "3 - 1",
-       80.0
-      ],
-      [
-       "4 - 4",
-       900.0
+       35.0
       ],
       [
        "1 - 3",
-       9.5
-      ],
-      [
-       "3 - 2",
-       75.0
-      ],
-      [
-       "Inny",
        8.5
       ],
       [
-       "2 - 3",
-       25.0
+       "3 - 2",
+       35.0
       ],
       [
-       "4 - 0",
-       1000.0
+       "2 - 3",
+       17.0
       ],
       [
        "0 - 4",
-       12.5
-      ],
-      [
-       "4 - 1",
-       450.0
+       9.5
       ],
       [
        "1 - 4",
-       16.5
-      ],
-      [
-       "4 - 2",
-       400.0
+       12.0
       ],
       [
        "2 - 4",
-       43.0
-      ],
-      [
-       "4 - 3",
-       500.0
+       26.0
       ],
       [
        "3 - 4",
-       175.0
+       50.0
+      ],
+      [
+       "0 - 5",
+       16.0
+      ],
+      [
+       "1 - 5",
+       22.0
+      ],
+      [
+       "2 - 5",
+       40.0
+      ],
+      [
+       "0 - 6",
+       30.0
+      ],
+      [
+       "1 - 6",
+       40.0
+      ],
+      [
+       "2 - 6",
+       50.0
+      ],
+      [
+       "0 - 7",
+       45.0
+      ],
+      [
+       "1 - 7",
+       50.0
+      ]
+     ],
+     "Następny gol w 1. połowa - Gol 1": [
+      [
+       "Famalicao",
+       5.25
+      ],
+      [
+       "Brak Gola",
+       3.0
+      ],
+      [
+       "Porto",
+       1.78
+      ]
+     ],
+     "Dokładny wynik - 1. połowa": [
+      [
+       "1 - 0",
+       7.0
+      ],
+      [
+       "0 - 0",
+       3.0
+      ],
+      [
+       "0 - 1",
+       2.65
+      ],
+      [
+       "2 - 0",
+       26.0
+      ],
+      [
+       "1 - 1",
+       7.75
+      ],
+      [
+       "0 - 2",
+       5.75
+      ],
+      [
+       "2 - 1",
+       28.0
+      ],
+      [
+       "2 - 2",
+       45.0
+      ],
+      [
+       "0 - 3",
+       15.0
+      ],
+      [
+       "3 - 0",
+       60.0
+      ],
+      [
+       "0 - 4",
+       40.0
+      ],
+      [
+       "1 - 2",
+       14.0
+      ],
+      [
+       "1 - 3",
+       35.0
+      ]
+     ],
+     "Dokładny wynik - 2. połowa": [
+      [
+       "1 - 0",
+       8.0
+      ],
+      [
+       "0 - 0",
+       3.6
+      ],
+      [
+       "0 - 1",
+       2.9
+      ],
+      [
+       "2 - 0",
+       21.0
+      ],
+      [
+       "1 - 1",
+       6.5
+      ],
+      [
+       "0 - 2",
+       3.9
+      ],
+      [
+       "2 - 1",
+       18.0
+      ],
+      [
+       "2 - 2",
+       25.0
+      ],
+      [
+       "0 - 3",
+       7.5
+      ],
+      [
+       "3 - 0",
+       45.0
+      ],
+      [
+       "0 - 4",
+       16.0
+      ],
+      [
+       "3 - 1",
+       40.0
+      ],
+      [
+       "0 - 5",
+       30.0
+      ],
+      [
+       "1 - 2",
+       8.5
+      ],
+      [
+       "1 - 3",
+       15.0
+      ],
+      [
+       "1 - 4",
+       28.0
+      ],
+      [
+       "1 - 5",
+       45.0
+      ],
+      [
+       "2 - 3",
+       35.0
       ]
      ]
     },
-    "t": 1797884672,
-    "wiek_min": 12
+    "t": 1797886627,
+    "wiek_min": 0
    }
   },
   "md_e401879202": {
@@ -1619,141 +1911,112 @@
     "nazwa": "Chelsea - Aston Villa",
     "zgodnosc": 1.0,
     "kursy": {
-     "1": 3.3,
-     "X": 3.5,
-     "2": 1.95,
-     "1X": 1.7,
-     "12": 1.23,
-     "X2": 1.25,
-     "Over 1.5": 1.01,
-     "Under 1.5": 10.5,
-     "Over 2.5": 1.3,
-     "Under 2.5": 3.0,
-     "Over 3.5": 2.05,
-     "Under 3.5": 1.62,
-     "Over 4.5": 3.4,
-     "Under 4.5": 1.24,
+     "1": 10.5,
+     "X": 5.25,
+     "2": 1.23,
+     "1X": 3.1,
+     "12": 1.1,
+     "X2": 1.03,
+     "Over 2.5": 1.08,
+     "Under 2.5": 5.75,
+     "Over 3.5": 1.68,
+     "Under 3.5": 2.05,
+     "Over 4.5": 3.15,
+     "Under 4.5": 1.28,
      "Over 5.5": 7.0,
      "Under 5.5": 1.07,
-     "Over 6.5": 12.0,
-     "Under 6.5": 1.01,
-     "Over 7.5": 25.0,
-     "BTTS Tak": 1.18,
-     "BTTS Nie": 3.9,
-     "H o0.5": 1.2,
-     "H o1.5": 1.9,
-     "H o2.5": 4.0,
-     "H o3.5": 12.0,
-     "H o4.5": 18.0,
-     "A o1.5": 1.48,
-     "A o2.5": 3.3,
-     "A o3.5": 11.0,
-     "A o4.5": 20.0,
-     "H -3.5": 35.0,
-     "H -2.5": 16.0,
-     "H -1.5": 7.75,
-     "A -1.5": 3.8,
-     "A -2.5": 9.25,
-     "A -3.5": 21.0,
-     "A -4.5": 45.0
+     "Over 6.5": 14.0,
+     "BTTS Tak": 1.32,
+     "BTTS Nie": 2.9,
+     "H o0.5": 1.35,
+     "H o1.5": 2.5,
+     "H o2.5": 6.25,
+     "H o3.5": 24.0,
+     "A o2.5": 1.95,
+     "A o3.5": 6.0,
+     "A o4.5": 15.0,
+     "H -2.5": 50.0,
+     "H -1.5": 24.0,
+     "A -1.5": 1.9,
+     "A -2.5": 4.4,
+     "A -3.5": 13.0,
+     "A -4.5": 35.0
     },
     "pelna": true,
-    "rynkow": 16,
+    "rynkow": 13,
     "oferta": {
      "Wynik meczu (z wyłączeniem dogrywki)": [
       [
        "Chelsea",
-       3.3
+       10.5
       ],
       [
        "Remis",
-       3.5
+       5.25
       ],
       [
        "Aston Villa",
-       1.95
+       1.23
       ]
      ],
      "Przewaga dwoma bramkami lub wygrana w meczu (reg. czas)": [
       [
        "Chelsea",
-       3.27
-      ],
-      [
-       "Aston Villa",
-       1.71
-      ]
-     ],
-     "Wynik meczu - Xtra Wygrana": [
-      [
-       "Chelsea",
-       2.68
-      ],
-      [
-       "Aston Villa",
-       1.62
+       10.5
       ]
      ],
      "Podwójna Szansa": [
       [
        "Chelsea lub remis",
-       1.7
+       3.1
       ],
       [
        "Chelsea lub Aston Villa",
-       1.23
+       1.1
       ],
       [
        "Remis lub Aston Villa",
-       1.25
+       1.03
       ]
      ],
-     "Następny gol w czasie regulaminowym - Gol 2": [
+     "Następny gol w czasie regulaminowym - Gol 3": [
       [
        "Chelsea",
-       1.65
+       1.7
       ],
       [
        "Brak Gola",
-       10.5
+       5.75
       ],
       [
        "Aston Villa",
-       2.45
+       2.9
       ]
      ],
      "Gole Powyżej/Poniżej": [
       [
-       "Powyżej 1,5",
-       1.01
-      ],
-      [
-       "Poniżej 1,5",
-       10.5
-      ],
-      [
        "Powyżej 2,5",
-       1.3
+       1.08
       ],
       [
        "Poniżej 2,5",
-       3.0
+       5.75
       ],
       [
        "Powyżej 3,5",
-       2.05
+       1.68
       ],
       [
        "Poniżej 3,5",
-       1.62
+       2.05
       ],
       [
        "Powyżej 4,5",
-       3.4
+       3.15
       ],
       [
        "Poniżej 4,5",
-       1.24
+       1.28
       ],
       [
        "Powyżej 5,5",
@@ -1765,369 +2028,321 @@
       ],
       [
        "Powyżej 6,5",
-       12.0
-      ],
-      [
-       "Poniżej 6,5",
-       1.01
-      ],
-      [
-       "Powyżej 7,5",
-       25.0
+       14.0
       ]
      ],
      "Oba zespoły strzelą gola": [
       [
        "Tak",
-       1.18
+       1.32
       ],
       [
        "Nie",
-       3.9
+       2.9
       ]
      ],
      "Którykolwiek zawodnik strzeli gola": [
       [
        "D. Welbeck / Estêvão Willian",
-       1.51
+       1.74
       ],
       [
        "D. Welbeck / M. Rogers",
-       1.53
-      ],
-      [
-       "D. Welbeck / N. Jackson",
-       1.54
+       1.75
       ],
       [
        "M. Rogers / Estêvão Willian",
-       1.54
+       1.77
       ],
       [
-       "N. Jackson / Estêvão Willian",
-       1.56
-      ],
-      [
-       "N. Jackson / M. Rogers",
-       1.56
-      ],
-      [
-       "D. Welbeck / P. Neto",
-       1.68
-      ],
-      [
-       "P. Neto / Estêvão Willian",
-       1.7
-      ],
-      [
-       "M. Rogers / P. Neto",
-       1.71
-      ],
-      [
-       "N. Jackson / P. Neto",
-       1.72
-      ],
-      [
-       "J. Manzambi / D. Welbeck",
+       "D. Welbeck / N. Jackson",
        1.87
       ],
       [
-       "J. Manzambi / Estêvão Willian",
-       1.9
+       "N. Jackson / Estêvão Willian",
+       1.89
       ],
       [
-       "J. Manzambi / M. Rogers",
-       1.92
+       "N. Jackson / M. Rogers",
+       1.91
       ],
       [
-       "J. Manzambi / N. Jackson",
+       "D. Welbeck / P. Neto",
        1.93
       ],
       [
-       "J. Manzambi / P. Neto",
-       2.1
+       "P. Neto / Estêvão Willian",
+       1.96
+      ],
+      [
+       "M. Rogers / P. Neto",
+       1.98
+      ],
+      [
+       "N. Jackson / P. Neto",
+       2.05
+      ],
+      [
+       "J. Manzambi / D. Welbeck",
+       2.25
+      ],
+      [
+       "J. Manzambi / Estêvão Willian",
+       2.32
+      ],
+      [
+       "J. Manzambi / M. Rogers",
+       2.35
+      ],
+      [
+       "J. Manzambi / N. Jackson",
+       2.48
       ],
       [
        "J. Gomes / D. Welbeck",
-       2.18
+       2.58
       ],
       [
-       "J. Gomes / Estêvão Willian",
-       2.23
-      ],
-      [
-       "J. Gomes / M. Rogers",
-       2.27
-      ],
-      [
-       "J. Gomes / N. Jackson",
-       2.3
-      ],
-      [
-       "J. Gomes / P. Neto",
+       "J. Manzambi / P. Neto",
        2.6
       ],
       [
+       "J. Gomes / Estêvão Willian",
+       2.72
+      ],
+      [
+       "J. Gomes / M. Rogers",
+       2.75
+      ],
+      [
+       "J. Gomes / N. Jackson",
+       3.0
+      ],
+      [
+       "J. Gomes / P. Neto",
+       3.18
+      ],
+      [
        "J. Manzambi / J. Gomes",
-       3.02
+       4.05
       ]
      ],
      "Którykolwiek zawodnik strzeli gola lub zaliczy asystę": [
       [
-       "D. Welbeck / M. Rogers",
-       1.39
-      ],
-      [
        "M. Rogers / Estêvão Willian",
-       1.39
+       1.62
       ],
       [
-       "D. Welbeck / Estêvão Willian",
-       1.42
+       "D. Welbeck / M. Rogers",
+       1.66
       ],
       [
        "N. Jackson / M. Rogers",
-       1.42
+       1.68
+      ],
+      [
+       "D. Welbeck / Estêvão Willian",
+       1.69
       ],
       [
        "P. Neto / M. Rogers",
-       1.43
-      ],
-      [
-       "N. Jackson / D. Welbeck",
-       1.45
+       1.7
       ],
       [
        "N. Jackson / Estêvão Willian",
-       1.45
-      ],
-      [
-       "D. Welbeck / P. Neto",
-       1.46
+       1.71
       ],
       [
        "P. Neto / Estêvão Willian",
-       1.46
+       1.73
+      ],
+      [
+       "N. Jackson / D. Welbeck",
+       1.74
+      ],
+      [
+       "D. Welbeck / P. Neto",
+       1.77
       ],
       [
        "N. Jackson / P. Neto",
-       1.5
+       1.8
       ],
       [
        "M. Rogers / J. Gomes",
-       1.79
-      ],
-      [
-       "D. Welbeck / J. Gomes",
-       1.85
+       2.17
       ],
       [
        "Estêvão Willian / J. Gomes",
-       1.85
+       2.22
+      ],
+      [
+       "D. Welbeck / J. Gomes",
+       2.3
       ],
       [
        "N. Jackson / J. Gomes",
-       1.93
+       2.37
       ],
       [
        "P. Neto / J. Gomes",
-       1.97
+       2.42
       ]
      ],
      "Liczba goli - Chelsea": [
       [
        "Powyżej 0,5",
-       1.2
+       1.35
       ],
       [
        "Poniżej 0,5",
-       4.2
+       3.0
       ],
       [
        "Powyżej 1,5",
-       1.9
+       2.5
       ],
       [
        "Poniżej 1,5",
-       1.75
+       1.42
       ],
       [
        "Powyżej 2,5",
-       4.0
+       6.25
       ],
       [
        "Poniżej 2,5",
-       1.17
+       1.07
       ],
       [
        "Powyżej 3,5",
-       12.0
-      ],
-      [
-       "Poniżej 3,5",
-       1.01
-      ],
-      [
-       "Powyżej 4,5",
-       18.0
+       24.0
       ]
      ],
      "Liczba goli - Aston Villa": [
       [
-       "Powyżej 1,5",
-       1.48
-      ],
-      [
-       "Poniżej 1,5",
-       2.35
-      ],
-      [
        "Powyżej 2,5",
-       3.3
+       1.95
       ],
       [
        "Poniżej 2,5",
-       1.25
+       1.7
       ],
       [
        "Powyżej 3,5",
-       11.0
+       6.0
       ],
       [
        "Poniżej 3,5",
-       1.01
+       1.1
       ],
       [
        "Powyżej 4,5",
-       20.0
+       15.0
       ]
      ],
      "Handicap": [
       [
-       "Chelsea (-3)",
-       35.0
-      ],
-      [
-       "Remis (Chelsea -3)",
-       18.0
-      ],
-      [
-       "Aston Villa (+3)",
-       1.02
-      ],
-      [
        "Chelsea (-2)",
-       16.0
+       50.0
       ],
       [
        "Remis (Chelsea -2)",
-       9.75
-      ],
-      [
-       "Aston Villa (+2)",
-       1.08
-      ],
-      [
-       "Chelsea (-1)",
-       7.75
-      ],
-      [
-       "Remis (Chelsea -1)",
-       5.25
-      ],
-      [
-       "Aston Villa (+1)",
-       1.3
-      ],
-      [
-       "Chelsea (+1)",
-       1.82
-      ],
-      [
-       "Remis (Chelsea +1)",
-       3.6
-      ],
-      [
-       "Aston Villa (-1)",
-       3.8
-      ],
-      [
-       "Chelsea (+2)",
-       1.24
-      ],
-      [
-       "Remis (Chelsea +2)",
-       5.75
-      ],
-      [
-       "Aston Villa (-2)",
-       9.25
-      ],
-      [
-       "Chelsea (+3)",
-       1.06
-      ],
-      [
-       "Remis (Chelsea +3)",
-       10.0
-      ],
-      [
-       "Aston Villa (-3)",
-       21.0
-      ],
-      [
-       "Chelsea (+4)",
-       1.01
-      ],
-      [
-       "Remis (Chelsea +4)",
        30.0
       ],
       [
+       "Aston Villa (+2)",
+       1.01
+      ],
+      [
+       "Chelsea (-1)",
+       24.0
+      ],
+      [
+       "Remis (Chelsea -1)",
+       11.5
+      ],
+      [
+       "Aston Villa (+1)",
+       1.04
+      ],
+      [
+       "Chelsea (+1)",
+       3.9
+      ],
+      [
+       "Remis (Chelsea +1)",
+       3.25
+      ],
+      [
+       "Aston Villa (-1)",
+       1.9
+      ],
+      [
+       "Chelsea (+2)",
+       1.85
+      ],
+      [
+       "Remis (Chelsea +2)",
+       3.1
+      ],
+      [
+       "Aston Villa (-2)",
+       4.4
+      ],
+      [
+       "Chelsea (+3)",
+       1.2
+      ],
+      [
+       "Remis (Chelsea +3)",
+       5.5
+      ],
+      [
+       "Aston Villa (-3)",
+       13.0
+      ],
+      [
+       "Chelsea (+4)",
+       1.03
+      ],
+      [
+       "Remis (Chelsea +4)",
+       13.0
+      ],
+      [
        "Aston Villa (-4)",
-       45.0
+       35.0
       ]
      ],
      "Dokładny wynik": [
       [
-       "2 - 1",
-       6.0
-      ],
-      [
-       "1 - 1",
-       5.0
-      ],
-      [
-       "0 - 1",
+       "3 - 2",
        10.5
       ],
       [
-       "3 - 1",
-       10.0
-      ],
-      [
        "2 - 2",
-       6.5
-      ],
-      [
-       "0 - 2",
-       8.0
-      ],
-      [
-       "3 - 2",
-       10.0
-      ],
-      [
-       "3 - 3",
-       16.0
-      ],
-      [
-       "1 - 2",
        5.25
       ],
       [
-       "4 - 1",
-       18.0
+       "0 - 2",
+       5.75
+      ],
+      [
+       "4 - 2",
+       22.0
+      ],
+      [
+       "3 - 3",
+       15.0
+      ],
+      [
+       "1 - 2",
+       3.6
+      ],
+      [
+       "4 - 3",
+       35.0
       ],
       [
        "4 - 4",
@@ -2135,67 +2350,47 @@
       ],
       [
        "0 - 3",
-       12.0
-      ],
-      [
-       "4 - 2",
-       19.0
-      ],
-      [
-       "1 - 3",
-       9.25
-      ],
-      [
-       "4 - 3",
-       29.0
-      ],
-      [
-       "2 - 3",
-       10.5
-      ],
-      [
-       "5 - 1",
-       30.0
-      ],
-      [
-       "0 - 4",
-       22.0
+       6.25
       ],
       [
        "5 - 2",
-       35.0
+       45.0
       ],
       [
-       "1 - 4",
-       18.0
+       "1 - 3",
+       5.25
       ],
       [
        "5 - 3",
        50.0
       ],
       [
-       "2 - 4",
-       21.0
+       "2 - 3",
+       8.0
       ],
       [
-       "6 - 1",
-       50.0
+       "0 - 4",
+       13.0
+      ],
+      [
+       "1 - 4",
+       11.5
+      ],
+      [
+       "2 - 4",
+       17.0
       ],
       [
        "3 - 4",
        30.0
       ],
       [
-       "6 - 2",
-       50.0
-      ],
-      [
        "0 - 5",
-       40.0
+       30.0
       ],
       [
        "1 - 5",
-       35.0
+       30.0
       ],
       [
        "2 - 5",
@@ -2204,70 +2399,10 @@
       [
        "3 - 5",
        50.0
-      ]
-     ],
-     "Następny gol w 1. połowa - Gol 2": [
-      [
-       "Chelsea",
-       2.75
       ],
       [
-       "Brak Gola",
-       2.05
-      ],
-      [
-       "Aston Villa",
-       4.2
-      ]
-     ],
-     "Dokładny wynik - 1. połowa": [
-      [
-       "2 - 1",
-       10.5
-      ],
-      [
-       "1 - 1",
-       3.3
-      ],
-      [
-       "0 - 1",
-       2.05
-      ],
-      [
-       "3 - 1",
-       35.0
-      ],
-      [
-       "2 - 2",
-       23.0
-      ],
-      [
-       "0 - 2",
-       4.8
-      ],
-      [
-       "3 - 2",
-       55.0
-      ],
-      [
-       "0 - 3",
-       19.0
-      ],
-      [
-       "0 - 4",
-       55.0
-      ],
-      [
-       "1 - 2",
-       8.5
-      ],
-      [
-       "1 - 3",
-       30.0
-      ],
-      [
-       "2 - 3",
-       55.0
+       "1 - 6",
+       50.0
       ]
      ],
      "Dokładny wynik - 2. połowa": [
@@ -2277,27 +2412,27 @@
       ],
       [
        "0 - 0",
-       4.0
+       4.3
       ],
       [
        "0 - 1",
-       5.5
-      ],
-      [
-       "2 - 0",
        5.75
       ],
       [
+       "2 - 0",
+       5.0
+      ],
+      [
        "1 - 1",
-       4.8
+       5.0
       ],
       [
        "0 - 2",
-       11.0
+       12.0
       ],
       [
        "2 - 1",
-       8.0
+       7.5
       ],
       [
        "2 - 2",
@@ -2305,56 +2440,56 @@
       ],
       [
        "0 - 3",
-       24.0
+       28.0
       ],
       [
        "3 - 0",
-       11.5
-      ],
-      [
-       "0 - 4",
-       45.0
-      ],
-      [
-       "3 - 1",
-       15.0
+       9.75
       ],
       [
        "1 - 2",
        10.5
       ],
       [
-       "3 - 2",
-       28.0
+       "3 - 1",
+       14.0
       ],
       [
        "1 - 3",
-       25.0
+       27.0
       ],
       [
-       "4 - 0",
-       24.0
+       "3 - 2",
+       27.0
       ],
       [
        "2 - 3",
        35.0
       ],
       [
+       "4 - 0",
+       20.0
+      ],
+      [
        "4 - 1",
-       30.0
+       29.0
       ],
       [
        "4 - 2",
-       45.0
+       40.0
       ],
       [
        "5 - 0",
        40.0
+      ],
+      [
+       "5 - 1",
+       45.0
       ]
      ]
     },
-    "t": 1797884674,
-    "wiek_min": 12
+    "t": 1797886628,
+    "wiek_min": 0
    }
   },
   "md_e401900903": {
@@ -2366,8 +2501,8 @@
     "pelna": false,
     "rynkow": 0,
     "oferta": {},
-    "t": 1797884675,
-    "wiek_min": 12
+    "t": 1797886629,
+    "wiek_min": 0
    }
   },
   "md_e401925379": {
@@ -2700,8 +2835,8 @@
       ]
      ]
     },
-    "t": 1797884676,
-    "wiek_min": 12
+    "t": 1797886630,
+    "wiek_min": 0
    }
   },
   "md_e401925378": {
@@ -3046,8 +3181,8 @@
       ]
      ]
     },
-    "t": 1797884677,
-    "wiek_min": 12
+    "t": 1797886631,
+    "wiek_min": 0
    }
   }
  },
@@ -4274,19 +4409,56 @@
   "betclic": {
    "bledy": [],
    "niedopasowane": [],
-   "stron": 0,
-   "z_pamieci": 6,
-   "swiezych": 0,
-   "do_odczytu": 0,
+   "stron": 7,
+   "z_pamieci": 0,
+   "swiezych": 6,
+   "do_odczytu": 6,
    "dopasowane": 6,
    "nasze_mecze": 6,
-   "rynki_przyklad": {},
-   "sekund": 0,
+   "rynki_przyklad": {
+    "pilka": {
+     "Famalicao - Porto": [
+      "Dokładny wynik",
+      "Dokładny wynik - 1. połowa",
+      "Dokładny wynik - 2. połowa",
+      "Gole Powyżej/Poniżej",
+      "Handicap",
+      "Którykolwiek zawodnik strzeli gola",
+      "Którykolwiek zawodnik strzeli gola lub zaliczy asystę",
+      "Liczba goli - Famalicao",
+      "Liczba goli - Porto",
+      "Następny gol w 1. połowa - Gol 1",
+      "Następny gol w czasie regulaminowym - Gol 1",
+      "Oba zespoły strzelą gola",
+      "Podwójna Szansa",
+      "Przewaga dwoma bramkami lub wygrana w meczu (reg. czas)",
+      "Wynik meczu (z wyłączeniem dogrywki)",
+      "Wynik meczu - Xtra Wygrana"
+     ],
+     "Chelsea - Aston Villa": [
+      "Dokładny wynik",
+      "Dokładny wynik - 2. połowa",
+      "Gole Powyżej/Poniżej",
+      "Handicap",
+      "Którykolwiek zawodnik strzeli gola",
+      "Którykolwiek zawodnik strzeli gola lub zaliczy asystę",
+      "Liczba goli - Aston Villa",
+      "Liczba goli - Chelsea",
+      "Następny gol w czasie regulaminowym - Gol 3",
+      "Oba zespoły strzelą gola",
+      "Podwójna Szansa",
+      "Przewaga dwoma bramkami lub wygrana w meczu (reg. czas)",
+      "Wynik meczu (z wyłączeniem dogrywki)"
+     ]
+    }
+   },
+   "sekund": 9,
    "z_kursami": 5,
    "kandydaci": 5,
    "kandydaci_z_kursem": 4
   }
  },
  "lista": "9060286a88eb",
- "sekund": 28
+ "sekund": 28,
+ "czas_bc": "2026-12-21 20:57 UTC"
 }
