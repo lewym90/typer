@@ -15,7 +15,7 @@ import numpy as np
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'data')
 PLIK = os.path.join(OUT, 'model_przewaga.json')
-WYZ = (1.6, 2.6); NIE = (2.6, 8.0)
+WYZ = (1.8, 2.6); NIE = (2.6, 8.0)
 PROG_WYZ, PROG_NIE, PRZEWAGA_MAX = 1.00, 0.98, 1.50      # powyżej +50% to niemal zawsze pomyłka w dopasowaniu albo w ofercie
 NIE_TE = r'U-?\d\d\b|\(K\)|\(W\)|\bWomen|\bW\b|Kobiet|Frauen|Femin|Reserve|Rezerw|Youth|Junior|Friendl|Towarzysk|\bII\b|Primavera'
 M2 = (0.0782, 0.7466, 0.4223, 0.0468)      # wagi `szansa2` z uczciwych odczytów (nie uczyć z archiwum `przewagi` – stare kursy Superbetu)
@@ -135,6 +135,66 @@ def warto_sledzic(rn, c):
         m2 = szansa2(k, rn[k], c)
         if m2 and 0.97 <= c[k] * (szansa(k, rn[k]) + m2) / 2 <= PRZEWAGA_MAX: return True
     return False
+
+
+# ---------------------------------------------------------------- wersja 126: ILE NAPRAWDĘ ODDAJE ZAKŁAD
+# Szansa zakładu = rynek zagraniczny (rozkład wyników z 1X2 i goli Pinnacle) + kurs polskiej firmy + zgoda typerów, wagi osobno dla każdego
+# rodzaju zakładu. Uczone na 557 tys. kursów z 76 dni (3.10–21.12.2026), WYŁĄCZNIE odczytach nie starszych niż rynek (skrypty: folder lab/).
+# Sprawdzian: co 7 dni uczenie tylko na wcześniejszych dniach, jeden typ na mecz, najlepsze 8 dziennie, przed podatkiem:
+#   kurs 1,8–2,6 i kurs × szansa ≥ 1,02 → 366 typów, weszło 50,0% (obiecane 48,1%), śr. kurs 2,26, zwrot 1,12 [90%: 1,02–1,22], okresy 0,99/1,24/1,08;
+#   losowy typ z tego przedziału: 42,8%, zwrot 0,90. Bez 5 najlepszych lig nadal na plusie. Zakłady łączone odpadły (2 & pow.: 0,78).
+WAGI = {'*': [-0.0623, 0.6535, 0.3416, 0.0141], '1': [0.0152, 0.6552, 0.4417, 0.0], '2': [-0.0252, 0.605, 0.5569, 0.0282], 'A o0.5': [-0.0145, 0.3495, 0.4887, 0.0], 'A o1.5': [-0.1209, 0.4325, 0.5815, 0.0], 'BTTS Nie': [-0.1316, 0.3859, 0.3201, 0.0], 'BTTS Tak': [0.0054, 0.3627, 0.3361, 0.0], 'H o0.5': [0.1507, 0.3087, 0.3604, 0.0], 'H o1.5': [-0.0416, 0.6427, 0.4426, 0.0], 'Over': [-0.0578, 0.5449, 0.4443, 0.0], 'Under': [-0.0756, 0.77, 0.1895, 0.0]}
+NAUKA_KURS, NAUKA_PROG = (1.8, 2.6), 1.02
+NAUKA_RYNKI = ('1', '2', 'BTTS Tak', 'BTTS Nie', 'Over 1.5', 'Over 2.5', 'Over 3.5', 'Under 1.5', 'Under 2.5', 'Under 3.5', 'H o0.5', 'H o1.5', 'A o0.5', 'A o1.5')
+_S = {}
+
+
+def _siatka():
+    if _S: return _S
+    n = 13; G = np.arange(n); f = np.array([math.factorial(i) for i in G], float); par = []
+    for t in np.arange(1.3, 5.01, .05):
+        for r in np.arange(-3.2, 3.21, .05):
+            a, b = (t + r) / 2, (t - r) / 2
+            if min(a, b) < .1: continue
+            M = np.outer(np.exp(-a) * a ** G / f, np.exp(-b) * b ** G / f)
+            M[0, 0] *= 1 + a * b * .06; M[0, 1] *= 1 - a * .06; M[1, 0] *= 1 - b * .06; M[1, 1] *= 1.06
+            par.append((M / M.sum()).ravel())
+    F = np.array(par); h, a = np.repeat(G, n), np.tile(G, n); q = lambda m: F @ (m * 1.0)
+    _S.update({'1': q(h > a), 'X': q(h == a), '2': q(h < a), 'BTTS Tak': q((h > 0) & (a > 0)), 'BTTS Nie': q((h == 0) | (a == 0)),
+               'H o0.5': q(h > 0), 'H o1.5': q(h > 1), 'A o0.5': q(a > 0), 'A o1.5': q(a > 1)})
+    for x in (1.5, 2.5, 3.5): _S[f'Over {x}'] = q(h + a > x); _S[f'Under {x}'] = q(h + a < x)
+    _S['lin'] = {x: q(h + a > x) / (1 - q(h + a == x)) for x in np.arange(1.5, 4.51, .5)}
+    return _S
+
+
+def rozklad(rn, totale):
+    """Szanse wszystkich naszych zakładów z rynku zagranicznego. rn = {'1','X','2'} bez marży, totale = {linia: (over, under)}."""
+    S = _siatka(); e = (S['1'] - rn['1']) ** 2 + (S['2'] - rn['2']) ** 2 + .5 * (S['X'] - rn['X']) ** 2; n = 0
+    for x, (o, u) in (totale or {}).items():
+        if x in S['lin'] and o and u: e = e + .7 * (S['lin'][x] - (1 / o) / (1 / o + 1 / u)) ** 2; n += 1
+    if not n: return {}
+    i = int(np.argmin(e)); return {k: round(float(S[k][i]), 4) for k in NAUKA_RYNKI if k not in ('1', '2')}
+
+
+def szansa_nauka(k, p, kurs, zg=0):
+    w = WAGI.get('Over' if k.startswith('Over') else 'Under' if k.startswith('Under') else k) or WAGI['*']
+    return float(_s(w[0] + w[1] * _lg(p) + w[2] * _lg(1 / kurs) + w[3] * (zg if k in ('1', '2') else 0)))
+
+
+def nauka(r, lo=NAUKA_KURS[0], hi=NAUKA_KURS[1], prog=NAUKA_PROG, ceny=None):
+    """Zakład meczu, który według nauki oddaje najwięcej (kurs × szansa ≥ prog) albo None."""
+    M = dict(r.get('model') or {}); rn = r.get('rynek') or {}
+    if not M or not rn.get('1'): return None
+    M.update({'1': rn['1'], '2': rn['2']}); best = None
+    for buk, c in (ceny or r.get('ceny') or {}).items():
+        for k in NAUKA_RYNKI:
+            kurs, p = c.get(k), M.get(k)
+            if not kurs or not p or not (lo <= kurs <= hi) or kurs * p >= PRZEWAGA_MAX: continue
+            za, prz = zgoda(r.get('typerzy'), k) if k in ('1', '2') else (0, 0)
+            t = szansa_nauka(k, p, kurs, max(-4, min(4, za - prz))); e = kurs * t
+            if e >= prog and (best is None or e > best['e']):
+                best = dict(typ=k, p=t, kurs=kurs, buk=buk, e=e, zgoda=za if za and not prz else 0, min_kurs=math.ceil(98 / t) / 100)
+    return best
 
 
 if __name__ == '__main__':
