@@ -73,14 +73,14 @@ def wiadomosc_rano(dzien, kupon, najp, wyzsze, niesp):
     L = [f"*TYPER – typy na {dzien[8:10]}.{dzien[5:7]}*", "Każdy typ sprawdzony dwa razy przed wysłaniem. Typy nie zmieniają się do rozpoczęcia meczu."
          + (f" Kursy odczytane o {godz} – później mogą być inne, aktualne są w aplikacji." if godz else ""), ""]
     if kupon:
-        L.append(f"*Kupon dnia* – kurs {_k(kupon['kurs'])}, szansa {_p(kupon['szansa'])} ({kupon.get('buk') or ''})")
+        L.append(f"*Kupon dnia* – kurs {_k(kupon['kurs'])}, szansa {_p(kupon['szansa'])} ({kupon.get('buk') or ''})" + (f", 100 zł → {kupon['na_reke']} zł po podatku" if kupon.get('na_reke') else ''))
         L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])}" for y in kupon['typy']]
         L.append("")
-    for nazwa, lista, n in (('Okazje – bukmacher płaci więcej niż reszta rynku', niesp, 6), ('Wyższe kursy', wyzsze, 6), ('Najpewniejsze', najp, 8)):
+    for nazwa, lista, n in (('Niespodzianki – wchodzi ok. co trzecia', niesp, 6), ('Wyższe kursy', wyzsze, 6), ('Najpewniejsze', najp, 8)):
         if not lista: continue
         L.append(f"*{nazwa}*")
         L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])} ({y.get('buk') or ''}) – {_p(y['szansa'])}"
-              + (f", graj od {_k(y['min_kurs'])}" if y.get('rodzaj') == 'okazja' and y.get('min_kurs') else '') for y in lista[:n]]
+              + (f", graj od {_k(y['min_kurs'])}" if y.get('rodzaj') in ('okazja', 'przewaga') and y.get('min_kurs') else '') for y in lista[:n]]
         L.append("")
     return '\n'.join(L).strip()
 
@@ -94,7 +94,7 @@ def wiadomosc_wieczor(dzien, najp, wyzsze, niesp, kupon=None):
             if kupon.get('wszedl') is True: L.append(f"Kupon dnia @ {kurs}: WSZEDŁ ✅")
             elif kupon.get('wszedl') is False: L.append(f"Kupon dnia @ {kurs}: nie wszedł ({sum(1 for x in st if x)} z {len(st)} typów)")
     except Exception: pass
-    for nazwa, lista in (('Najpewniejsze', najp), ('Wyższe kursy', wyzsze), ('Okazje', niesp)):
+    for nazwa, lista in (('Najpewniejsze', najp), ('Wyższe kursy', wyzsze), ('Niespodzianki', niesp)):
         r = [y for y in lista if y.get('trafiony') is not None]
         if not r: continue
         w = sum(1 for y in r if y['trafiony']); zl = sum(10 * (y['kurs'] - 1) if y['trafiony'] else -10 for y in r); razem += zl

@@ -150,7 +150,13 @@ def _wczytaj_superbet(dni_wstecz=9):
                 o['odczyty'].append((str(m.get('czas', '')), m['r']))
     for o in od.values():
         o['odczyty'].sort(key=lambda x: x[0])
-        o['rano'] = sb_klucze(o['odczyty'][0][1], o['h'], o['a'])
+        # wersja 125: „rano” = pierwszy odczyt Z DNIA MECZU (czas polski). Wcześniej brany był odczyt z poprzedniego wieczora i zestawiany
+        # z rynkiem z rana – stąd nieprawdziwe przewagi w Odkrywcy i testach (dane do 21.12.2026 w `rozliczone`/`przewagi` są z tym błędem).
+        try:
+            dm = pd.Timestamp(o['t']).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d')
+            dd = [x for x in o['odczyty'] if pd.Timestamp(str(x[0])[:16]).tz_localize('UTC').tz_convert('Europe/Warsaw').strftime('%Y-%m-%d') == dm]
+        except Exception: dd = []
+        o['rano'] = sb_klucze(dd[0][1], o['h'], o['a']) if dd else {}
         o['przed'] = sb_klucze(o['odczyty'][-1][1], o['h'], o['a']) if len(o['odczyty']) > 1 else {}
         o['popoludnie'], o['zamk'] = {}, {}
         del o['odczyty']

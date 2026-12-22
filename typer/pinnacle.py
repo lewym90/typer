@@ -150,6 +150,8 @@ _OFERTA = {}
 SPORT_PIN = {'pilka': ('soccer',), 'tenis': ('tennis',), 'walki': ('mixed martial arts', 'mma', 'boxing'), 'koszykowka': ('basketball',)}
 
 
+LIGI = {}
+
 def oferta(sp, get=None):
     """[(gosp, gość, start UTC, rynki)] – mecze Pinnacle danego sportu programu (pilka / tenis / walki), w pamięci na czas uruchomienia."""
     if sp in _OFERTA: return _OFERTA[sp]
@@ -164,6 +166,7 @@ def oferta(sp, get=None):
                 uc = {p.get('alignment'): p.get('name') for p in m.get('participants') or [] if isinstance(p, dict)}
                 t = _czas(m.get('startTime')); r = mk.get(m.get('id'))
                 if t and r and uc.get('home') and uc.get('away'): out.append((uc['home'], uc['away'], t, r))
+                if t and r and uc.get('home') and uc.get('away'): LIGI[(uc['home'], uc['away'])] = str((m.get('league') or {}).get('name') or '')      # wersja 125
     except Exception as e: _blad(f'oferta {sp}: {e}')
     _OFERTA[sp] = out
     STAN.setdefault('zastepstwo', {})[sp] = len(out)

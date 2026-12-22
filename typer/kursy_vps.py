@@ -1144,7 +1144,7 @@ def _radar_cron(stan, teraz):
     if stan.get('radar') != dzis and 10 <= h < 22: tryb, kl = 'rozpoznanie', 'radar'
     else:
         tryb = kl = None
-        for k, (h0, h1) in (('radar_m1', (10, 13)), ('radar_m2', (14, 17)), ('radar_m3', (18, 21))):
+        for k, (h0, h1) in (('radar_m0', (5, 8)), ('radar_m1', (10, 13)), ('radar_m2', (14, 17)), ('radar_m3', (18, 21))):
             if stan.get(k) != dzis and (h > h0 or (h == h0 and mi >= 30)) and h < h1 and os.path.exists('/opt/typer/radar_strony.json'):
                 tryb, kl = 'migawka', k; break
         if not tryb: return False
@@ -1229,12 +1229,12 @@ def _radar_typy_cron(stan, teraz):
     slot = None
     if not stan.get('radar_typy'): slot = 'start'
     else:
-        for g in (11, 15, 19, 22):
+        for g in (7, 11, 15, 19, 22):
             if (teraz.hour > g or (teraz.hour == g and teraz.minute >= 15)) and stan.get(f'radar_typy_{g}') != dzis: slot = g
     if slot is None: return False
     stan['radar_typy'] = dzis
     if slot != 'start':
-        for g in (11, 15, 19, 22):
+        for g in (7, 11, 15, 19, 22):
             if g <= slot: stan[f'radar_typy_{g}'] = dzis
     json.dump(stan, open(STAN_CRON, 'w'))
     import subprocess
