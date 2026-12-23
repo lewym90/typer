@@ -167,7 +167,8 @@ def pinnacle_mecze():
             for kl, v in r.items():
                 c = kl.split('|')
                 if c[0] == 'tot' and len(c) == 3 and c[1] == '0' and v.get('over') and v.get('under'): tl[float(c[2])] = (v['over'], v['under'])
-            for kl, v in PR.rozklad(rn, tl).items(): rn['M:' + kl] = v
+            pm = PR.bez_marzy_moc([r['ml|0'][k] for k in ('home', 'draw', 'away')])          # wersja 127
+            for kl, v in PR.rozklad({'1': pm[0], 'X': pm[1], '2': pm[2]}, tl).items(): rn['M:' + kl] = v
         except Exception as e: _blad(f'rozkład: {e}')
         out.append((h, a, pd.Timestamp(t), rn))
     return out
@@ -1170,7 +1171,7 @@ def eksport(rek, dni):
     # (iloczyn kurs × szansa), przy remisie większa szansa. Szansa kuponu = iloczyn szans (uczciwie, zwykle 10–18%).
     import itertools
     # wersja 126: DWA KUPONY z wyższym kursem, każdy u jednego bukmachera i tylko z kursów odczytanych w tym liczeniu; wybór = największa szansa.
-    # „Kupon dnia”: 2 typy, kurs 4–7 (uczciwy test: 12 z 52 dni = 23%, śr. 4,3). „Większy kupon”: 3 typy, kurs 8–14 (8 z 50 = 16%, śr. 8,6).
+    # „Kupon dnia”: 2 typy, kurs 4–7 (test dokładnie tak układany: 16 z 51 dni, śr. 4,6; realnie 25–28%). „Większy kupon”: 3 typy, kurs 8–14 (5–6 z 46 dni = 11–13%, śr. 11,2).
     # Do 11:00 tylko z typów nowej metody (nauka), później z najlepszych dostępnych.
     Z.setdefault('kupon2', {})
     for klucz_k, ile_t, kmin, kmax in (('kupon', 2, 4.0, 7.0), ('kupon2', 3, 8.0, 14.0)):

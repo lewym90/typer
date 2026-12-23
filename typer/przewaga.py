@@ -140,10 +140,9 @@ def warto_sledzic(rn, c):
 # ---------------------------------------------------------------- wersja 126: ILE NAPRAWDĘ ODDAJE ZAKŁAD
 # Szansa zakładu = rynek zagraniczny (rozkład wyników z 1X2 i goli Pinnacle) + kurs polskiej firmy + zgoda typerów, wagi osobno dla każdego
 # rodzaju zakładu. Uczone na 557 tys. kursów z 76 dni (3.10–21.12.2026), WYŁĄCZNIE odczytach nie starszych niż rynek (skrypty: folder lab/).
-# Sprawdzian: co 7 dni uczenie tylko na wcześniejszych dniach, jeden typ na mecz, najlepsze 8 dziennie, przed podatkiem:
-#   kurs 1,8–2,6 i kurs × szansa ≥ 1,02 → 366 typów, weszło 50,0% (obiecane 48,1%), śr. kurs 2,26, zwrot 1,12 [90%: 1,02–1,22], okresy 0,99/1,24/1,08;
-#   losowy typ z tego przedziału: 42,8%, zwrot 0,90. Bez 5 najlepszych lig nadal na plusie. Zakłady łączone odpadły (2 & pow.: 0,78).
-WAGI = {'*': [-0.0623, 0.6535, 0.3416, 0.0141], '1': [0.0152, 0.6552, 0.4417, 0.0], '2': [-0.0252, 0.605, 0.5569, 0.0282], 'A o0.5': [-0.0145, 0.3495, 0.4887, 0.0], 'A o1.5': [-0.1209, 0.4325, 0.5815, 0.0], 'BTTS Nie': [-0.1316, 0.3859, 0.3201, 0.0], 'BTTS Tak': [0.0054, 0.3627, 0.3361, 0.0], 'H o0.5': [0.1507, 0.3087, 0.3604, 0.0], 'H o1.5': [-0.0416, 0.6427, 0.4426, 0.0], 'Over': [-0.0578, 0.5449, 0.4443, 0.0], 'Under': [-0.0756, 0.77, 0.1895, 0.0]}
+# Sprawdzian (co 7 dni uczenie tylko na wcześniejszych dniach, jeden typ na mecz, 10 dziennie, przed podatkiem; lab/big2.py + lab/rew.py):
+#   kurs 1,8–2,6 i kurs × szansa ≥ 1,02 → 414 typów, weszło 50,7% (obiecane 46,7%), śr. kurs 2,29, zwrot 1,15 [90%: 1,07–1,23], okresy 1,06/1,23/1,15.
+WAGI = {'*': [-0.0598, 0.6618, 0.3217], '1': [-0.0152, 0.6477, 0.3849], '2': [-0.0631, 0.5826, 0.5104], 'A o0.5': [0.0645, 0.4446, 0.3523], 'A o1.5': [-0.1296, 0.3906, 0.5886], 'BTTS Nie': [-0.1298, 0.4861, 0.1945], 'BTTS Tak': [0.0498, 0.4592, 0.2176], 'H o0.5': [0.2052, 0.3353, 0.2983], 'H o1.5': [-0.0553, 0.5957, 0.4457], 'Over': [-0.0624, 0.5277, 0.4621], 'Under': [-0.0788, 0.7513, 0.2094]}
 NAUKA_KURS, NAUKA_PROG = (1.8, 2.6), 1.02
 NAUKA_RYNKI = ('1', '2', 'BTTS Tak', 'BTTS Nie', 'Over 1.5', 'Over 2.5', 'Over 3.5', 'Under 1.5', 'Under 2.5', 'Under 3.5', 'H o0.5', 'H o1.5', 'A o0.5', 'A o1.5')
 _S = {}
@@ -167,31 +166,43 @@ def _siatka():
     return _S
 
 
+def bez_marzy_moc(kursy):
+    """Wersja 127: marża zdjęta metodą potęgową – mocniej z outsiderów niż z faworytów (zwykłe dzielenie zawyża szanse słabeuszy,
+    a z nich liczone są „obie strzelą” i gole drużyn)."""
+    q = [1 / k for k in kursy]; lo, hi = 1.0, 1.6
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if sum(v ** m for v in q) > 1: lo = m
+        else: hi = m
+    p = [v ** lo for v in q]; return [v / sum(p) for v in p]
+
+
 def rozklad(rn, totale):
     """Szanse wszystkich naszych zakładów z rynku zagranicznego. rn = {'1','X','2'} bez marży, totale = {linia: (over, under)}."""
     S = _siatka(); e = (S['1'] - rn['1']) ** 2 + (S['2'] - rn['2']) ** 2 + .5 * (S['X'] - rn['X']) ** 2; n = 0
     for x, (o, u) in (totale or {}).items():
         if x in S['lin'] and o and u: e = e + .7 * (S['lin'][x] - (1 / o) / (1 / o + 1 / u)) ** 2; n += 1
     if not n: return {}
-    i = int(np.argmin(e)); return {k: round(float(S[k][i]), 4) for k in NAUKA_RYNKI if k not in ('1', '2')}
+    i = int(np.argmin(e)); return {k: round(float(S[k][i]), 4) for k in NAUKA_RYNKI if k not in ('1', '2')} | {'1': round(rn['1'], 4), '2': round(rn['2'], 4)}
 
 
-def szansa_nauka(k, p, kurs, zg=0):
+def szansa_nauka(k, p, kurs):
     w = WAGI.get('Over' if k.startswith('Over') else 'Under' if k.startswith('Under') else k) or WAGI['*']
-    return float(_s(w[0] + w[1] * _lg(p) + w[2] * _lg(1 / kurs) + w[3] * (zg if k in ('1', '2') else 0)))
+    return float(_s(w[0] + w[1] * _lg(p) + w[2] * _lg(1 / kurs)))
 
 
 def nauka(r, lo=NAUKA_KURS[0], hi=NAUKA_KURS[1], prog=NAUKA_PROG, ceny=None):
     """Zakład meczu, który według nauki oddaje najwięcej (kurs × szansa ≥ prog) albo None."""
     M = dict(r.get('model') or {}); rn = r.get('rynek') or {}
     if not M or not rn.get('1'): return None
-    M.update({'1': rn['1'], '2': rn['2']}); best = None
+    if not (M.get('1') and M.get('2')): return None
+    best = None
     for buk, c in (ceny or r.get('ceny') or {}).items():
         for k in NAUKA_RYNKI:
             kurs, p = c.get(k), M.get(k)
             if not kurs or not p or not (lo <= kurs <= hi) or kurs * p >= PRZEWAGA_MAX: continue
             za, prz = zgoda(r.get('typerzy'), k) if k in ('1', '2') else (0, 0)
-            t = szansa_nauka(k, p, kurs, max(-4, min(4, za - prz))); e = kurs * t
+            t = szansa_nauka(k, p, kurs); e = kurs * t
             if e >= prog and (best is None or e > best['e']):
                 best = dict(typ=k, p=t, kurs=kurs, buk=buk, e=e, zgoda=za if za and not prz else 0, min_kurs=math.ceil(98 / t) / 100)
     return best
