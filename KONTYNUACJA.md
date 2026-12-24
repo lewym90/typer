@@ -243,3 +243,12 @@ Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia
 - Nowe wyniki dokładane z docs/data/archiwum/wyniki przy każdym uruchomieniu (bez zapisywania stanu).
 - Ciche porównanie starej i nowej metody: pole `por` w archiwum meczów, wynik w `docs/data/model_historia.json` (po ok. 100 typach pokazać właścicielowi).
 - Zgodność z testem sprawdzona: cechy do 1e-4, sygnał do 1e-6.
+
+## Badanie 24.12.2026 po południu: PRZEBIEG MECZÓW (jeszcze bez zmian w aplikacji)
+- Źródła (Kaggle): excel4soccer/espn-soccer-data (2024–12.2026, relacje, strzały z opisem, składy, statystyki; codziennie odświeżany; to samo daje API ESPN `summary?event=`), bastekforever (95 tys. meczów z minutami goli i kursami 2003–2022).
+- UWAGA: fixtures.csv ma powtórzone mecze (1645) – usuwać (id oraz dzień+para), inaczej przeciek wyniku.
+- `przebieg2.py`: xG z opisów 590 tys. strzałów (suma 70 274 vs 69 969 goli). 23,2 tys. meczów męskich ze strzałami.
+- `przebieg3.py` (sprawdzian 7288 meczów od 1.04.2026, bez kursów): dodanie przebiegu do historii wyników poprawia wszystkie 6 pytań (z 1,9–5,7).
+- `przebieg4.py` (46 tys. meczów, tylko kursy 1X2): zwycięzca – brak zysku nad kursami; BTTS z=3,8, ponad 2,5 z=4,6.
+- `przebieg5.py` (Pinnacle 5.10–21.12, 1476 meczów): poprawki dodatnie, z 0,2–2,1; za mało na wdrożenie, gra „za” bez zysku. Mierzyć dalej.
+- `symul2.py`: symulator minuta po minucie (tempo wg minuty i wyniku), 6944 mecze: dobrze skalibrowany (np. gosp. strzela pierwszy: obiecuje 68%, było 70%). Dokładny wynik 11,8% (zawsze 1:1: 10,9%), zwycięzca 51%.
