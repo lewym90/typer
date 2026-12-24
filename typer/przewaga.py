@@ -202,7 +202,12 @@ def nauka(r, lo=NAUKA_KURS[0], hi=NAUKA_KURS[1], prog=NAUKA_PROG, ceny=None):
             kurs, p = c.get(k), M.get(k)
             if not kurs or not p or not (lo <= kurs <= hi) or kurs * p >= PRZEWAGA_MAX: continue
             za, prz = zgoda(r.get('typerzy'), k) if k in ('1', '2') else (0, 0)
-            t = szansa_nauka(k, p, kurs); e = kurs * t
+            t = szansa_nauka(k, p, kurs)
+            if r.get('hist_tryb'):                    # wersja 128: „obie strzelą” tylko, gdy potwierdza to historia drużyn (historia.py)
+                import historia as _H
+                t = _H.popraw(k, t, r)
+                if t is None: continue
+            e = kurs * t
             if e >= prog and (best is None or e > best['e']):
                 best = dict(typ=k, p=t, kurs=kurs, buk=buk, e=e, zgoda=za if za and not prz else 0, min_kurs=math.ceil(98 / t) / 100)
     return best

@@ -515,7 +515,7 @@ def dolacz_oferte(rek, dni, pin, sb, pliki, do_sb=None):
         kl = f'{ph}|{pa}'; mid = 's' + __import__('hashlib').md5(f'{kl}|{d}'.encode()).hexdigest()[:10]
         if mid not in rek[d] and _dopasuj(dict(h=h, a=a, t=t), znane): continue          # jest na zwykłej liście
         c = {x: k[x] for x in ('1', 'X', '2')}
-        wst = PR.nauka(dict(rynek=rn, model=_model(dict(rynek=rn))), 1.75, 2.7, 0.99, {'superbet': plik[(h, a)]}) if buk == 'superbet' and (h, a) in plik else None
+        wst = PR.nauka(dict(rynek=rn, model=_model(dict(rynek=rn))), 1.75, 2.7, 0.96, {'superbet': plik[(h, a)]}) if buk == 'superbet' and (h, a) in plik else None
         if mid not in rek[d] and not wst and not PR.warto_sledzic(rn, c): continue
         r = rek[d].setdefault(mid, dict(mid=mid, h=h, a=a, t=str(t), liga=liga, kraj='', ranga=999, koniec=False, anul=False, start=False, wynik=None))
         if r.get('start') or r.get('koniec'): continue
@@ -618,7 +618,7 @@ def main():
         def _waga(x):
             r_ = x[0]; rn = r_.get('rynek') or {}
             if r_['mid'] not in wazne and (x[2], x[3]) in plik_:        # wersja 126: najpierw mecze, w których ostatni pełny plik obiecuje dobry typ
-                w_ = PR.nauka(dict(rynek=rn, model=_model(r_)), 1.75, 2.7, 0.99, {'superbet': plik_[(x[2], x[3])]})
+                w_ = PR.nauka(dict(rynek=rn, model=_model(r_)), 1.75, 2.7, 0.96, {'superbet': plik_[(x[2], x[3])]})
                 if w_: return (0.5, f"{9 - w_['e']:.4f}")
             if r_['mid'] in wazne: return (0, r_['t'])
             if str(r_['mid']).startswith('s'): return (0.8, r_['t']) if PR.warto_sledzic(rn, (r_.get('ceny') or {}).get('superbet') or {}) else (9, r_['t'])
@@ -692,6 +692,11 @@ def main():
                         except Exception as e: _blad(f'push: {e}')
             elif AI.STAN.get('przeciazenie') or not AI.dostepne_modele(): break
         except Exception as e: _blad(f"AI {r['h']}: {type(e).__name__}: {e}")
+    try:       # wersja 128: historia drużyn przy „obie strzelą” + ciche porównanie ze starą metodą
+        import historia as HI
+        HI.dolicz(rek, dni[1:], dni[1], _dopasuj, PR.nauka, _model, PR.szansa_nauka, trafiony, _blad); STAN['historia'] = HI.STAN
+    except Exception as e:
+        _blad(f'historia: {type(e).__name__} {e}')
     for d in dni: zapisz(d, rek[d])
     eksport(rek, dni)
 

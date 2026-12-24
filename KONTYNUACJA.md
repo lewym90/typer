@@ -236,3 +236,10 @@ Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia
 - BTTS Tak 1,8–2,6 (kurs×szansa ≥0,98): historia potwierdza (s>0,05) 53,1% z 339, przeczy (s<−0,03) 44,8% z 563; przypadek ok. 1% (reguła dobrana na tych samych danych).
 - Reguła „BTTS Tak tylko gdy s>0,04 i ≥6 meczów historii, szansa = logit(t)+0,6·s”: 329 typów, 54,1%, kurs 2,12, zwrot 1,144±0,059 przed podatkiem; obecna 366 typów, 50,0%, kurs 2,26, zwrot 1,116. Kupon 2 mecze 18/51 @4,7 (obecna 15/51 @5,4), 3 mecze 11/49 @9,8 (obecna 4/49 @12,5). Lepsza trafność we wszystkich 3 okresach. Próba mała.
 - football-data.co.uk zastrzega: tylko prywatny użytek, nie do automatów/uczenia AI – NIE używać dalej do uczenia ani w aplikacji; nowy model z tego nie korzysta.
+
+## Wersja 128 (24.12.2026, zgoda właściciela „Tak”) – historia drużyn przy „obie strzelą”
+- `typer/historia.py` + `typer/historia_dane/` (stan drużyn sprzed 23.12.2026, model, mapa krajów). Działa od typów na 25.12.2026 (stała OD).
+- BTTS Tak tylko gdy s>0,04 i obie drużyny mają ≥6 meczów; szansa = logit(nauka)+siła·s (siła start 0,6, douczana codziennie z rozliczonych). Brak listy Flashscore → stara metoda.
+- Nowe wyniki dokładane z docs/data/archiwum/wyniki przy każdym uruchomieniu (bez zapisywania stanu).
+- Ciche porównanie starej i nowej metody: pole `por` w archiwum meczów, wynik w `docs/data/model_historia.json` (po ok. 100 typach pokazać właścicielowi).
+- Zgodność z testem sprawdzona: cechy do 1e-4, sygnał do 1e-6.
