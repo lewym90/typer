@@ -1,0 +1,55 @@
+# Wersja 129: co noc dociąga relacje z meczów (nowe i coraz starsze), a w niedzielę uczy model przebiegu od zera na wszystkim.
+# Surowe dane zostają w pamięci podręcznej GitHuba; do repozytorium trafia tylko model i stan drużyn (typer/przebieg_dane).
+name: Nauka modelu
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+    inputs:
+      ucz:
+        description: "uczyć także poza niedzielą (tak/nie)"
+        default: "nie"
+
+permissions:
+  contents: write
+
+jobs:
+  nauka:
+    concurrency:
+      group: nauka-modelu
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy requests lightgbm
+      - uses: actions/cache/restore@v4
+        with:
+          path: dni
+          key: przebieg-dni-${{ github.run_id }}
+          restore-keys: przebieg-dni-
+      - name: Zbieranie relacji
+        run: python -c "import sys; sys.path.insert(0, 'typer'); import nauka_przebieg as N; N.zbierz(200)"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: dni
+          key: przebieg-dni-${{ github.run_id }}
+      - name: Nauka
+        run: |
+          if [ "$(date -u +%u)" = 7 ] || [ "${{ inputs.ucz }}" = "tak" ]; then python typer/nauka_przebieg.py; else echo "dziś tylko zbieranie danych"; fi
+      - name: Zapisz model
+        run: |
+          git config user.name "typer-bot"
+          git config user.email "typer-bot@users.noreply.github.com"
+          git add typer/przebieg_dane
+          if git diff --cached --quiet; then echo "bez zmian"; else
+            git commit -q -m "Nauka modelu $(date -u +%F)"
+            for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 10; done
+          fi

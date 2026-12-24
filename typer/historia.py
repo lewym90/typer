@@ -6,7 +6,7 @@ Zasada: BTTS Tak tylko z s > PROG_S i ≥ MIN_MECZY meczami obu drużyn; szansa 
 Pamięć drużyn: historia_dane/stan.json.gz (oceny i średnie wszystkich drużyn z meczów przed 23.12.2026, nie same mecze), a nowsze wyniki
 dokładane są przy każdym uruchomieniu z docs/data/archiwum/wyniki. Siła poprawki douczana codziennie z naszych rozliczonych meczów.
 Obok (pole 'por' w archiwum meczów) zapisywany jest typ STAREJ metody – porównanie w docs/data/model_historia.json."""
-import os, re, json, gzip, glob, math, datetime as dt
+import os, re, json, gzip, glob, math, time, datetime as dt
 import numpy as np
 
 TU = os.path.dirname(os.path.abspath(__file__)); DANE = os.path.join(TU, 'historia_dane'); ARCH = os.path.join(TU, '..', 'docs', 'data', 'archiwum')
@@ -130,7 +130,7 @@ def _trafiony(k, w):
 
 def ucz_i_porownaj(trafiony=None, dni=400):
     """Siła poprawki z rozliczonych meczów + stara metoda kontra nowa (8 najlepszych zakładów dziennie, zamrożonych przy pierwszym liczeniu dnia)."""
-    trafiony = trafiony or _trafiony; a = b = 0.; n = 0; P = {'stara': [], 'nowa': []}; pas = {}
+    trafiony = trafiony or _trafiony; a = b = 0.; n = 0; P = {'stara': [], 'nowa': [], 'przebieg': []}; pas = {}
     for f in sorted(glob.glob(os.path.join(ARCH, 'mecze', '*.json.gz')))[-dni:]:
         d = os.path.basename(f)[:10]
         if d < OD: continue
@@ -163,12 +163,18 @@ def dolicz(rek, dni, dzis, dopasuj, nauka, model, szansa_nauka, trafiony, blad=p
     except Exception as e: blad(f'historia – porównanie: {type(e).__name__} {e}'); W_ = dict(sila=SILA0)
     teraz = pd.Timestamp.now(tz='UTC')
     for d in dni:
-        F = [(w['h'], w['a'], pd.Timestamp(w['t'].replace('Z', '+00:00')), w) for w in FL.dzien(d, sporty=dict(mapa={'1': 'pilka'})) if w.get('t') and w.get('h') and w.get('a') and not ZLE.search(w['liga'])]
-        if len(F) < 10 and len(rek[d]) >= 5: blad(f'historia: brak listy meczów {d}'); continue       # awaria źródła – działa stara metoda
+        F = []
+        for proba in range(3):
+            F = [(w['h'], w['a'], pd.Timestamp(w['t'].replace('Z', '+00:00')), w) for w in FL.dzien(d, sporty=dict(mapa={'1': 'pilka'})) if w.get('t') and w.get('h') and w.get('a') and not ZLE.search(w['liga'])]
+            if len(F) >= 10 or len(rek[d]) < 5: break
+            time.sleep(4)
+        else: blad(f'historia: brak listy meczów {d}')       # zostaje sygnał z poprzedniego liczenia; mecz bez sygnału nie dostaje „obie strzelą”
         for r in rek[d].values():
             t = pd.Timestamp(r['t'])
             if r.get('start') or r.get('koniec') or t <= teraz: continue
-            r['hist_tryb'] = 1; r.pop('hist', None); m = model(r); w = dopasuj(dict(h=r['h'], a=r['a'], t=t), F, tol_min=45)
+            r['hist_tryb'] = 1; m = model(r)
+            if len(F) >= 10: r.pop('hist', None)
+            w = dopasuj(dict(h=r['h'], a=r['a'], t=t), F, tol_min=45)
             if w and m.get('1') and m.get('2') and m['1'] + m['2'] < .99:
                 STAN['dopasowane'] += 1; kr, li = liga_kraj(w['liga']); c = P.cechy(czas(w['t']), kr, li, w['h'], w['a'])
                 if c['nmin'] >= MIN_MECZY:

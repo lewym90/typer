@@ -252,3 +252,11 @@ Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia
 - `przebieg4.py` (46 tys. meczów, tylko kursy 1X2): zwycięzca – brak zysku nad kursami; BTTS z=3,8, ponad 2,5 z=4,6.
 - `przebieg5.py` (Pinnacle 5.10–21.12, 1476 meczów): poprawki dodatnie, z 0,2–2,1; za mało na wdrożenie, gra „za” bez zysku. Mierzyć dalej.
 - `symul2.py`: symulator minuta po minucie (tempo wg minuty i wyniku), 6944 mecze: dobrze skalibrowany (np. gosp. strzela pierwszy: obiecuje 68%, było 70%). Dokładny wynik 11,8% (zawsze 1:1: 10,9%), zwycięzca 51%.
+
+## Wersja 129 (24.12.2026, zgoda właściciela na 3 punkty) – przebieg meczów
+- `typer/przebieg.py`: czytnik relacji ESPN (summary), xG z opisów strzałów, pamięć drużyn (wyniki + 22 cechy gry, atak/obrona względem rywala), symulator minuta po minucie, `dolicz` (prognoza `przeb` do meczów, ciche typy `por.przebieg`), `sprawdz` (trafność → `docs/data/model_przebieg.json`).
+- `typer/nauka_przebieg.py` + `.github/workflows/nauka.yml`: co noc 1:17 UTC dociąga relacje (nowe i coraz starsze, do 2012), w niedzielę uczy od zera; nowy model wchodzi tylko, gdy nie jest gorszy na meczach, których stary nie widział. Surowe dane tylko w cache GitHuba (`dni/`), w repo model i stan (`typer/przebieg_dane`).
+- Prognoza na ekranie: λ = 70% Pinnacle + 30% model (WAGA_L); bez relacji – z samych kursów. Ciche typy: 25% modelu (WAGA_T). NIE wpływa na typy właściciela.
+- Aplikacja, zakładka Mecze: tylko mecze przed startem, polskie nazwy lig, sekcja „Przewidywany przebieg”.
+- Pierwsza nauka: 146 tys. meczów, 47 tys. z relacją. `lab/uczenie/ile_danych.py`: od 2025 → wszystko: BTTS 743→846, ponad 2,5 1692→1873, zwycięzca 5184→5331 (wiedza ponad zgadywanie, te same mecze).
+- historia.py: brak listy Flashscore → 3 próby, potem sygnał z poprzedniego liczenia; bez sygnału nie ma „obie strzelą” (wcześniej wracała stara metoda).

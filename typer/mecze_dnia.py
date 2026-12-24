@@ -122,7 +122,7 @@ def _espn_dzien(ymd):
                     if dogr:      # wersja 122: karne bez dogrywki (np. Puchar Francji) = wynik po 90 min; inaczej remis po 90 min i gole „najwyżej tyle”
                         bez_dogrywki = 'PEN' in nz and re.search(BEZ_DOGRYWKI, liga_, re.I)
                         wynik = f'{wynik} (karne)' if bez_dogrywki else f'remis po 90 min (dogrywka), końcowo {wynik}'
-                out.append(dict(mid='e' + str(e.get('id')), kraj='', liga=str(c.get('altGameNote') or '').split(',')[0], liga_id=(e.get('season') or {}).get('slug'),
+                out.append(dict(mid='e' + str(e.get('id')), kraj='', liga=str(c.get('altGameNote') or '').split(',')[0], liga_id=(e.get('season') or {}).get('slug'), lid=(str(e.get('uid') or '').split('~l:') + [''])[1].split('~')[0],
                                 ranga=999, h=h, a=a_, h_id=(dr['home'].get('team') or {}).get('id'), a_id=(dr['away'].get('team') or {}).get('id'), t=t,
                                 koniec=koniec, anul=any(x in nz for x in ('POSTPONED', 'CANCEL', 'ABANDON', 'SUSPENDED')),
                                 start=st.get('state') in ('in', 'post') and not any(x in nz for x in ('POSTPONED', 'CANCEL')), wynik=wynik, powod=st.get('shortDetail')))
@@ -572,6 +572,7 @@ def main():
             r = rek[d].get(m['mid'])
             if r:      # aktualizacja statusu/wyniku, kursów przed meczem
                 r.update(koniec=m['koniec'], anul=m['anul'], start=m['start'], wynik=m['wynik'])
+                if m.get('lid'): r['lid'] = m['lid']; r['h_id'] = m.get('h_id'); r['a_id'] = m.get('a_id')
             elif not m['start'] and not m['koniec'] and m['t'] > pd.Timestamp.now(tz='UTC'):
                 rn = _dopasuj(m, pin)
                 if not rn: continue                       # bez kursów Pinnacle – mecz poza ofertą
@@ -697,7 +698,14 @@ def main():
         HI.dolicz(rek, dni[1:], dni[1], _dopasuj, PR.nauka, _model, PR.szansa_nauka, trafiony, _blad); STAN['historia'] = HI.STAN
     except Exception as e:
         _blad(f'historia: {type(e).__name__} {e}')
+    try:       # wersja 129: przewidywany przebieg meczu + ciche typy z tą wiedzą
+        import przebieg as PB
+        PB.dolicz(rek, dni[1:], dni[1], PR.nauka, _model, _blad); STAN['przebieg'] = PB.STANP
+    except Exception as e:
+        _blad(f'przebieg: {type(e).__name__} {e}')
     for d in dni: zapisz(d, rek[d])
+    try: STAN['przebieg_trafnosc'] = __import__('przebieg').sprawdz(ARCH)
+    except Exception as e: _blad(f'przebieg – trafność: {type(e).__name__} {e}')
     eksport(rek, dni)
 
 
@@ -976,7 +984,7 @@ def _karta(r):
                 pl={x: pl.get(x) for x in ('1', 'X', '2') if pl.get(x)}, typ=k, opis=opis, szansa=a.get('szansa_typu'),
                 szansa_rynku=round(pr, 3) if pr else None, kurs_uczciwy=round(1 / pr, 2) if pr else None, kurs_pl=kurs_pl,
                 pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
-                szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
+                szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), przeb=r.get('przeb'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
                 buk=buk, ceny_typu=ceny_typu[:5], warto=warto, stawka=stawka, clv=clv, typerzy=r.get('typerzy'),
                 typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r), niesp=_nowa_niesp(r) if ZRODLO == 'espn' else _niespodzianka(r), boisko=BO.szanse(r.get('teczka'), r['h'], r['a']), boisko_gole=BO.szansa_gole(r.get('teczka'), r['h'], r['a']),
                 boisko_powody=BO.powody(r.get('teczka'), r['h'], r['a']))
