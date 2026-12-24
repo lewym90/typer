@@ -291,7 +291,7 @@ def dolicz(rek, dni, dzis, nauka, model, blad=print):
             r['przeb'] = prognoza(R, i, c); STANP['prognoz'] += 1
             if i not in ms: continue
             STANP['z_relacja'] += 1; z = rozklady(RM, i); z.update({'1': ms[i]['1'], '2': ms[i]['2'], 'BTTS Tak': ms[i]['BTTS'], 'BTTS Nie': 1 - ms[i]['BTTS'], 'Over 2.5': ms[i]['O25'], 'Under 2.5': 1 - ms[i]['O25']})
-            m2 = {k: _sg(_lg(v) + WAGA_T * (_lg(z[k]) - _lg(v))) if k in z else v for k, v in m.items()}
+            m2 = {k: _sg(_lg(v) + WAGA_T * (_lg(z[k]) - _lg(v))) if k in ('BTTS Tak', 'BTTS Nie') else v for k, v in m.items()}      # tylko „obie strzelą”: przy 1, 2 i golach model nic nie dokłada do Pinnacle (lab/uczenie/pin.py)
             r['pm'] = {k: round(z[k], 3) for k in ('1', '2', 'BTTS Tak', 'Over 2.5')}
             if d == dzis and 'przebieg' not in (r.get('por') or {}):
                 y = nauka(dict(r, model=m2))

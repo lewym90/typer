@@ -269,3 +269,7 @@ Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia
 - `badanie.yml` (ręcznie, wejście `skrypt`): dowolny skrypt z lab/ na pełnej bazie z cache; wynik w logu.
 - Oceny FIFA: typer/przebieg_dane/oceny.json (roczniki 15–26, wyrównane w roczniku); FC 27 dołożyć, gdy pojawi się zbiór.
 - Do sprawdzenia: kontuzje (Kaggle xfkzujqjvx97n/football-datasets, 144 tys.), wartości piłkarzy, zmiana trenera, sędziowie, siła składów z relacji (Kaggle excel4soccer lineup), liczba mieszkańców, starsze lata 2012 i wcześniej, ligi z relacją spoza ligi.json (część meczów np. FRA.2, ESP.2 ma statystyki bez opisu strzałów).
+- Sprawdzian wobec Pinnacle (`lab/uczenie/pin.py`, model uczony do 3.10.2026, 2109 meczów 5.10–21.12): mieszanka 25% modelu – 1: z −0,6; 2: 0,0; ponad 2,5: −0,1; BTTS: +1,9 (z). Ciche typy `por.przebieg` używają modelu tylko do BTTS. To jest właściwa miara postępu: `pin.py`, nie sama „wiedza”.
+
+## Nocne badania (zaplanowane zadanie, od 25.12.2026)
+Każdej nocy jedna nowa kategoria danych: znaleźć, połączyć PO ID, sprawdzić krocząco (te same mecze, z ≥ 2 i zysk w większości pytań), wynik dopisać poniżej. Typów właściciela nie zmieniać bez jego zgody.
