@@ -227,3 +227,12 @@ Skrypty: `lab/uczenie/` (kolejność: dl.sh, baza, sklady, cechy2, ucz, nn2, nn3
 - Obecna metoda: 820 z 902 typów to ligi spoza modelu, 624 to „BTTS Tak”.
 - Gole/BTTS: wiedza o drużynach daje ok. +1,7 pkt proc. w górnej ćwiartce (duże ligi). Historia z samego archiwum (55 dni) w małych ligach nie pomaga.
 - Przewidywanie ruchu kursu: wyjaśnia ok. 5–12% ruchu (w 2026 nic), typów nie poprawia.
+
+## Badanie 24.12.2026: małe ligi + historia drużyn (jeszcze BEZ zmian w aplikacji) – sprostowanie wniosku z nocy
+Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia drużyn poprawia kursy.
+- Uczenie: Beat The Bookie (Kaggle austro): 479 tys. meczów, 818 lig, 2005–2015, kursy 1X2 (`swiat.py`, `swiat2.py`, `bttsnn.py`). Zysk z historii w każdym roku 2010–2015, w Afryce 2–4× większy.
+- Historia 2024–26: strony wyników lig Flashscore (`fs_zbior.py`, 669 lig, przerwa 5 s wg robots.txt) + archiwum/wyniki = 123 tys. meczów. Daje ok. 110 ostatnich meczów ligi na sezon.
+- Test na prawdziwych kursach Superbet/Fortuna 28.10–21.12 (`btts26.py`, `regula.py`): sygnał „historia” na 8291 meczach BTTS z=3,1; siła 0,5–0,75. Dla goli, 1 i 2 – brak zysku.
+- BTTS Tak 1,8–2,6 (kurs×szansa ≥0,98): historia potwierdza (s>0,05) 53,1% z 339, przeczy (s<−0,03) 44,8% z 563; przypadek ok. 1% (reguła dobrana na tych samych danych).
+- Reguła „BTTS Tak tylko gdy s>0,04 i ≥6 meczów historii, szansa = logit(t)+0,6·s”: 329 typów, 54,1%, kurs 2,12, zwrot 1,144±0,059 przed podatkiem; obecna 366 typów, 50,0%, kurs 2,26, zwrot 1,116. Kupon 2 mecze 18/51 @4,7 (obecna 15/51 @5,4), 3 mecze 11/49 @9,8 (obecna 4/49 @12,5). Lepsza trafność we wszystkich 3 okresach. Próba mała.
+- football-data.co.uk zastrzega: tylko prywatny użytek, nie do automatów/uczenia AI – NIE używać dalej do uczenia ani w aplikacji; nowy model z tego nie korzysta.
