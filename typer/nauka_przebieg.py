@@ -75,9 +75,9 @@ def mecze():
 
 
 def macierz(W):
-    M = P.Pamiec(); X = np.zeros((len(W), len(P.NAZWY)), 'float32')
-    for i, b in enumerate(W): t = P.dzien(b['d']); X[i] = M.cechy(t, b['l'], b['hi'], b['ai']); M.dodaj(t, b)
-    return M, X
+    M, D = P.Pamiec(), P.Dodatki(); n = len(P.NAZWY); X = np.zeros((len(W), len(P.WSZYSTKIE)), 'float32')
+    for i, b in enumerate(W): t = P.dzien(b['d']); X[i, :n] = M.cechy(t, b['l'], b['hi'], b['ai']); X[i, n:] = D.cechy(b['d'], b['l'], b['hi'], b['ai']); M.dodaj(t, b); D.dodaj(b['d'], b)
+    M.D = D; return M, X
 
 
 def cele(W):
@@ -88,19 +88,47 @@ def cele(W):
 def strata(cel, p, y): return float(np.mean(p - y * np.log(p))) if CELE[cel] == 'poisson' else float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
 
 
-def ucz_model(X, Y, tr, ile, nas=3, watki=4):
-    return {c: [lgb.train(dict(PAR, objective=o, seed=s, num_threads=watki), lgb.Dataset(X[tr], Y[c][tr]), ile[c]) for s in range(nas)] for c, o in CELE.items()}
+SIECI = [(192, 64, .45, .1), (128, 48, .4, .2), (256, 64, .55, .1), (192, 64, .5, .3), (256, 96, .6, .2)]
+KOL = list(CELE)
 
 
-def licz(M, X): return {c: np.clip(np.mean([m.predict(X) for m in v], 0), 1e-3, .999 if CELE[c] == 'binary' else 9) for c, v in M.items()}
+def ucz_sieci(X, Y, t, tr, epoki=11):
+    """Pięć sieci (wspólnie: gole gospodarza i gościa, 1, 2, obie strzelą, ponad 2,5); nowsze mecze ważą więcej."""
+    import torch, torch.nn as nn; torch.set_num_threads(os.cpu_count() or 2); I = np.where(tr)[0]; mu, sd = np.nanmean(X[I], 0), np.nanstd(X[I], 0) + 1e-6; mu = np.nan_to_num(mu); sd = np.where(np.isfinite(sd), sd, 1)
+    Q = np.clip(np.nan_to_num((X[I] - mu) / sd), -4, 4).astype('float32'); T = np.stack([Y[c][I] for c in KOL], 1).astype('float32'); G = np.minimum(T[:, :2], 6).astype(int); w = (.94 ** ((t.max() - t[I]) / 365)).astype('float32'); F = torch.from_numpy; O = []
+    for s, (h, k, p, wd) in enumerate(SIECI):
+        torch.manual_seed(s); a = nn.Sequential(nn.Linear(X.shape[1], h), nn.SiLU(), nn.Dropout(p), nn.Linear(h, k), nn.SiLU(), nn.Dropout(p * .7)); u, v = nn.Linear(k, 6), nn.Linear(k, 14); o = torch.optim.AdamW([*a.parameters(), *u.parameters(), *v.parameters()], 1e-3, weight_decay=wd)
+        for e in range(epoki):
+            for i in np.array_split(np.random.RandomState(e + s).permutation(len(I)), len(I) // 1024):
+                z = a(F(Q[i])); q, g = u(z), v(z); y = F(T[i]); L = nn.functional.poisson_nll_loss(q[:, :2], y[:, :2], log_input=True, reduction='none').sum(1) * .5 + nn.functional.binary_cross_entropy_with_logits(q[:, 2:], y[:, 2:], reduction='none').sum(1) + .3 * (nn.functional.cross_entropy(g[:, :7], F(G[i, 0]), reduction='none') + nn.functional.cross_entropy(g[:, 7:], F(G[i, 1]), reduction='none'))
+                l = (L * F(w[i])).mean(); o.zero_grad(); l.backward(); o.step()
+        O.append([x.detach().numpy().round(5).tolist() for x in (a[0].weight, a[0].bias, a[3].weight, a[3].bias, u.weight, u.bias)])
+    return dict(mu=mu.tolist(), sd=sd.tolist(), w=O)
+
+
+def licz_sieci(S, X):
+    Q = np.clip(np.nan_to_num((np.asarray(X, float) - np.array(S['mu'])) / np.array(S['sd'])), -4, 4); f = lambda z: z / (1 + np.exp(-z)); o = 0
+    for a, b, c, d, e, g in S['w']: h = f(Q @ np.array(a).T + b); h = f(h @ np.array(c).T + d); q = h @ np.array(e).T + g; o = o + np.c_[np.exp(np.clip(q[:, :2], -4, 2.2)), 1 / (1 + np.exp(-q[:, 2:]))]
+    return o / len(S['w'])
+
+
+def ucz_model(X, Y, tr, ile, nas=3, watki=4, t=None):
+    M = {c: [lgb.train(dict(PAR, objective=o, seed=s, num_threads=watki), lgb.Dataset(X[tr], Y[c][tr]), ile[c]) for s in range(nas)] for c, o in CELE.items()}
+    if t is not None: M['sieci'] = ucz_sieci(X, Y, t, tr)
+    return M
+
+
+def licz(M, X):
+    N_ = licz_sieci(M['sieci'], X) if M.get('sieci') else None
+    return {c: np.clip(np.mean([m.predict(X) for m in M[c]], 0) * (.5 if N_ is not None else 1) + (.5 * N_[:, i] if N_ is not None else 0), 1e-3, .999 if CELE[c] == 'binary' else 9) for i, c in enumerate(KOL)}
 
 
 def zapisz_modele(M, plik):
-    with gzip.open(plik, 'wt') as f: json.dump({c: [m.model_to_string() for m in v] for c, v in M.items()}, f)
+    with gzip.open(plik, 'wt') as f: json.dump({c: v if c == 'sieci' else [m.model_to_string() for m in v] for c, v in M.items()}, f)
 
 
 def wczytaj_modele(plik):
-    with gzip.open(plik, 'rt') as f: return {c: [lgb.Booster(model_str=m) for m in v] for c, v in json.load(f).items()}
+    with gzip.open(plik, 'rt') as f: return {c: v if c == 'sieci' else [lgb.Booster(model_str=m) for m in v] for c, v in json.load(f).items()}
 
 
 def tempo_stan(W, X, nx, lam):
@@ -129,19 +157,20 @@ def main():
     ile = {}
     for c, o in CELE.items():
         m = lgb.train(dict(PAR, objective=o, num_threads=w4), lgb.Dataset(X[tr], Y[c][tr]), 3000, valid_sets=[lgb.Dataset(X[va], Y[c][va])], callbacks=[lgb.early_stopping(100, verbose=False)]); ile[c] = max(m.best_iteration, 50)
-    N1 = ucz_model(X, Y, tr | va, ile, watki=w4); pn = licz(N1, X[te]); nowe = {c: strata(c, pn[c], Y[c][te]) for c in CELE}; zero = {c: strata(c, np.full(te.sum(), Y[c][tr].mean()), Y[c][te]) for c in CELE}
+    N1 = ucz_model(X, Y, tr | va, ile, watki=w4, t=t); pn = licz(N1, X[te]); nowe = {c: strata(c, pn[c], Y[c][te]) for c in CELE}; zero = {c: strata(c, np.full(te.sum(), Y[c][tr].mean()), Y[c][te]) for c in CELE}
     plik = os.path.join(P.DANE, 'modele.json.gz'); info = os.path.join(P.DANE, 'info.json'); stary = None
     try:
         I = json.load(open(info)); ost = I['uczony_do']                                       # uczciwie: stary model tylko na meczach, których nie widział
-        if I.get('nazwy') == P.NAZWY: k = te & (t > ost); stary = {c: (strata(c, licz(wczytaj_modele(plik), X[k])[c], Y[c][k]), strata(c, licz(N1, X[k])[c], Y[c][k])) for c in ('1', '2', 'BTTS', 'O25')} if k.sum() > 300 else None
+        if I.get('nazwy') == P.WSZYSTKIE: k = te & (t > ost); stary = {c: (strata(c, licz(wczytaj_modele(plik), X[k])[c], Y[c][k]), strata(c, licz(N1, X[k])[c], Y[c][k])) for c in ('1', '2', 'BTTS', 'O25')} if k.sum() > 300 else None
     except Exception as e: print('brak starego modelu', e)
     print({c: (ile[c], round(1e5 * (zero[c] - nowe[c]))) for c in CELE}, 'stary/nowy', stary, flush=True)
     lepszy = stary is None or np.mean([a - b for a, b in stary.values()]) > -5e-4
     lam = licz(N1, X); tm, sn, nk = tempo_stan(W, X, nx, np.column_stack([lam['gh'], lam['ga']]))
     if lepszy:
-        ost = ucz_model(X, Y, ok, ile, watki=w4); zapisz_modele(ost, plik)                    # wersja końcowa uczona na wszystkim
-        json.dump(dict(uczony=str(dt.date.today()), uczony_do=float(kon), do=W[-1]['d'], meczow=len(W), relacji=int(sum(1 for b in W if b.get('s'))), nauka=int(ok.sum()), wiedza={c: round(1e5 * (zero[c] - nowe[c])) for c in CELE}, tempo=tm, stan=sn, nazwy=P.NAZWY), open(info, 'w'), ensure_ascii=False)
+        ost = ucz_model(X, Y, ok, ile, watki=w4, t=t); zapisz_modele(ost, plik)                    # wersja końcowa uczona na wszystkim
+        json.dump(dict(uczony=str(dt.date.today()), uczony_do=float(kon), do=W[-1]['d'], meczow=len(W), relacji=int(sum(1 for b in W if b.get('s'))), nauka=int(ok.sum()), wiedza={c: round(1e5 * (zero[c] - nowe[c])) for c in CELE}, tempo=tm, stan=sn, nazwy=P.WSZYSTKIE), open(info, 'w'), ensure_ascii=False)
     M.zapisz(os.path.join(P.DANE, 'stan.json.gz'), od=kon - 400)
+    M.D.zapisz(os.path.join(P.DANE, 'dodatki.json.gz'), {k for k, q in M.T.items() if q['n'][0] >= 5 and (q['w'][11] or 0) > kon - 400}, kon - 60)
     J = json.load(open(info)); J['stan_do'] = W[-1]['d']; json.dump(J, open(info, 'w'), ensure_ascii=False); print('zapisano; nowy model:', lepszy)
 
 

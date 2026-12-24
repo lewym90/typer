@@ -151,6 +151,60 @@ class Pamiec:
 
 def dzien(t): return (dt.datetime.fromisoformat(t[:16]) - dt.datetime(2010, 1, 1)).total_seconds() / 86400
 
+# ---------------------------------------------------------------- wersja 130: dodatkowa wiedza (każda grupa sprawdzona osobno – lab/uczenie/nowe.py, pog2.py, fifa.py)
+DOD = ['godz', 'dzien', 'mies', 'b_n', 'b_roz', 'b_gole', 'b_obie'] + ['t_pozh', 't_poza', 't_pkth', 't_pkta', 't_zost', 't_lidh', 't_lida', 't_spadh', 't_spada', 't_puch', 't_puca'] + \
+      ['dh_gs', 'dh_ga', 'dh_w', 'dh_n', 'wa_gs', 'wa_ga', 'wa_w', 'wa_n'] + ['z5h', 'z9h', 'z30h', 'z5a', 'z9a', 'z30a', 'odph', 'odpa'] + ['km', 'dlug', 'szer'] + \
+      [f'f{x}_{q}' for x in 'ha' for q in ('ogol', 'atak', 'pom', 'obr', 'wart', 'prest', 'wiek')] + ['f_roz', 'f_ah', 'f_aa']
+WSZYSTKIE = NAZWY + DOD
+_wcz = lambda n: json.load(open(os.path.join(DANE, n)))
+
+
+class Dodatki:
+    """Mecze bezpośrednie, tabela i stawka meczu, forma u siebie/na wyjeździe, terminarz, podróż, oceny piłkarzy (EA FC/FIFA)."""
+    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os = {}, {}, {}, {}, {}; s.g, s.f = _wcz('miasta.json'), _wcz('oceny.json')
+
+    def _sezon(s, d, l):
+        x = s.tb.get(l)
+        if x is None or d - x['ost'] > 45: x = s.tb[l] = dict(ost=d, p={})
+        return x
+
+    def cechy(s, tekst, l, h, a):
+        d = dzien(tekst); x = dt.datetime.fromisoformat(tekst[:16]); nan = float('nan'); o = [x.hour, x.weekday(), x.month]
+        H = [z for z in s.h2.get('|'.join(sorted((h, a))), [])[-6:] if d - z[0] < 2200]; n = len(H)
+        o += [n, sum((z[2] - z[3]) * (1 if z[1] == h else -1) for z in H) / n, sum(z[2] + z[3] for z in H) / n, sum(z[2] > 0 and z[3] > 0 for z in H) / n] if n else [0, nan, nan, nan]
+        q = s.tb.get(l); p = q['p'] if q and d - q['ost'] <= 45 else {}; R = sorted(((v[0], v[1]) for v in p.values()), reverse=True); k = len(R); u, w = p.get(h), p.get(a)
+        if u and w and k >= 8 and u[2] >= 5 and w[2] >= 5:
+            z = max(2 * (k - 1) - u[2], 0); poz = lambda q: sum(1 for r in R if r > (q[0], q[1])) / k; sp = R[-3][0] if k > 10 else R[-2][0]; eu = R[3][0]
+            o += [poz(u), poz(w), u[0] / u[2], w[0] / w[2], z, (R[0][0] - u[0]) / (z + 1), (R[0][0] - w[0]) / (z + 1), (u[0] - sp) / (z + 1), (w[0] - sp) / (z + 1), abs(u[0] - eu) / (z + 1), abs(w[0] - eu) / (z + 1)]
+        else: o += [nan] * 11
+        o += (s.dw.get(h) or [1.4, 1.1, .45, 0]) + (s.wy.get(a) or [1.1, 1.4, .3, 0])
+        oh, oa = [z for z in s.os.get(h, []) if d - z <= 60], [z for z in s.os.get(a, []) if d - z <= 60]
+        o += [sum(d - z <= m for z in v) for v in (oh, oa) for m in (5, 9, 30)] + [d - oh[-1] if oh else 60, d - oa[-1] if oa else 60]
+        g1, g2 = s.g.get(h), s.g.get(a)
+        if g1 and g2:
+            r1, r2 = math.radians(g1[0]), math.radians(g2[0]); y = math.sin((r2 - r1) / 2) ** 2 + math.cos(r1) * math.cos(r2) * math.sin(math.radians(g2[1] - g1[1]) / 2) ** 2; o += [12742 * math.asin(math.sqrt(min(y, 1))), g2[1] - g1[1], abs(g1[0])]
+        else: o += [nan] * 3
+        y = int(tekst[2:4]) + (1 if tekst[5:7] >= '10' else 0); oc = lambda i: next((s.f[i][str(z)] for z in (y, y - 1) if str(z) in s.f.get(i, {})), None); u, v = oc(h), oc(a); nn = lambda q: [nan if e is None else e for e in q] if q else [nan] * 7
+        u, v = nn(u), nn(v); return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]], float)
+
+    def dodaj(s, tekst, r):
+        d = dzien(tekst); l, h, a, gh, ga = r['l'], r['hi'], r['ai'], r['gh'], r['ga']; k = '|'.join(sorted((h, a))); s.h2[k] = (s.h2.get(k, []) + [[round(d, 1), h, gh, ga]])[-6:]
+        x = s._sezon(d, l)
+        for i, f, g in ((h, gh, ga), (a, ga, gh)): q = x['p'].setdefault(i, [0, 0, 0]); q[0] += 3 if f > g else 1 if f == g else 0; q[1] += f - g; q[2] += 1
+        x['ost'] = d
+        for q, f, g in ((s.dw.setdefault(h, [1.4, 1.1, .45, 0]), gh, ga), (s.wy.setdefault(a, [1.1, 1.4, .3, 0]), ga, gh)): q[0] += .12 * (f - q[0]); q[1] += .12 * (g - q[1]); q[2] += .12 * ((f > g) - q[2]); q[3] += 1
+        for i in (h, a): s.os[i] = (s.os.get(i, []) + [round(d, 2)])[-10:]
+
+    def zapisz(s, plik, druzyny, od):
+        z = lambda q: [round(x, 3) for x in q]; k = lambda v: {i: z(q) for i, q in v.items() if i in druzyny}
+        with gzip.open(plik, 'wt', encoding='utf-8') as f: json.dump(dict(h2={i: q for i, q in s.h2.items() if i.split('|')[0] in druzyny and i.split('|')[1] in druzyny and q[-1][0] > od - 1500}, tb={l: x for l, x in s.tb.items() if x['ost'] > od}, dw=k(s.dw), wy=k(s.wy), os=k(s.os)), f, separators=(',', ':'))
+
+    def wczytaj(s, plik):
+        with gzip.open(plik, 'rt', encoding='utf-8') as f: d = json.load(f)
+        s.h2, s.tb, s.dw, s.wy, s.os = d['h2'], d['tb'], d['dw'], d['wy'], d['os']; return s
+
+
+
 
 # ---------------------------------------------------------------- symulator
 BINY = [0, 15, 30, 46, 60, 75, 95]
@@ -216,15 +270,15 @@ def prognoza(R, i, c):
 def dolicz(rek, dni, dzis, nauka, model, blad=print):
     """Do każdego nierozpoczętego meczu: prognoza przebiegu ('przeb') i po cichu typ z tą wiedzą ('por' → 'przebieg')."""
     import pandas as pd, nauka_przebieg as NP
-    info = json.load(open(os.path.join(DANE, 'info.json'))); M = Pamiec().wczytaj(os.path.join(DANE, 'stan.json.gz')); mod = NP.wczytaj_modele(os.path.join(DANE, 'modele.json.gz'))
-    for b in swieze(info): M.dodaj(dzien(b['d']), b)
+    info = json.load(open(os.path.join(DANE, 'info.json'))); M = Pamiec().wczytaj(os.path.join(DANE, 'stan.json.gz')); mod = NP.wczytaj_modele(os.path.join(DANE, 'modele.json.gz')); DD = Dodatki().wczytaj(os.path.join(DANE, 'dodatki.json.gz'))
+    for b in swieze(info): M.dodaj(dzien(b['d']), b); DD.dodaj(b['d'], b)
     teraz = pd.Timestamp.now(tz='UTC'); Q = []
     for d in dni:
         for r in rek[d].values():
             t = pd.Timestamp(r['t']); m = model(r)
             if r.get('start') or r.get('koniec') or t <= teraz or not (m.get('H o0.5') and m.get('A o0.5')): continue
             c = None; hi, ai = str(r.get('h_id') or ''), str(r.get('a_id') or '')
-            if hi in M.T and ai in M.T: c = M.cechy(dzien(t.strftime('%Y-%m-%dT%H:%M')), str(r.get('lid') or ''), hi, ai)
+            if hi in M.T and ai in M.T: tt = t.strftime('%Y-%m-%dT%H:%M'); c = np.concatenate([M.cechy(dzien(tt), str(r.get('lid') or ''), hi, ai), DD.cechy(tt, str(r.get('lid') or ''), hi, ai)])
             Q.append((d, r, m, c))
     if Q:
         ik = NAZWY.index('nx'); C = [i for i, q in enumerate(Q) if q[3] is not None and q[3][ik] >= 5]

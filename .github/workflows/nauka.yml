@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q numpy requests lightgbm
+      - run: pip install -q numpy requests lightgbm && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - uses: actions/cache/restore@v4
         with:
           path: dni

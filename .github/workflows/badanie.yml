@@ -1,0 +1,39 @@
+# Wersja 130: badanie na pełnej bazie meczów (cache dni/). Uruchamia podany skrypt z lab/; niczego nie zapisuje w repozytorium – wynik jest w logu.
+name: Badanie
+on:
+  workflow_dispatch:
+    inputs:
+      skrypt:
+        description: "ścieżka skryptu, np. lab/uczenie/nowe3.py"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  badanie:
+    concurrency:
+      group: badanie
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy pandas scipy requests lightgbm rapidfuzz pyarrow && pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/cache/restore@v4
+        with:
+          path: dni
+          key: przebieg-dni-brak
+          restore-keys: przebieg-dni-
+      - name: Badanie
+        env:
+          SKRYPT: ${{ inputs.skrypt }}
+        run: |
+          case "$SKRYPT" in lab/*.py) ;; *) echo "tylko skrypty z lab/"; exit 1;; esac
+          PYTHONPATH=typer python "$SKRYPT"

@@ -260,3 +260,12 @@ Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia
 - Aplikacja, zakładka Mecze: tylko mecze przed startem, polskie nazwy lig, sekcja „Przewidywany przebieg”.
 - Pierwsza nauka: 146 tys. meczów, 47 tys. z relacją. `lab/uczenie/ile_danych.py`: od 2025 → wszystko: BTTS 743→846, ponad 2,5 1692→1873, zwycięzca 5184→5331 (wiedza ponad zgadywanie, te same mecze).
 - historia.py: brak listy Flashscore → 3 próby, potem sygnał z poprzedniego liczenia; bez sygnału nie ma „obie strzelą” (wcześniej wracała stara metoda).
+
+## Wersja 130 (24.12.2026) – więcej wiedzy w modelu przebiegu
+- Nauka: 242 tys. meczów 2013–2026, 83 tys. z relacją. Drzewa + 5 sieci neuronowych (średnia), klasa `Dodatki` w przebieg.py.
+- Sprawdzone grupy (te same mecze, „wiedza” ×1e5; lab/uczenie/): oceny FIFA/EA FC +136/+90/+20/+27 (1, 2, obie, ponad 2,5); podróż gości +45 dla „1” (z 2,7; derby 41%, >1500 km 47% wygranych gospodarza); tabela, mecze bezpośrednie, terminarz, dom/wyjazd razem +58 (z 2,1). Sieci + drzewa lepsze od samych drzew we wszystkich 4.
+- ODRZUCONE: pogoda (NASA POWER, 113 tys. meczów) – zero. Pierwszy wynik „+821” był przeciekiem: łączenie po czasie i wyniku (jednoznaczny = wysoki wynik). ZAWSZE łączyć po id meczu.
+- Zgodność samego modelu z Pinnacle na 26.12: różnica 4,8 pkt (v129: 6,2).
+- `badanie.yml` (ręcznie, wejście `skrypt`): dowolny skrypt z lab/ na pełnej bazie z cache; wynik w logu.
+- Oceny FIFA: typer/przebieg_dane/oceny.json (roczniki 15–26, wyrównane w roczniku); FC 27 dołożyć, gdy pojawi się zbiór.
+- Do sprawdzenia: kontuzje (Kaggle xfkzujqjvx97n/football-datasets, 144 tys.), wartości piłkarzy, zmiana trenera, sędziowie, siła składów z relacji (Kaggle excel4soccer lineup), liczba mieszkańców, starsze lata 2012 i wcześniej, ligi z relacją spoza ligi.json (część meczów np. FRA.2, ESP.2 ma statystyki bez opisu strzałów).
