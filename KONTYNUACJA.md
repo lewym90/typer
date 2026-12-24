@@ -214,3 +214,16 @@ Plik dla Claude'a (albo innej osoby), który przejmuje pracę nad Typerem na inn
 4. Pilnować czasu liczenia (teraz ok. 25 min przy limicie 50).
 5. Sprawdzić `surowe/oddsportal/rozpoznanie.json` (czy są polskie firmy, czy jest Pinnacle) i `stan.json` (`wyniki`: linków/meczów na parę, `bledy`) po nocy 4/5.12; potem test reguł Niespodzianek i Value na `archiwum/oddsportal/` (polska firma vs Pinnacle, a gdy go brak – średnia rynku bez marży; progi 5–30%, kursy 1,3–5 / 4–15 / 15–25, bez remisów i młodzieży; starsze sezony = uczenie, najnowszy = test; „druga firma przeczy”, kupon podwójny).
 6. Niespodzianki: po ok. 100 rozliczonych typach porównać wynik z testem (+42% rano / +19% przed meczem); rozważyć dopasowanie kursów STS/Betclic z serwera i częstsze odczyty całej oferty (świeższe kursy = mniej typów, które już zniknęły).
+
+## Badanie: nocne uczenie modelu piłkarskiego (23/24.12.2026) – BEZ zmian w aplikacji
+Skrypty: `lab/uczenie/` (kolejność: dl.sh, baza, sklady, cechy2, ucz, nn2, nn3, meta, szukaj, zespol, dni, prog, polskie, gole, male, ruch).
+- Dane: 230 tys. meczów 2005–21.12.2026, 38 lig (football-data.co.uk, wielu bukmacherów, otwarcie i zamknięcie) + Transfermarkt (składy, minuty, wartości, trenerzy; 53,6 tys. meczów połączonych).
+- Uczenie kroczące: model na sezon S zna tylko sezony wcześniejsze. Ustawienia wybierane na 2016–21, sprawdzian 2022–27.
+- 124 modele (sieci, drzewa, GRU po historii meczów): zysk względem kursów z rana ok. −0,0006 logloss; tyle samo dawały już pierwsze 3 (nasycenie). Kurs zamknięcia: −0,0036.
+- Składy: model lepszy od kursu zamknięcia w 9 sezonach na 10, ale typowanie tuż przed meczem nie daje lepszych typów niż rano.
+- Najlepszy zestaw (Pinnacle + model + model wyboru), kursy 1,8–2,6, próg 1,00, NAJLEPSZA cena rynku, przed podatkiem: kupon 2 mecze 25,1% / 27,2% (obecna metoda 23,0% / 25,6%), 3 mecze 13,5% / 15,4% (obecna 10,9% / 12,8%) – połówki 2018–22 / 2023–27. Pojedyncze typy praktycznie bez zmian (48–50%).
+- Cena u JEDNEGO bukmachera (bet365): przewaga modelu znika, zwrot 0,96–1,00.
+- Na polskich kursach z archiwum (28.10–21.12): ligi modelu to 1687 z 14441 meczów; typów Pinnacle+model ≥1,00 tylko 41 (traf. 39%, za mało na wniosek). Brak potwierdzenia, więc NIE wdrażać na ślepo.
+- Obecna metoda: 820 z 902 typów to ligi spoza modelu, 624 to „BTTS Tak”.
+- Gole/BTTS: wiedza o drużynach daje ok. +1,7 pkt proc. w górnej ćwiartce (duże ligi). Historia z samego archiwum (55 dni) w małych ligach nie pomaga.
+- Przewidywanie ruchu kursu: wyjaśnia ok. 5–12% ruchu (w 2026 nic), typów nie poprawia.

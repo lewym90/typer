@@ -1,0 +1,2 @@
+for s in 0506 0607 0708 0809 0910 1011 1112 1213 1314 1415 1516 1617 1718 1819 1920 2021 2122 2223 2324 2425 2526 2627; do for l in E0 E1 E2 E3 EC SC0 SC1 SC2 SC3 D1 D2 I1 I2 SP1 SP2 F1 F2 N1 B1 P1 T1 G1; do echo "https://www.football-data.co.uk/mmz4281/$s/$l.csv fd/${l}_$s.csv"; done; done
+for l in ARG AUT BRA CHN DNK FIN IRL JPN MEX NOR POL ROU RUS SWE SWZ USA; do echo "https://www.football-data.co.uk/new/$l.csv fd/NEW_$l.csv"; done
