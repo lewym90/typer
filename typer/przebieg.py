@@ -154,19 +154,26 @@ def dzien(t): return (dt.datetime.fromisoformat(t[:16]) - dt.datetime(2010, 1, 1
 # ---------------------------------------------------------------- wersja 130: dodatkowa wiedza (każda grupa sprawdzona osobno – lab/uczenie/nowe.py, pog2.py, fifa.py)
 DOD = ['godz', 'dzien', 'mies', 'b_n', 'b_roz', 'b_gole', 'b_obie'] + ['t_pozh', 't_poza', 't_pkth', 't_pkta', 't_zost', 't_lidh', 't_lida', 't_spadh', 't_spada', 't_puch', 't_puca'] + \
       ['dh_gs', 'dh_ga', 'dh_w', 'dh_n', 'wa_gs', 'wa_ga', 'wa_w', 'wa_n'] + ['z5h', 'z9h', 'z30h', 'z5a', 'z9a', 'z30a', 'odph', 'odpa'] + ['km', 'dlug', 'szer'] + \
-      [f'f{x}_{q}' for x in 'ha' for q in ('ogol', 'atak', 'pom', 'obr', 'wart', 'prest', 'wiek')] + ['f_roz', 'f_ah', 'f_aa']
+      [f'f{x}_{q}' for x in 'ha' for q in ('ogol', 'atak', 'pom', 'obr', 'wart', 'prest', 'wiek')] + ['f_roz', 'f_ah', 'f_aa'] + ['k_wh', 'k_gh', 'k_wa', 'k_ga', 'k_roz']      # k_ = wartość kadry i udział trzech najdroższych
 WSZYSTKIE = NAZWY + DOD
 _wcz = lambda n: json.load(open(os.path.join(DANE, n)))
 
 
 class Dodatki:
     """Mecze bezpośrednie, tabela i stawka meczu, forma u siebie/na wyjeździe, terminarz, podróż, oceny piłkarzy (EA FC/FIFA)."""
-    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os = {}, {}, {}, {}, {}; s.g, s.f = _wcz('miasta.json'), _wcz('oceny.json')
+    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os = {}, {}, {}, {}, {}; s.g, s.f, s.k = _wcz('miasta.json'), _wcz('oceny.json'), _wcz('kadry.json')
 
     def _sezon(s, d, l):
         x = s.tb.get(l)
         if x is None or d - x['ost'] > 45: x = s.tb[l] = dict(ost=d, p={})
         return x
+
+    def _kadra(s, i, tekst):
+        """Ostatnia migawka wartości kadry sprzed meczu (połowa stycznia / połowa sierpnia), nie starsza niż 2 lata."""
+        q = s.k.get(i)
+        if not q: return [float('nan')] * 2
+        y, m = int(tekst[:4]), tekst[5:10]; p = y * 2 + 1 if m >= '08-15' else y * 2 if m >= '01-15' else y * 2 - 1
+        return next((q[f'{z // 2}.{z % 2}'] for z in range(p, p - 5, -1) if f'{z // 2}.{z % 2}' in q), [float('nan')] * 2)
 
     def cechy(s, tekst, l, h, a):
         d = dzien(tekst); x = dt.datetime.fromisoformat(tekst[:16]); nan = float('nan'); o = [x.hour, x.weekday(), x.month]
@@ -185,7 +192,7 @@ class Dodatki:
             r1, r2 = math.radians(g1[0]), math.radians(g2[0]); y = math.sin((r2 - r1) / 2) ** 2 + math.cos(r1) * math.cos(r2) * math.sin(math.radians(g2[1] - g1[1]) / 2) ** 2; o += [12742 * math.asin(math.sqrt(min(y, 1))), g2[1] - g1[1], abs(g1[0])]
         else: o += [nan] * 3
         y = int(tekst[2:4]) + (1 if tekst[5:7] >= '10' else 0); oc = lambda i: next((s.f[i][str(z)] for z in (y, y - 1) if str(z) in s.f.get(i, {})), None); u, v = oc(h), oc(a); nn = lambda q: [nan if e is None else e for e in q] if q else [nan] * 7
-        u, v = nn(u), nn(v); return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]], float)
+        u, v = nn(u), nn(v); kh, ka = s._kadra(h, tekst), s._kadra(a, tekst); return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]] + kh + ka + [kh[0] - ka[0]], float)
 
     def dodaj(s, tekst, r):
         d = dzien(tekst); l, h, a, gh, ga = r['l'], r['hi'], r['ai'], r['gh'], r['ga']; k = '|'.join(sorted((h, a))); s.h2[k] = (s.h2.get(k, []) + [[round(d, 1), h, gh, ga]])[-6:]

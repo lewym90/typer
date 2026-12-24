@@ -59,6 +59,26 @@ def zbierz(minut):
     print('pobrano dni', n, 'do', d, 'razem', len(glob.glob(os.path.join(DNI, '*.gz'))), flush=True)
 
 
+def uzupelnij(minut, watki=6):
+    """Dni pobrane przed poszerzeniem listy lig: dociąga relacje i statystyki brakujących meczów (b['q'] = już sprawdzony)."""
+    t0 = time.time(); n = k = 0; P.xg(['attempt'])
+    with cf.ThreadPoolExecutor(watki) as ex:
+        for f in sorted(glob.glob(os.path.join(DNI, '*.json.gz')), reverse=True):
+            if time.time() - t0 > minut * 60: break
+            try: B = json.load(gzip.open(f))
+            except Exception: os.remove(f); continue
+            C = [b for b in B if b['l'] in LIGI and not b.get('s') and not b.get('q')]
+            if not C: continue
+            for b, j in zip(C, ex.map(lambda b: g('summary', event=b['id']), C)):
+                if j is None: continue
+                b['q'] = 1; r = P.z_espn(j)
+                if r and any(x[0] is not None for x in r['s']): b.update(gh=r['gh'], ga=r['ga'], s=r['s']); b['p'] = r['p'] if r['p'] is not None else b['p']; k += 1
+            with gzip.open(f + '.t', 'wt', encoding='utf-8') as h: json.dump(B, h, ensure_ascii=False)
+            os.replace(f + '.t', f); n += 1
+            if n % 100 == 0: print(os.path.basename(f)[:10], 'dni', n, 'dołożone mecze', k, int(time.time() - t0), flush=True)
+    print('uzupełniono dni', n, 'mecze', k, flush=True)
+
+
 def mecze():
     W, ids, pary = [], set(), set()
     for f in sorted(glob.glob(os.path.join(DNI, '*.json.gz'))):

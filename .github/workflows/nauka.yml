@@ -35,7 +35,7 @@ jobs:
           key: przebieg-dni-${{ github.run_id }}
           restore-keys: przebieg-dni-
       - name: Zbieranie relacji
-        run: python -c "import sys; sys.path.insert(0, 'typer'); import nauka_przebieg as N; N.zbierz(200)"
+        run: python -c "import sys; sys.path.insert(0, 'typer'); import nauka_przebieg as N; N.zbierz(100); N.uzupelnij(150)"
       - uses: actions/cache/save@v4
         if: always()
         with:

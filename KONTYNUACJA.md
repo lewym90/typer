@@ -273,3 +273,9 @@ Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia
 
 ## Nocne badania (zaplanowane zadanie, od 25.12.2026)
 Każdej nocy jedna nowa kategoria danych: znaleźć, połączyć PO ID, sprawdzić krocząco (te same mecze, z ≥ 2 i zysk w większości pytań), wynik dopisać poniżej. Typów właściciela nie zmieniać bez jego zgody.
+
+## Wersja 131 (24.12.2026 po południu) – jeszcze 51 lig i wartość kadry
+- `ligi.json` 38 → 87 lig (3./4. liga angielska, zaplecza ES/DE/IT/FR, Turcja, Belgia, Szkocja…); `nauka_przebieg.uzupelnij` dociąga brakujące relacje w starych dniach. Baza: 277 tys. meczów, 110 tys. z relacją, nauka na 137 tys.
+- Wartość kadry (Transfermarkt przez Kaggle xfkzujqjvx97n + transfermarkt-datasets; `kadry.json`, migawki co pół roku): 1 +91 (z 2,1), 2 +103 (z 2,6) ponad FIFA – PRZYJĘTE. Migawkę z sierpnia/stycznia trzeba dokładać ręcznie (kadry.py).
+- ODRZUCONE (zero): kontuzje (143 tys., kontuzje.py), stabilność składu, udział strzelców, ustawienie (sklady2.py, 60 tys. meczów).
+- pin.py (nauka do 3.10, 2463 mecze): BTTS z 2,5 (v130: 1,9), 1/2/gole nadal 0. ALE wobec obecnej metody (`laczne.py`, 1260 wspólnych meczów od 28.10) przebieg dokłada tylko z 0,2–0,4, historia z 1,3 – NIE wdrażać do typów, dalej ciche typy.
