@@ -3,7 +3,7 @@
 import os, sys, re, io, math, unicodedata, collections, bisect; sys.path.insert(0, 'typer')
 import numpy as np, pandas as pd, requests, lightgbm as lgb, nauka_przebieg as N, przebieg as P
 from rapidfuzz import process, fuzz
-PROBA = bool(os.environ.get('PROBA')); NAS = 3
+PROBA = bool(os.environ.get('PROBA')); NAS = 6      # pierwsze uruchomienie: 3
 R = requests.get('https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/games.csv.gz', timeout=120); R.raise_for_status()
 G = pd.read_csv(io.BytesIO(R.content), compression='gzip', low_memory=False)
 G = G[G.competition_type != 'national_team_competition'].drop_duplicates('game_id').drop_duplicates(['date', 'home_club_id', 'away_club_id'])
@@ -77,15 +77,22 @@ for nz, k in (('gospodarz świeży', (V[:, 2] == 1) & (V[:, 10] == 0)), ('gość
 # ------------------------------------------------ sprawdzian kroczący: cztery sezony, nauka tylko na wcześniejszych, te same mecze
 ILE = {'1': 400, '2': 450, 'BTTS': 330, 'O25': 260}; w4 = os.cpu_count() or 2; ll = lambda p, y: -(y * np.log(p) + (1 - y) * np.log(1 - p)); rg = np.random.RandomState(7)
 g1 = [0, 1, 2, 3, 8, 9, 10, 11]; per = np.arange(len(W)); I = np.where(ma)[0]; per[I] = rg.permutation(I)
-GR = {'trener (wszystko)': V, 'sam staż i zmiana': V[:, g1], 'losowe (kontrola)': V[per]}; WY = {(g_, c): [] for g_ in GR for c in ILE}
+GR = {'trener (wszystko)': V, 'losowe (kontrola)': V[per]}; RE = {c: [] for c in ILE}; WY = {(g_, c): [] for g_ in GR for c in ILE}
 OK = [(f'{y}-07-10', f'{y + 1}-07-10') for y in (2022, 2023, 2024, 2025)] if not PROBA else [('2026-03-01', '2026-07-10')]
 for a, b in OK:
     ta, tb = P.dzien(a + 'T00:00'), P.dzien(b + 'T00:00'); tr, te = ok & (t < ta), ok & ma & (t >= ta) & (t < tb); print(a, 'nauka', int(tr.sum()), 'sprawdzian', int(te.sum()), flush=True)
     for c, il in ILE.items():
-        f = lambda A: np.mean([lgb.train(dict(N.PAR, objective='binary', seed=s, num_threads=w4), lgb.Dataset(A[tr], Y[c][tr]), il).predict(A[te]) for s in range(NAS)], 0); y = Y[c][te]; p0 = ll(f(X), y)
+        f = lambda A: np.mean([lgb.train(dict(N.PAR, objective='binary', seed=s, num_threads=w4), lgb.Dataset(A[tr], Y[c][tr]), il).predict(A[te]) for s in range(NAS)], 0); y = Y[c][te]; pb = f(X); p0 = ll(pb, y); RE[c].append(np.c_[y - pb, pb * (1 - pb), V[te][:, [2, 10, 5, 13, 7, 15]]])
         for g_, A in GR.items(): d = p0 - ll(f(np.hstack([X, A])), y); WY[(g_, c)].append(d)
         print(' ', c, {g_: '%+.0f' % (1e5 * WY[(g_, c)][-1].mean()) for g_ in GR}, flush=True)
 for g_ in GR:
     o = {}
     for c in ILE: d = np.concatenate(WY[(g_, c)]); o[c] = f'{1e5 * d.mean():+.1f} (z={d.mean() / d.std() * len(d) ** .5:.1f}, n={len(d)})'
     print('WYNIK', g_, o, flush=True)
+for c in ILE:
+    d = np.concatenate(WY[('trener (wszystko)', c)]) - np.concatenate(WY[('losowe (kontrola)', c)]); print('TRENER kontra LOSOWE', c, f'{1e5 * d.mean():+.1f} z={d.mean() / d.std() * len(d) ** .5:.1f}', flush=True)
+# czy zwykły model (bez trenera) myli się przy świeżym trenerze / dobrym trenerze? (jedna liczba na pytanie, bez uczenia)
+for c in ILE:
+    q = np.concatenate(RE[c]); r, v = q[:, 0], q[:, 1]
+    for nz, x in (('świeży u gosp.', q[:, 2] * (1 - q[:, 3])), ('świeży u gościa', q[:, 3] * (1 - q[:, 2])), ('różnica dorobku', q[:, 4] - q[:, 5]), ('bramkowość trenerów', q[:, 6] + q[:, 7])):
+        x = np.nan_to_num(x); k = x != 0; print('BŁĄD MODELU', c, nz, f'n={int(k.sum())}', f'średni błąd {r[k].mean() * 100:+.2f} pkt proc.' if nz[0] == 'ś' else '', f'z={(r * x).sum() / (v * x * x).sum() ** .5:+.1f}', flush=True)
