@@ -4,6 +4,7 @@ name: Nauka modelu
 on:
   schedule:
     - cron: "17 1 * * *"
+    - cron: "43 3 * * *"   # zapasowy termin: GitHub potrafi zgubić uruchomienie (25.12.2026); job „straznik” pomija, gdy dziś już się udało
   workflow_dispatch:
     inputs:
       ucz:
@@ -12,9 +13,28 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
+  straznik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      start: ${{ steps.s.outputs.start }}
+    steps:
+      - id: s
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          start=tak
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/nauka.yml/runs?created=>=$(date -u +%F)&per_page=20" -q '[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.status != "completed" or .conclusion == "success")] | length') || n=0
+            [ "${n:-0}" -gt 0 ] && start=nie
+          fi
+          echo "start=$start" | tee -a "$GITHUB_OUTPUT"
   nauka:
+    needs: straznik
+    if: needs.straznik.outputs.start == 'tak'
     concurrency:
       group: nauka-modelu
       cancel-in-progress: false

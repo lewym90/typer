@@ -274,6 +274,15 @@ Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia
 ## Nocne badania (zaplanowane zadanie, od 25.12.2026)
 Każdej nocy jedna nowa kategoria danych: znaleźć, połączyć PO ID, sprawdzić krocząco (te same mecze, z ≥ 2 i zysk w większości pytań), wynik dopisać poniżej. Typów właściciela nie zmieniać bez jego zgody.
 
+### 25.12.2026 – TRENERZY (staż, świeża zmiana, dorobek trenera): ODRZUCONE
+- Źródło: transfermarkt-datasets `games.csv.gz` (licencja CC0, 88 tys. meczów klubowych 7.2012–7.2026, 6,9 tys. trenerów, 10,5 tys. zmian). Skrypt `lab/uczenie/trener.py`. Kluby łączone po nazwie i DATACH meczów, mecz po parze klubów i dacie ±1 dzień (nigdy wynik). 1055 klubów, 62,8 tys. meczów (43,7 tys. z relacją).
+- Sprawdzian kroczący 4 sezony (2022/23–2025/26, 16 099 tych samych meczów, tylko drzewa, 6 ziaren), „wiedza” ×1e5: 1 +15 (z 1,6), 2 −7 (−0,7), BTTS −2 (−0,2), ponad 2,5 +1 (0,1). Te same kolumny LOSOWO przetasowane dały: +9, −5, −7, 0; trener kontra losowe z 1,1 / −0,4 / 1,0 / 0,1. Pierwsze uruchomienie z 3 ziarnami: 1 +9 (z 0,7), reszta na minusie.
+- Efekt „nowej miotły” istnieje wobec samej siły drużyn (pierwsze 6 meczów: ok. +2,2–2,4 pkt proc., 6,6 tys. meczów), ale model już go zna z formy: jego błąd przy świeżym trenerze to −0,4 / +1,1 pkt proc. dla „1” (z −0,4 / 1,0).
+- Ciekawostka, nie dowód (1 z 16 porównań, bez potwierdzenia w drzewach): „bramkowość” trenerów kontra „1” z 3,3.
+- Zbiór kończy się 6.07.2026, więc i tak brakłoby trenerów na żywo; API ESPN nie podaje trenerów (sprawdzone: summary, coaches).
+- NA PRZYSZŁOŚĆ: dawać kontrolę z przetasowanymi kolumnami i co najmniej 6 ziaren – samo dołożenie pustych kolumn przy 3 ziarnach przesuwa wynik nawet o ±20. W tym samym pliku są sędziowie i frekwencja (następne kandydatki; frekwencję ma też ESPN summary → gameInfo.attendance).
+- ZDROWIE: „Mecze dnia” OK; „Nauka modelu” z 1:17 UTC nie ruszyła do 3:30 (GitHub zgubił lub opóźnił harmonogram). Dodany zapasowy termin 3:43 UTC i job `straznik` (pomija, gdy dziś już się udało). model_historia i model_przebieg jeszcze puste: pierwsze rozliczenia po meczach z 25.12.
+
 ## Wersja 131 (24.12.2026 po południu) – jeszcze 51 lig i wartość kadry
 - `ligi.json` 38 → 87 lig (3./4. liga angielska, zaplecza ES/DE/IT/FR, Turcja, Belgia, Szkocja…); `nauka_przebieg.uzupelnij` dociąga brakujące relacje w starych dniach. Baza: 277 tys. meczów, 110 tys. z relacją, nauka na 137 tys.
 - Wartość kadry (Transfermarkt przez Kaggle xfkzujqjvx97n + transfermarkt-datasets; `kadry.json`, migawki co pół roku): 1 +91 (z 2,1), 2 +103 (z 2,6) ponad FIFA – PRZYJĘTE. Migawkę z sierpnia/stycznia trzeba dokładać ręcznie (kadry.py).
