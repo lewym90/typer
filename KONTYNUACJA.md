@@ -283,6 +283,16 @@ Każdej nocy jedna nowa kategoria danych: znaleźć, połączyć PO ID, sprawdzi
 - NA PRZYSZŁOŚĆ: dawać kontrolę z przetasowanymi kolumnami i co najmniej 6 ziaren – samo dołożenie pustych kolumn przy 3 ziarnach przesuwa wynik nawet o ±20. W tym samym pliku są sędziowie i frekwencja (następne kandydatki; frekwencję ma też ESPN summary → gameInfo.attendance).
 - ZDROWIE: „Mecze dnia” OK; „Nauka modelu” z 1:17 UTC nie ruszyła do 3:30 (GitHub zgubił lub opóźnił harmonogram). Dodany zapasowy termin 3:43 UTC i job `straznik` (pomija, gdy dziś już się udało). model_historia i model_przebieg jeszcze puste: pierwsze rozliczenia po meczach z 25.12.
 
+### 26.12.2026 – SĘDZIOWIE i WIELKOŚĆ KLUBU (frekwencja): ODRZUCONE
+- Źródło: ten sam `games.csv.gz` z transfermarkt-datasets (CC0, 88 tys. meczów 7.2012–7.2026, 3 tys. sędziów, 681 z ≥30 meczami). Skrypt `lab/uczenie/sedziowie.py`. Połączone 62 946 meczów (po klubach i dacie; podgląd: wynik zgodny w 98,3%), 43,7 tys. z relacją. Cechy zawsze ze stanu sprzed dnia meczu.
+- Sprawdzian kroczący 4 sezony 2022/23–2025/26, 16 098 tych samych meczów, tylko drzewa, 6 ziaren, „wiedza” ×1e5 wobec modelu bez grupy (1 / 2 / BTTS / ponad 2,5):
+  - sędzia (gole, obie, gospodarz, remisy, faule, kartki, gole ponad prognozę): −3 (z −0,3) / −12 (−1,2) / 0 (0,0) / +1 (0,1). Przetasowany: 0 / −11 / −7 / −9. Przewaga nad przetasowanym przy ponad 2,5 (+10, z 2,4) to tylko mniejsza szkoda niż od losowych kolumn, a nie zysk wobec modelu.
+  - frekwencja (poziom, ruch, ile do rekordu, wobec ligi): +28 (z 1,3) / +17 (0,9) / −9 (−1,0) / +3 (0,4). Przetasowana: +4 / −4 / −12 / −3. Najbliżej progu, ale w ostatnim sezonie na minusie (−7 / −59).
+- Błąd modelu wg cech (64 porównania, więc pojedyncze z ok. 3 niczego nie dowodzi): kartki sędziego kontra „2” z −3,1; frekwencja wobec ligi kontra „1” z 3,0.
+- Na żywo: ESPN summary nie podał sędziego w żadnym z 90 sprawdzonych meczów (20 i 26.12), więc sędziów i tak nie byłoby skąd brać. Frekwencja jest po meczu w części lig (16 z 45). Mieszkańcy miasta – nie sprawdzone.
+- ZDROWIE: „Mecze dnia” OK. „Nauka modelu” 25.12 OK (uruchomiona ręcznie 3:32, późniejsze terminy słusznie pominięte); 26.12 termin 1:17 do 3:34 nie ruszył. model_historia: stara 3/6 (kurs 2,43), nowa 5/8 (2,24) – dużo za mało na wniosek; przebieg 0 typów. model_przebieg pusty: 24–25.12 ESPN nie miał żadnych meczów.
+- NAPRAWIONE: (1) dzień pobrany przed 6:30 UTC nie miał późnych meczów z Ameryki i nigdy nie był pobierany ponownie – teraz jest (`niepelny`); (2) po niedzielnej nauce sobotnie mecze mogły wypadać ze sprawdzania trafności – `swieze` trzyma też dzień przed ostatnią nauką (do modelu nic nie wchodzi dwa razy). Sprawdzone próbą na sztucznych dniach. Stare braki w cache zostają, gdy data pliku jest późniejsza.
+
 ## Wersja 131 (24.12.2026 po południu) – jeszcze 51 lig i wartość kadry
 - `ligi.json` 38 → 87 lig (3./4. liga angielska, zaplecza ES/DE/IT/FR, Turcja, Belgia, Szkocja…); `nauka_przebieg.uzupelnij` dociąga brakujące relacje w starych dniach. Baza: 277 tys. meczów, 110 tys. z relacją, nauka na 137 tys.
 - Wartość kadry (Transfermarkt przez Kaggle xfkzujqjvx97n + transfermarkt-datasets; `kadry.json`, migawki co pół roku): 1 +91 (z 2,1), 2 +103 (z 2,6) ponad FIFA – PRZYJĘTE. Migawkę z sierpnia/stycznia trzeba dokładać ręcznie (kadry.py).
