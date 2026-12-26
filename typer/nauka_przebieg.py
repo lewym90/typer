@@ -46,11 +46,16 @@ def pobierz(d):
     return B
 
 
+def niepelny(f, d):
+    """Dzień pobrany, zanim Ameryka skończyła grać (6:30 UTC następnego dnia) – trzeba go pobrać jeszcze raz."""
+    return os.path.getmtime(f) < dt.datetime.combine(d + dt.timedelta(days=1), dt.time(6, 30), dt.timezone.utc).timestamp()
+
+
 def zbierz(minut):
     t0 = time.time(); os.makedirs(DNI, exist_ok=True); d = dt.datetime.utcnow().date() - dt.timedelta(days=1); n = 0
     while d >= dt.date(2012, 1, 1) and time.time() - t0 < minut * 60:
         f = os.path.join(DNI, f'{d}.json.gz')
-        if not os.path.exists(f):
+        if not os.path.exists(f) or niepelny(f, d):
             B = pobierz(str(d))
             if B is not None:
                 with gzip.open(f, 'wt', encoding='utf-8') as h: json.dump(B, h, ensure_ascii=False)
@@ -74,7 +79,7 @@ def uzupelnij(minut, watki=6):
                 b['q'] = 1; r = P.z_espn(j)
                 if r and any(x[0] is not None for x in r['s']): b.update(gh=r['gh'], ga=r['ga'], s=r['s']); b['p'] = r['p'] if r['p'] is not None else b['p']; k += 1
             with gzip.open(f + '.t', 'wt', encoding='utf-8') as h: json.dump(B, h, ensure_ascii=False)
-            os.replace(f + '.t', f); n += 1
+            m = os.path.getmtime(f); os.replace(f + '.t', f); os.utime(f, (m, m)); n += 1          # data pobrania zostaje (patrz niepelny)
             if n % 100 == 0: print(os.path.basename(f)[:10], 'dni', n, 'dołożone mecze', k, int(time.time() - t0), flush=True)
     print('uzupełniono dni', n, 'mecze', k, flush=True)
 

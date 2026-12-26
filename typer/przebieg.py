@@ -238,9 +238,9 @@ _sg = lambda x: 1 / (1 + math.exp(-x))
 
 
 def swieze(info, limit_s=150):
-    """Dociąga zakończone dni od ostatniej nauki; zwraca mecze spoza stanu bazowego."""
+    """Dociąga zakończone dni od ostatniej nauki (i dzień przed nią – do sprawdzania trafności); zwraca mecze spoza stanu bazowego."""
     import nauka_przebieg as NP
-    t0 = time.time(); os.makedirs(NOWE, exist_ok=True); od = dt.date.fromisoformat(info['stan_do'][:10]); teraz = dt.datetime.utcnow(); d = od; W = []
+    t0 = time.time(); os.makedirs(NOWE, exist_ok=True); od = dt.date.fromisoformat(info['stan_do'][:10]) - dt.timedelta(days=1); teraz = dt.datetime.utcnow(); d = od; W = []
     for f in os.listdir(NOWE):
         if f[:10] < str(od): os.remove(os.path.join(NOWE, f))
     while d < teraz.date():
