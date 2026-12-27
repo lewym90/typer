@@ -154,14 +154,14 @@ def dzien(t): return (dt.datetime.fromisoformat(t[:16]) - dt.datetime(2010, 1, 1
 # ---------------------------------------------------------------- wersja 130: dodatkowa wiedza (każda grupa sprawdzona osobno – lab/uczenie/nowe.py, pog2.py, fifa.py)
 DOD = ['godz', 'dzien', 'mies', 'b_n', 'b_roz', 'b_gole', 'b_obie'] + ['t_pozh', 't_poza', 't_pkth', 't_pkta', 't_zost', 't_lidh', 't_lida', 't_spadh', 't_spada', 't_puch', 't_puca'] + \
       ['dh_gs', 'dh_ga', 'dh_w', 'dh_n', 'wa_gs', 'wa_ga', 'wa_w', 'wa_n'] + ['z5h', 'z9h', 'z30h', 'z5a', 'z9a', 'z30a', 'odph', 'odpa'] + ['km', 'dlug', 'szer'] + \
-      [f'f{x}_{q}' for x in 'ha' for q in ('ogol', 'atak', 'pom', 'obr', 'wart', 'prest', 'wiek')] + ['f_roz', 'f_ah', 'f_aa'] + ['k_wh', 'k_gh', 'k_wa', 'k_ga', 'k_roz']      # k_ = wartość kadry i udział trzech najdroższych
+      [f'f{x}_{q}' for x in 'ha' for q in ('ogol', 'atak', 'pom', 'obr', 'wart', 'prest', 'wiek')] + ['f_roz', 'f_ah', 'f_aa'] + ['k_wh', 'k_gh', 'k_wa', 'k_ga', 'k_roz'] + ['npm_h', 'npm_a', 'npm_roz', 'npm_gory']      # npm_ = wysokość miasta nad poziomem morza (27.12.2026, lab/uczenie/wysokosc.py); k_ = wartość kadry i udział trzech najdroższych
 WSZYSTKIE = NAZWY + DOD
 _wcz = lambda n: json.load(open(os.path.join(DANE, n)))
 
 
 class Dodatki:
     """Mecze bezpośrednie, tabela i stawka meczu, forma u siebie/na wyjeździe, terminarz, podróż, oceny piłkarzy (EA FC/FIFA)."""
-    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os = {}, {}, {}, {}, {}; s.g, s.f, s.k = _wcz('miasta.json'), _wcz('oceny.json'), _wcz('kadry.json')
+    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os = {}, {}, {}, {}, {}; s.g, s.f, s.k, s.n = _wcz('miasta.json'), _wcz('oceny.json'), _wcz('kadry.json'), _wcz('wysokosc.json')
 
     def _sezon(s, d, l):
         x = s.tb.get(l)
@@ -192,7 +192,9 @@ class Dodatki:
             r1, r2 = math.radians(g1[0]), math.radians(g2[0]); y = math.sin((r2 - r1) / 2) ** 2 + math.cos(r1) * math.cos(r2) * math.sin(math.radians(g2[1] - g1[1]) / 2) ** 2; o += [12742 * math.asin(math.sqrt(min(y, 1))), g2[1] - g1[1], abs(g1[0])]
         else: o += [nan] * 3
         y = int(tekst[2:4]) + (1 if tekst[5:7] >= '10' else 0); oc = lambda i: next((s.f[i][str(z)] for z in (y, y - 1) if str(z) in s.f.get(i, {})), None); u, v = oc(h), oc(a); nn = lambda q: [nan if e is None else e for e in q] if q else [nan] * 7
-        u, v = nn(u), nn(v); kh, ka = s._kadra(h, tekst), s._kadra(a, tekst); return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]] + kh + ka + [kh[0] - ka[0]], float)
+        u, v = nn(u), nn(v); kh, ka = s._kadra(h, tekst), s._kadra(a, tekst); n1, n2 = s.n.get(h), s.n.get(a)
+        npm = [n1, n2, n1 - n2, max(n1 - 1200, 0) - max(n2 - 1200, 0)] if n1 is not None and n2 is not None else [nan] * 4
+        return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]] + kh + ka + [kh[0] - ka[0]] + npm, float)
 
     def dodaj(s, tekst, r):
         d = dzien(tekst); l, h, a, gh, ga = r['l'], r['hi'], r['ai'], r['gh'], r['ga']; k = '|'.join(sorted((h, a))); s.h2[k] = (s.h2.get(k, []) + [[round(d, 1), h, gh, ga]])[-6:]
@@ -291,7 +293,8 @@ def dolicz(rek, dni, dzis, nauka, model, blad=print):
         ik = NAZWY.index('nx'); C = [i for i, q in enumerate(Q) if q[3] is not None and q[3][ik] >= 5]
         LR = np.array([[-math.log(1 - q[2]['H o0.5']), -math.log(1 - q[2]['A o0.5'])] for q in Q]); LM = LR.copy(); ms = {}
         if C:
-            p = NP.licz(mod, np.array([Q[i][3] for i in C]))
+            kol = [WSZYSTKIE.index(k) for k in info['nazwy']]                                      # tylko cechy, które zna zapisany model (nowa grupa działa dopiero po nauce)
+            p = NP.licz(mod, np.array([Q[i][3] for i in C])[:, kol])
             for j, i in enumerate(C): LM[i] = p['gh'][j], p['ga'][j]; ms[i] = {k: float(p[k][j]) for k in p}
         L = np.exp((1 - WAGA_L) * np.log(LR) + WAGA_L * np.log(LM)); R, RM = symuluj(L, info['tempo'], info['stan']), symuluj(LM, info['tempo'], info['stan'])
         for i, (d, r, m, c) in enumerate(Q):
