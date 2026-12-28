@@ -306,6 +306,16 @@ Każdej nocy jedna nowa kategoria danych: znaleźć, połączyć PO ID, sprawdzi
 - UWAGA: gdy zmienia się lista cech, `main()` nie porównuje ze starym modelem i przyjmuje nowy zawsze.
 - ZDROWIE: „Mecze dnia” OK, „Nauka modelu” 26.12 OK. model_historia: stara 5/14 (kurs 2,42), nowa 7/16 (2,18), przebieg 3/6 (2,00) – za mało na wniosek. model_przebieg nadal bez trafności: 24–25.12 bez meczów, sobota 26.12 dojdzie po 6:30 UTC 27.12 – jeśli jutro dalej będzie pusto, szukać błędu.
 
+### 28.12.2026 – TRANSFERY (przebudowa kadry): ODRZUCONE
+- Źródło: `transfers.csv.gz` z transfermarkt-datasets (CC0, 175 tys. transferów, plik z 5.09.2026) + `games.csv.gz`. Skrypt `lab/uczenie/transfery.py`. 1055 klubów połączonych po nazwie i datach, 42,6 tys. meczów (32,2 tys. z relacją). Tylko transfery z datą sprzed dnia meczu; klub brany tylko, gdy grał w objętej lidze w ostatnich 400 dniach i rok wcześniej (inaczej zbiór zawiera piłkarzy, którzy przebili się dopiero później).
+- 19 cech: ilu przyszło i odeszło w 150 dni, ich wartość wobec kadry, największa strata, saldo 30 dni, wydatki 400 dni, różnice. Pełny model (drzewa + sieci), nauka tylko na wcześniejszych, „wiedza” ×1e5 (1 / 2 / BTTS / ponad 2,5):
+  - sezony 2022/23–2025/26, 11 547 meczów: +10 (z 0,4) / +34 (1,0) / +15 (1,1) / +12 (0,8). Przetasowane: −31 / −8 / −11 / +6. Warunek zapisany przed uruchomieniem (z ≥ 2 choć w jednym) NIE spełniony.
+  - sezony 2018/19–2021/22, 9 718 meczów: +41 (1,4) / +51 (1,4) / +2 (0,1) / +7 (0,4). Przetasowane: −10 / −4 / +6 / +1.
+- Wszystkie 8 liczb na plusie, ale żadna pewna, a „1” i „2” skaczą między sezonami (od −74 do +128). W potwierdzeniu zysk siedział w sierpniu–październiku (1 z 2,4, 2 z 2,2), w latach 2022–25 już go tam nie było (0,7 / −0,6) – nie budować na tym. Wartość kadry (v131) pewnie zawiera już większość tej wiedzy (przypuszczenie, nie sprawdzone).
+- Na żywo i tak trzeba by świeżego źródła transferów (plik kończy się na wrześniu 2026). Wrócić najwyżej z dłuższą historią, nie z innym doborem cech na tych samych meczach.
+- NIE SPRAWDZONE: ranking ClubElo (siła klubów między ligami). API nie odpowiadało, a odczyt zasad strony wymaga zgody właściciela, której w nocy nie było. Bez poznania regulaminu nie używać.
+- ZDROWIE: „Mecze dnia” OK, „Nauka modelu” 27.12 OK; 28.12 do końca badania jeszcze nie ruszyła (w poprzednie dni termin z harmonogramu startował ok. 7:00–7:40 UTC). model_przebieg ruszył: 69 meczów, trafione (w nawiasie obiecane): zwycięzca 49% (52%), pierwszy gol 55% (58%), przerwa 42% (44%), obie 55% (59%), ponad/poniżej 2,5 58% (59%), dokładny wynik 10%. model_historia: stara 7/18 (kurs 2,38), nowa 9/20 (2,16), przebieg 4/7 (1,99) – za mało na wniosek.
+
 ## Wersja 131 (24.12.2026 po południu) – jeszcze 51 lig i wartość kadry
 - `ligi.json` 38 → 87 lig (3./4. liga angielska, zaplecza ES/DE/IT/FR, Turcja, Belgia, Szkocja…); `nauka_przebieg.uzupelnij` dociąga brakujące relacje w starych dniach. Baza: 277 tys. meczów, 110 tys. z relacją, nauka na 137 tys.
 - Wartość kadry (Transfermarkt przez Kaggle xfkzujqjvx97n + transfermarkt-datasets; `kadry.json`, migawki co pół roku): 1 +91 (z 2,1), 2 +103 (z 2,6) ponad FIFA – PRZYJĘTE. Migawkę z sierpnia/stycznia trzeba dokładać ręcznie (kadry.py).
