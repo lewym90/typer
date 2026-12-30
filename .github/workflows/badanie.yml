@@ -31,9 +31,19 @@ jobs:
           path: dni
           key: przebieg-dni-brak
           restore-keys: przebieg-dni-
+      - uses: actions/cache/restore@v4          # kursy sprzed meczów z ESPN (lab/uczenie/kursy_pobierz.py)
+        with:
+          path: kursy
+          key: badanie-kursy-brak
+          restore-keys: badanie-kursy-
       - name: Badanie
         env:
           SKRYPT: ${{ inputs.skrypt }}
         run: |
           case "$SKRYPT" in lab/*.py) ;; *) echo "tylko skrypty z lab/"; exit 1;; esac
           PYTHONPATH=typer python "$SKRYPT"
+      - uses: actions/cache/save@v4
+        if: always() && contains(inputs.skrypt, 'kursy_pobierz')
+        with:
+          path: kursy
+          key: badanie-kursy-${{ github.run_id }}
