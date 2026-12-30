@@ -37,6 +37,52 @@ def cechy_strzalow(S, gole):
     return [[round(float(a), 3), round(float(b), 3)] for a, b in o]
 
 
+# ---------------------------------------------------------------- kursy sprzed meczu z ESPN → oczekiwane gole (30.12.2026, lab/uczenie/kursy.py)
+_SI = None
+
+
+def _siatka():
+    """Siatka Poissona: dla par (gole gosp., gole gościa) szanse 1, X, 2, BTTS i ponad daną linię."""
+    global _SI
+    if _SI is None:
+        S = np.exp(np.linspace(math.log(.12), math.log(5), 130)); K = 13; po = np.exp(-S)[:, None] * S[:, None] ** np.arange(K) / np.array([math.factorial(k) for k in range(K)], float); a, b = np.meshgrid(range(K), range(K), indexing='ij'); f = lambda m: po @ m.astype(float) @ po.T
+        lg = lambda q: np.log(np.clip(q, 1e-6, 1 - 1e-6) / (1 - np.clip(q, 1e-6, 1 - 1e-6))); p1, p2, px = f(a > b), f(a < b), f(a == b); go = {l: f(a + b > l) for l in (.5, 1.5, 2.5, 3.5, 4.5, 5.5)}
+        _SI = dict(S=S, p1=p1, p2=p2, bt=np.outer(1 - np.exp(-S), 1 - np.exp(-S)), o25=go[2.5], r12=np.log(p1 / p2), lx=lg(px), lo={l: lg(v) for l, v in go.items()})
+    return _SI
+
+
+def kurs_gole(x):
+    """Jeden bukmacher {ml: [1, X, 2], g: [linia, ponad, poniżej]} (kursy amerykańskie) → (log goli gosp., log goli gościa) albo None."""
+    im = lambda a: None if a is None or abs(a) < 100 else 100 / (a + 100) if a > 0 else -a / (-a + 100)
+    h, d, a = (im(v) for v in x['ml'])
+    if h is None or a is None: return None
+    s = h + a + (d or 0); G = _siatka()
+    if d is not None and (not .97 < s < 1.25 or not .04 < d / s < .5): return None      # śmieci i kursy z trakcie meczu
+    if d is None and not .55 < s < 1.05: return None
+    e = (G['r12'] - math.log(h / a)) ** 2; ma = False; l, o, u = x['g']; o, u = im(o), im(u)
+    if l in G['lo'] and o is not None and u is not None and .97 < o + u < 1.25: e = e + (G['lo'][l] - math.log(o / u)) ** 2; ma = True
+    if d is not None: e = e + (.25 if ma else 1) * (G['lx'] - math.log(d / s / (1 - d / s))) ** 2
+    elif not ma: return None
+    i, j = np.unravel_index(np.argmin(e), e.shape); return (math.log(G['S'][i]), math.log(G['S'][j])) if e[i, j] < .3 else None
+
+
+def rynek_gole(Q):
+    """Mediana bukmacherów → [log goli gosp., log goli gościa] albo None."""
+    v = [z for z in map(kurs_gole, Q) if z]; return [round(float(x), 4) for x in np.median(np.array(v), 0)] if v else None
+
+
+def kursy_espn(L):
+    """Pole odds/pickcenter z ESPN. „Bet 365” (2000), „bloomberg” (1006) i „Live Odds” to kursy z KOŃCÓWKI meczu – pomijane."""
+    f = lambda x: float(x) if isinstance(x, (int, float)) else None; o = []
+    for x in L or []:
+        try:
+            p = x.get('provider') or {}
+            if str(p.get('id')) in ('2000', '1006') or 'live' in str(p.get('name')).lower(): continue
+            o.append(dict(ml=[f((x.get(k) or {}).get('moneyLine')) for k in ('homeTeamOdds', 'drawOdds', 'awayTeamOdds')], g=[f(x.get(k)) for k in ('overUnder', 'overOdds', 'underOdds')]))
+        except Exception: continue
+    return o
+
+
 def z_espn(s, zd=None):
     """Rekord z odpowiedzi ESPN summary (None, gdy mecz nieskończony albo gole się nie zgadzają)."""
     try:
@@ -71,7 +117,7 @@ def z_espn(s, zd=None):
     for n in ST:
         try: o.append([f(hi, n), f(ai, n)] if ok and f(hi, n) is not None and f(ai, n) is not None else [None, None])
         except Exception: o.append([None, None])
-    return dict(id=str(s['header'].get('id')), d=str(c.get('date'))[:16], l=str((s['header'].get('season') or {}).get('name') or ''), hi=hi, ai=ai, h=nh, a=na, gh=gh, ga=ga, p=G, s=o)
+    return dict(id=str(s['header'].get('id')), d=str(c.get('date'))[:16], l=str((s['header'].get('season') or {}).get('name') or ''), hi=hi, ai=ai, h=nh, a=na, gh=gh, ga=ga, p=G, s=o, k=rynek_gole(kursy_espn(s.get('odds') or s.get('pickcenter'))))
 
 
 # ---------------------------------------------------------------- pamięć drużyn: wyniki + styl gry (używana tak samo w nauce i na żywo)
@@ -154,14 +200,15 @@ def dzien(t): return (dt.datetime.fromisoformat(t[:16]) - dt.datetime(2010, 1, 1
 # ---------------------------------------------------------------- wersja 130: dodatkowa wiedza (każda grupa sprawdzona osobno – lab/uczenie/nowe.py, pog2.py, fifa.py)
 DOD = ['godz', 'dzien', 'mies', 'b_n', 'b_roz', 'b_gole', 'b_obie'] + ['t_pozh', 't_poza', 't_pkth', 't_pkta', 't_zost', 't_lidh', 't_lida', 't_spadh', 't_spada', 't_puch', 't_puca'] + \
       ['dh_gs', 'dh_ga', 'dh_w', 'dh_n', 'wa_gs', 'wa_ga', 'wa_w', 'wa_n'] + ['z5h', 'z9h', 'z30h', 'z5a', 'z9a', 'z30a', 'odph', 'odpa'] + ['km', 'dlug', 'szer'] + \
-      [f'f{x}_{q}' for x in 'ha' for q in ('ogol', 'atak', 'pom', 'obr', 'wart', 'prest', 'wiek')] + ['f_roz', 'f_ah', 'f_aa'] + ['k_wh', 'k_gh', 'k_wa', 'k_ga', 'k_roz'] + ['npm_h', 'npm_a', 'npm_roz', 'npm_gory']      # npm_ = wysokość miasta nad poziomem morza (27.12.2026, lab/uczenie/wysokosc.py); k_ = wartość kadry i udział trzech najdroższych
+      [f'f{x}_{q}' for x in 'ha' for q in ('ogol', 'atak', 'pom', 'obr', 'wart', 'prest', 'wiek')] + ['f_roz', 'f_ah', 'f_aa'] + ['k_wh', 'k_gh', 'k_wa', 'k_ga', 'k_roz'] + ['npm_h', 'npm_a', 'npm_roz', 'npm_gory'] + \
+      ['r_eh', 'r_ea', 'r_roz', 'r_suma', 'r_p1', 'r_p2', 'r_btts', 'r_o25'] + [f'r{x}_{q}' for x in 'ha' for q in ('at', 'ob', 'n', 'dni', 'ruch', 'szcz')]      # r_ = siła drużyn według bukmacherów, z kursów na POPRZEDNIE mecze (30.12.2026, lab/uczenie/kursy.py); npm_ = wysokość miasta nad poziomem morza (27.12.2026, lab/uczenie/wysokosc.py); k_ = wartość kadry i udział trzech najdroższych
 WSZYSTKIE = NAZWY + DOD
 _wcz = lambda n: json.load(open(os.path.join(DANE, n)))
 
 
 class Dodatki:
     """Mecze bezpośrednie, tabela i stawka meczu, forma u siebie/na wyjeździe, terminarz, podróż, oceny piłkarzy (EA FC/FIFA)."""
-    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os = {}, {}, {}, {}, {}; s.g, s.f, s.k, s.n = _wcz('miasta.json'), _wcz('oceny.json'), _wcz('kadry.json'), _wcz('wysokosc.json')
+    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os, s.rt, s.rl = {}, {}, {}, {}, {}, {}, {}; s.g, s.f, s.k, s.n = _wcz('miasta.json'), _wcz('oceny.json'), _wcz('kadry.json'), _wcz('wysokosc.json')
 
     def _sezon(s, d, l):
         x = s.tb.get(l)
@@ -174,6 +221,24 @@ class Dodatki:
         if not q: return [float('nan')] * 2
         y, m = int(tekst[:4]), tekst[5:10]; p = y * 2 + 1 if m >= '08-15' else y * 2 if m >= '01-15' else y * 2 - 1
         return next((q[f'{z // 2}.{z % 2}'] for z in range(p, p - 5, -1) if f'{z // 2}.{z % 2}' in q), [float('nan')] * 2)
+
+    def _rynek(s, d, l, h, a):
+        """Ocena drużyn z kursów poprzednich meczów: [atak, strata obrony, ile meczów, dzień, ruch ostatnio, wyniki ponad kurs]."""
+        g, u, v = s.rl.get(l) or [.28, .25, 0], s.rt.get(h) or [0., 0., 0, None, 0., 0.], s.rt.get(a) or [0., 0., 0, None, 0., 0.]
+        return g, u, v, g[0] + g[1] / 2 + u[0] + v[1], g[0] - g[1] / 2 + v[0] + u[1]
+
+    def _cechy_rynku(s, d, l, h, a):
+        g, u, v, eh, ea = s._rynek(d, l, h, a)
+        if u[2] < 5 or v[2] < 5 or d - u[3] >= 250 or d - v[3] >= 250: return [float('nan')] * 20
+        G = _siatka(); S = G['S']; ix = lambda x: min(max(int(round((x - math.log(S[0])) / (math.log(S[-1] / S[0]) / (len(S) - 1)))), 0), len(S) - 1); i, j = ix(eh), ix(ea)
+        return [eh, ea, eh - ea, math.exp(eh) + math.exp(ea), G['p1'][i, j], G['p2'][i, j], G['bt'][i, j], G['o25'][i, j]] + [z for q in (u, v) for z in (q[0], q[1], min(q[2], 60), min(d - q[3], 99), q[4], q[5])]
+
+    def _dodaj_rynek(s, d, r):
+        k = r.get('k')
+        if not k: return
+        g, u, v, eh, ea = s._rynek(d, r['l'], r['hi'], r['ai']); s.rl[r['l']], s.rt[r['hi']], s.rt[r['ai']] = g, u, v; c = lambda x, m: max(min(x, m), -m); x, y = c(k[0] - eh, 1), c(k[1] - ea, 1); w = r['gh'] - r['ga'] - math.exp(k[0]) + math.exp(k[1]); f = lambda q: max(.28, 1.1 / (q[2] + 1.3)) * .5
+        a1, a2 = f(u), f(v); g[2] += 1; e = max(.004, .5 / (g[2] + 10)); g[0] += e * (x + y) / 2; g[1] += e * (x - y)
+        for q, m, n, b, z in ((u, x, y, a1, w), (v, y, x, a2, -w)): q[0] += b * m; q[1] += b * n; q[2] += 1; q[3] = d; q[4] += .3 * (m - n - q[4]); q[5] += .15 * (c(z, 3) - q[5])
 
     def cechy(s, tekst, l, h, a):
         d = dzien(tekst); x = dt.datetime.fromisoformat(tekst[:16]); nan = float('nan'); o = [x.hour, x.weekday(), x.month]
@@ -194,10 +259,10 @@ class Dodatki:
         y = int(tekst[2:4]) + (1 if tekst[5:7] >= '10' else 0); oc = lambda i: next((s.f[i][str(z)] for z in (y, y - 1) if str(z) in s.f.get(i, {})), None); u, v = oc(h), oc(a); nn = lambda q: [nan if e is None else e for e in q] if q else [nan] * 7
         u, v = nn(u), nn(v); kh, ka = s._kadra(h, tekst), s._kadra(a, tekst); n1, n2 = s.n.get(h), s.n.get(a)
         npm = [n1, n2, n1 - n2, max(n1 - 1200, 0) - max(n2 - 1200, 0)] if n1 is not None and n2 is not None else [nan] * 4
-        return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]] + kh + ka + [kh[0] - ka[0]] + npm, float)
+        return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]] + kh + ka + [kh[0] - ka[0]] + npm + s._cechy_rynku(d, l, h, a), float)
 
     def dodaj(s, tekst, r):
-        d = dzien(tekst); l, h, a, gh, ga = r['l'], r['hi'], r['ai'], r['gh'], r['ga']; k = '|'.join(sorted((h, a))); s.h2[k] = (s.h2.get(k, []) + [[round(d, 1), h, gh, ga]])[-6:]
+        d = dzien(tekst); s._dodaj_rynek(d, r); l, h, a, gh, ga = r['l'], r['hi'], r['ai'], r['gh'], r['ga']; k = '|'.join(sorted((h, a))); s.h2[k] = (s.h2.get(k, []) + [[round(d, 1), h, gh, ga]])[-6:]
         x = s._sezon(d, l)
         for i, f, g in ((h, gh, ga), (a, ga, gh)): q = x['p'].setdefault(i, [0, 0, 0]); q[0] += 3 if f > g else 1 if f == g else 0; q[1] += f - g; q[2] += 1
         x['ost'] = d
@@ -206,11 +271,11 @@ class Dodatki:
 
     def zapisz(s, plik, druzyny, od):
         z = lambda q: [round(x, 3) for x in q]; k = lambda v: {i: z(q) for i, q in v.items() if i in druzyny}
-        with gzip.open(plik, 'wt', encoding='utf-8') as f: json.dump(dict(h2={i: q for i, q in s.h2.items() if i.split('|')[0] in druzyny and i.split('|')[1] in druzyny and q[-1][0] > od - 1500}, tb={l: x for l, x in s.tb.items() if x['ost'] > od}, dw=k(s.dw), wy=k(s.wy), os=k(s.os)), f, separators=(',', ':'))
+        with gzip.open(plik, 'wt', encoding='utf-8') as f: json.dump(dict(h2={i: q for i, q in s.h2.items() if i.split('|')[0] in druzyny and i.split('|')[1] in druzyny and q[-1][0] > od - 1500}, tb={l: x for l, x in s.tb.items() if x['ost'] > od}, dw=k(s.dw), wy=k(s.wy), os=k(s.os), rt={i: [round(x, 4) for x in q] for i, q in s.rt.items() if i in druzyny}, rl={i: [round(x, 5) for x in q] for i, q in s.rl.items()}), f, separators=(',', ':'))
 
     def wczytaj(s, plik):
         with gzip.open(plik, 'rt', encoding='utf-8') as f: d = json.load(f)
-        s.h2, s.tb, s.dw, s.wy, s.os = d['h2'], d['tb'], d['dw'], d['wy'], d['os']; return s
+        s.h2, s.tb, s.dw, s.wy, s.os = d['h2'], d['tb'], d['dw'], d['wy'], d['os']; s.rt, s.rl = d.get('rt', {}), d.get('rl', {}); return s
 
 
 

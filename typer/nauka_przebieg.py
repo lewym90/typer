@@ -42,7 +42,7 @@ def pobierz(d):
     with cf.ThreadPoolExecutor(4) as ex: R = {r['id']: r for r in ex.map(lambda i: P.z_espn(g('summary', event=i) or {}), ids) if r}
     for b in B:
         r = R.get(b['id'])
-        if r: b.update(gh=r['gh'], ga=r['ga'], s=r['s']); b['p'] = r['p'] if r['p'] is not None else b['p']
+        if r: b.update(gh=r['gh'], ga=r['ga'], s=r['s'], k=r['k']); b['p'] = r['p'] if r['p'] is not None else b['p']
     return B
 
 
@@ -77,11 +77,26 @@ def uzupelnij(minut, watki=6):
             for b, j in zip(C, ex.map(lambda b: g('summary', event=b['id']), C)):
                 if j is None: continue
                 b['q'] = 1; r = P.z_espn(j)
-                if r and any(x[0] is not None for x in r['s']): b.update(gh=r['gh'], ga=r['ga'], s=r['s']); b['p'] = r['p'] if r['p'] is not None else b['p']; k += 1
+                if r and any(x[0] is not None for x in r['s']): b.update(gh=r['gh'], ga=r['ga'], s=r['s'], k=r['k']); b['p'] = r['p'] if r['p'] is not None else b['p']; k += 1
             with gzip.open(f + '.t', 'wt', encoding='utf-8') as h: json.dump(B, h, ensure_ascii=False)
             m = os.path.getmtime(f); os.replace(f + '.t', f); os.utime(f, (m, m)); n += 1          # data pobrania zostaje (patrz niepelny)
             if n % 100 == 0: print(os.path.basename(f)[:10], 'dni', n, 'dołożone mecze', k, int(time.time() - t0), flush=True)
     print('uzupełniono dni', n, 'mecze', k, flush=True)
+
+
+def dolacz_kursy(kat='kursy'):
+    """Kursy sprzed meczów pobrane w badaniu 30.12.2026 (cache badanie-kursy-, id meczu → bukmacherzy) wpisuje na stałe do dni/ jako b['k']."""
+    K = {}; n = 0
+    for f in glob.glob(os.path.join(kat, '*.json.gz')): K.update(json.load(gzip.open(f)))
+    for f in sorted(glob.glob(os.path.join(DNI, '*.json.gz'))) if K else []:
+        try: B = json.load(gzip.open(f))
+        except Exception: continue
+        C = [b for b in B if 'k' not in b and b['id'] in K]
+        if not C: continue
+        for b in C: b['k'] = P.rynek_gole(K[b['id']]); n += b['k'] is not None
+        with gzip.open(f + '.t', 'wt', encoding='utf-8') as h: json.dump(B, h, ensure_ascii=False)
+        m = os.path.getmtime(f); os.replace(f + '.t', f); os.utime(f, (m, m))
+    print('kursy: w pliku', len(K), 'dopisane mecze', n, flush=True)
 
 
 def mecze():
@@ -176,7 +191,7 @@ def tempo_stan(W, X, nx, lam):
 
 def main():
     if len(sys.argv) > 1: zbierz(float(sys.argv[1]))
-    W = mecze(); print('meczów', len(W), 'z relacją', sum(1 for b in W if b.get('s') and b['s'][0][0] is not None), W[0]['d'], W[-1]['d'], flush=True)
+    W = mecze(); print('meczów', len(W), 'z relacją', sum(1 for b in W if b.get('s') and b['s'][0][0] is not None), 'z kursem', sum(1 for b in W if b.get('k')), W[0]['d'], W[-1]['d'], flush=True)
     M, X = macierz(W); Y = cele(W); nx = X[:, P.NAZWY.index('nx')]; t = np.array([P.dzien(b['d']) for b in W]); kon = t.max(); ok = nx >= 5
     tr, va, te = ok & (t < kon - SPR - 120), ok & (t >= kon - SPR - 120) & (t < kon - SPR), ok & (t >= kon - SPR); print('nauka', tr.sum(), 'dobór', va.sum(), 'sprawdzian', te.sum(), flush=True); w4 = os.cpu_count() or 2
     ile = {}

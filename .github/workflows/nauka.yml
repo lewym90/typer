@@ -54,8 +54,13 @@ jobs:
           path: dni
           key: przebieg-dni-${{ github.run_id }}
           restore-keys: przebieg-dni-
+      - uses: actions/cache/restore@v4          # kursy sprzed meczów 7.2022–12.2026 (badanie 30.12.2026); raz dopisane zostają w dni/
+        with:
+          path: kursy
+          key: badanie-kursy-brak
+          restore-keys: badanie-kursy-
       - name: Zbieranie relacji
-        run: python -c "import sys; sys.path.insert(0, 'typer'); import nauka_przebieg as N; N.zbierz(100); N.uzupelnij(150)"
+        run: python -c "import sys; sys.path.insert(0, 'typer'); import nauka_przebieg as N; N.zbierz(100); N.uzupelnij(150); N.dolacz_kursy()"
       - uses: actions/cache/save@v4
         if: always()
         with:
