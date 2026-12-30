@@ -1,18 +1,18 @@
-# Nocne badanie 30.12.2026, krok 0: skąd i od kiedy ESPN ma kursy przy ZAKOŃCZONYCH meczach (po id meczu). Tylko liczenie pokrycia, bez nauki.
+# Nocne badanie 30.12.2026, krok 0: jakie kursy ESPN ma przy ZAKOŃCZONYCH meczach (pole odds w summary oraz API sports.core) i czy są sprzed meczu. Tylko podgląd, bez nauki.
 import sys, json, time, collections, random, concurrent.futures as cf; sys.path.insert(0, 'typer')
 import nauka_przebieg as N, przebieg as P
-W = N.mecze(); print('meczów', len(W), flush=True); random.seed(1); R = collections.defaultdict(list)
+W = N.mecze(); random.seed(1); R = collections.defaultdict(list)
 for b in W:
     if b.get('s'): R[b['d'][:4]].append(b)
-def pc(b):
-    j = N.g('summary', event=b['id']) or {}; return b, j.get('pickcenter') or [], j.get('odds') or []
-wz = 0; t0 = time.time(); n = 0
+def bez(x):
+    if isinstance(x, dict): return {k: bez(v) for k, v in x.items() if k not in ('links', 'link', 'logos', '$ref', 'team', 'uid')}
+    return [bez(v) for v in x] if isinstance(x, list) else x
+def core(i):
+    try: r = N.S.get(f'https://sports.core.api.espn.com/v2/sports/soccer/leagues/all/events/{i}/competitions/{i}/odds', timeout=30); return r.status_code, r.json() if r.status_code == 200 else None
+    except Exception as e: return str(e)[:80], None
+def pc(b): return b, (N.g('summary', event=b['id']) or {}).get('odds') or [], core(b['id'])
 with cf.ThreadPoolExecutor(4) as ex:
-    for r in sorted(R):
-        v = random.sample(R[r], min(60, len(R[r]))); O = list(ex.map(pc, v)); n += len(v); k = [(b, p) for b, p, _ in O if p]
-        ml = sum(any((x.get('homeTeamOdds') or {}).get('moneyLine') for x in p) for _, p in k); ou = sum(any(x.get('overUnder') for x in p) for _, p in k)
-        print(r, 'z relacją', len(R[r]), 'próba', len(v), 'pickcenter', len(k), '1X2', ml, 'gole', ou, 'odds', sum(bool(o) for *_, o in O), 'dostawcy', collections.Counter((x.get('provider') or {}).get('name') for _, p in k for x in p).most_common(5), flush=True)
-        if k and wz < 3 or r == '2026' and k: wz += 1; print('WZÓR', k[-1][0]['d'], k[-1][0]['h'], k[-1][0]['a'], json.dumps(k[-1][1])[:2500], flush=True)
-print('tempo zapytań/s', round(n / (time.time() - t0), 1))
-for d in ('20261228', '20260315', '20241102', '20220409', '20180407'):
-    j = N.g('scoreboard', dates=d, limit=1000) or {}; E = j.get('events', []); k = [e for e in E if e['competitions'][0].get('odds')]; print('scoreboard', d, len(E), 'z kursami', len(k), json.dumps(k[0]['competitions'][0]['odds'])[:800] if k else '', flush=True)
+    for r in ('2013', '2016', '2019', '2021', '2023', '2024', '2025', '2026'):
+        O = list(ex.map(pc, random.sample(R[r], 40))); print('=====', r, 'odds', sum(bool(o) for _, o, _ in O), 'core', collections.Counter(c[0] for *_, c in O), 'core z pozycjami', sum(bool(c[1] and c[1].get('items')) for *_, c in O), 'dostawcy', collections.Counter((x.get('provider') or {}).get('name') for *_, c in O for x in (c[1] or {}).get('items', [])).most_common(6), flush=True)
+        for b, o, c in [x for x in O if x[1]][:2]: print('ODDS', b['d'], b['h'], b['a'], b['gh'], b['ga'], json.dumps(bez(o))[:1300], flush=True)
+        for b, o, c in [x for x in O if x[2][1] and x[2][1].get('items')][:2]: print('CORE', b['d'], b['h'], b['a'], b['gh'], b['ga'], json.dumps(bez(c[1]['items']))[:1800], flush=True)
