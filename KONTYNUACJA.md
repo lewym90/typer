@@ -343,6 +343,18 @@ Każdej nocy jedna nowa kategoria danych: znaleźć, połączyć PO ID, sprawdzi
 - NA DALEJ: kursy 7.2019–6.2022 (rzadsze: ok. połowa meczów), dopiero spokojnie, 5/s. `kursy.py` uruchomiony ponownie porówna już model, który te cechy ma (najpierw usunąć `b['k']`).
 - ZDROWIE: „Mecze dnia” OK, „Nauka modelu” 29.12 OK. model_przebieg: 103 mecze, trafione (w nawiasie obiecane): zwycięzca 49% (53%), pierwszy gol 56% (59%), przerwa 40% (44%), obie 54% (59%), ponad/poniżej 2,5 57% (59%), dokładny wynik 14%. Wciąż wszystko lekko poniżej obietnic. model_historia: stara 13/28 (kurs 2,37), nowa 16/32 (2,15), przebieg 6/9 (2,09) – za mało na wniosek.
 
+### 31.12.2026 – KALENDARZ DO PRZODU (mecz w innych rozgrywkach za ≤ 5,5 dnia) i REWANŻE: ODRZUCONE
+- Źródło: terminarz ESPN, który już mamy w `dni/` (id meczu i drużyny, nic nowego nie pobierano). Skrypt `lab/uczenie/terminarz.py`. Z 158 tys. meczów 32,8 tys. ma u którejś drużyny mecz w innych rozgrywkach za ≤ 5,5 dnia, 8,5 tys. to rewanże (ta sama para odwrotnie, te same rozgrywki, ≤ 35 dni).
+- 13 cech: za ile dni następny mecz, siła tamtego rywala, udział obu rozgrywek w kalendarzu drużyny; przy rewanżu wynik pierwszego meczu.
+- PUŁAPKI (obsłużone w skrypcie): w pucharze następny mecz ma tylko zwycięzca, więc liczy się wyłącznie mecz z INNYCH rozgrywek, w których drużyna już grała; „będzie rewanż” zdradza remis (powtórki w Pucharze Anglii), więc takiej cechy nie ma.
+- Pełny model, nauka tylko na wcześniejszych, „wiedza” ×1e5 (1 / 2 / BTTS / ponad 2,5), mecze z informacją. Warunek zapisany przed uruchomieniem (z ≥ 2 choć w jednym na 2022–26, potem potwierdzenie) NIE spełniony:
+  - sezony 2022/23–2026/27, 14 696 meczów: −13 (z −1,0) / +18 (1,3) / −12 (−1,2) / +14 (1,3). Przetasowane: −10 / −11 / −4 / +8.
+  - sezony 2018/19–2021/22, 11 055 meczów: +8 (0,4) / +6 (0,3) / +2 (0,2) / +29 (2,0). Przetasowane: −8 / +10 / 0 / 0.
+  - wszystkie mecze: 2022–26 (63 000) +3 (0,6) / +10 (2,1) / −4 (−1,3) / +3 (0,8); 2018–21 (47 636) 0 (0,0) / +5 (0,8) / +5 (1,1) / −5 (−1,1). Plus przy „2” się nie potwierdził.
+- Oszczędzania składu nie widać w błędach modelu w 2022–26: gospodarz z mocniejszym rywalem za chwilę +0,0 pkt dla „1”, gość +0,8 pkt dla „2” (z 1,0). W 2018–21 gospodarze wygrywali o 1,5–2,4 pkt rzadziej, ale tak samo przed słabszym rywalem, i później to zniknęło.
+- Rewanże (podgląd, wiele porównań): gdy gospodarz prowadzi z pierwszego meczu, goście w 2022–26 wygrywali o 5,2 pkt rzadziej, niż mówił model (883 mecze, z −4,4), ale w 2018–21 tylko o 0,7 pkt (z −0,5). Nie budować na tym; najwyżej wrócić z nowymi meczami.
+- ZDROWIE: „Mecze dnia” OK, „Nauka modelu” 30.12 OK. model_przebieg: 147 meczów, trafione (w nawiasie obiecane): zwycięzca 47% (52%), pierwszy gol 58% (58%), przerwa 44% (44%), obie 54% (58%), ponad/poniżej 2,5 61% (59%), dokładny wynik 14%. model_historia: stara 17/35 (kurs 2,36), nowa 19/39 (2,14), przebieg 7/13 (2,04) – za mało na wniosek.
+
 ## Wersja 131 (24.12.2026 po południu) – jeszcze 51 lig i wartość kadry
 - `ligi.json` 38 → 87 lig (3./4. liga angielska, zaplecza ES/DE/IT/FR, Turcja, Belgia, Szkocja…); `nauka_przebieg.uzupelnij` dociąga brakujące relacje w starych dniach. Baza: 277 tys. meczów, 110 tys. z relacją, nauka na 137 tys.
 - Wartość kadry (Transfermarkt przez Kaggle xfkzujqjvx97n + transfermarkt-datasets; `kadry.json`, migawki co pół roku): 1 +91 (z 2,1), 2 +103 (z 2,6) ponad FIFA – PRZYJĘTE. Migawkę z sierpnia/stycznia trzeba dokładać ręcznie (kadry.py).
