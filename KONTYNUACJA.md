@@ -355,6 +355,19 @@ Każdej nocy jedna nowa kategoria danych: znaleźć, połączyć PO ID, sprawdzi
 - Rewanże (podgląd, wiele porównań): gdy gospodarz prowadzi z pierwszego meczu, goście w 2022–26 wygrywali o 5,2 pkt rzadziej, niż mówił model (883 mecze, z −4,4), ale w 2018–21 tylko o 0,7 pkt (z −0,5). Nie budować na tym; najwyżej wrócić z nowymi meczami.
 - ZDROWIE: „Mecze dnia” OK, „Nauka modelu” 30.12 OK. model_przebieg: 147 meczów, trafione (w nawiasie obiecane): zwycięzca 47% (52%), pierwszy gol 58% (58%), przerwa 44% (44%), obie 54% (58%), ponad/poniżej 2,5 61% (59%), dokładny wynik 14%. model_historia: stara 17/35 (kurs 2,36), nowa 19/39 (2,14), przebieg 7/13 (2,04) – za mało na wniosek.
 
+### 1.01.2027 – ZMĘCZENIE PIŁKARZY (minuty jedenastki) i BUDOWA KADRY (wzrost, wiek): ODRZUCONE
+- Źródło: `appearances` i `players` z transfermarkt-datasets (CC0, 1,89 mln występów 7.2012–7.2026, pliki z 5.09.2026). Skrypt `lab/uczenie/zmeczenie.py`, łączenie klubów jak w `kartki.py` (nazwa i daty). 1055 klubów, 35,7 tys. meczów z relacją. Tylko występy sprzed co najmniej 2 dni; skład na przewidywany mecz nie jest używany. Meczów reprezentacji zbiór prawie nie ma (3 tys. występów), więc zmęczenia kadrą nie widać.
+- 30 cech: minuty 11 najczęściej grających z 8 / 15 / 30 dni, ilu przeciążonych (≥ 260 min w 15 dni), dni od ostatniego występu, wiek, udział starszych i młodych, wzrost, czterech najwyższych; gospodarz, gość, różnica.
+- Pełny model, nauka tylko na wcześniejszych, „wiedza” ×1e5 (1 / 2 / BTTS / ponad 2,5):
+  - sezony 2022/23–2025/26, 11 516 meczów: +35 (z 1,8) / +9 (0,4) / +18 (1,2) / +20 (1,3). Przetasowane: −13 / −3 / −5 / +2. Warunek zapisany przed uruchomieniem (z ≥ 2 choć w jednym) NIE spełniony.
+  - sezony 2018/19–2021/22, 10 644 mecze: +3 (0,1) / +8 (0,3) / −10 (−0,5) / 0 (0,0). Przetasowane: −55 / −48 / +11 / −6. Plus przy „1” się nie potwierdził.
+- Przewaga nad przetasowanymi dla „1” (z 2,2 w obu okresach) to głównie szkoda od losowych kolumn, nie zysk wobec modelu. Osobno (same drzewa, podgląd): zmęczenie od −20 do +12, budowa od −15 do +22, nic z z ≥ 2.
+- Gdy jedna jedenastka grała w 15 dni o ponad 60 minut na piłkarza więcej, błąd modelu zmienia znak między okresami (np. „1” przy zmęczonym gościu −0,3 i −3,5 pkt) – nie budować na tym.
+- UWAGA do łączenia klubów w `kartki.py`: trafia się złe połączenie (Club Olimpia → Olimpia Savyntsi). Mecz wchodzi dopiero, gdy pasują oba kluby i data, więc wpływ powinien być znikomy.
+- KURSY 7.2019–6.2022 z ESPN: świadomie NIE pobrane. robots.txt na www.espn.com zabrania wejścia m.in. robotowi `anthropic-ai`, a adresy API (`site.api`, `sports.core.api`) na pytanie o robots.txt odpowiadają odmową (403), więc zasad dla nich nie znamy. DO DECYZJI WŁAŚCICIELA: czy dokładać duże archiwa z ESPN. Codzienne pobieranie w aplikacji zostało bez zmian.
+- Nie używać też Wikidata SPARQL (robots.txt zabrania `/sparql`); pomysł „sztuczna murawa” wymaga innego otwartego źródła.
+- ZDROWIE: „Mecze dnia” OK, „Nauka modelu” 31.12 OK (2 dni dociągnięte; 1.01 do 4:39 UTC jeszcze nie ruszyła, zwykle 7–8 UTC). model_przebieg: 163 mecze, trafione (w nawiasie obiecane): zwycięzca 48% (52%), pierwszy gol 59% (58%), przerwa 44% (44%), obie 55% (58%), ponad/poniżej 2,5 60% (59%), dokładny wynik 15%. model_historia: stara 20/39 (kurs 2,34), nowa 23/45 (2,13), przebieg 7/13 (2,04) – za mało na wniosek.
+
 ## Wersja 131 (24.12.2026 po południu) – jeszcze 51 lig i wartość kadry
 - `ligi.json` 38 → 87 lig (3./4. liga angielska, zaplecza ES/DE/IT/FR, Turcja, Belgia, Szkocja…); `nauka_przebieg.uzupelnij` dociąga brakujące relacje w starych dniach. Baza: 277 tys. meczów, 110 tys. z relacją, nauka na 137 tys.
 - Wartość kadry (Transfermarkt przez Kaggle xfkzujqjvx97n + transfermarkt-datasets; `kadry.json`, migawki co pół roku): 1 +91 (z 2,1), 2 +103 (z 2,6) ponad FIFA – PRZYJĘTE. Migawkę z sierpnia/stycznia trzeba dokładać ręcznie (kadry.py).
