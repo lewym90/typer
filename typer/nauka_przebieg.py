@@ -35,7 +35,7 @@ def pobierz(d):
             if not st.get('completed') or st.get('state') != 'post' or P.KOBIETY.search(f"{e['season']['slug']} {nh} {na} {c.get('altGameNote') or ''}"): continue
             lid = e['uid'].split('~l:')[1].split('~')[0]; hi = q['home']['team']['id']
             p = sorted([round(min(float(x['clock']['value']) / 60, 100), 1), 1 if x['team']['id'] == hi else -1] for x in c.get('details') or [] if x.get('scoringPlay') and not x.get('shootout') and float(x['clock']['value']) <= 6300)
-            B.append(dict(id=e['id'], d=e['date'][:16], l=lid, hi=hi, ai=q['away']['team']['id'], h=nh, a=na, gh=int(q['home']['score']), ga=int(q['away']['score']), st=st['name'], p=p))
+            B.append(dict(id=e['id'], d=e['date'][:16], l=lid, hi=hi, ai=q['away']['team']['id'], h=nh, a=na, gh=int(q['home']['score']), ga=int(q['away']['score']), st=st['name'], p=p, v=P.stadion(c)))
             if lid in LIGI: ids.append(e['id'])
         except Exception: continue
     P.xg(['attempt'])
@@ -114,10 +114,25 @@ def mecze():
     W.sort(key=lambda b: b['d']); return W
 
 
-def macierz(W):
+def kadry_csv():
+    """Wyniki reprezentacji (martj42/international_results, CC0). Kopia zostaje w dni/, gdyby kiedyś nie dało się pobrać."""
+    f = os.path.join(DNI, 'reprezentacje.csv')
+    for _ in range(3):
+        try:
+            r = requests.get(P.KADRY_URL, timeout=60)
+            if r.status_code == 200 and len(r.content) > 2e6:
+                os.makedirs(DNI, exist_ok=True); open(f, 'wb').write(r.content); break
+        except Exception: pass
+        time.sleep(5)
+    return open(f, encoding='utf-8').read()
+
+
+def macierz(W, kadry=False):
+    """kadry=True: także kolumny reprezentacji kr_ (na końcu); bez tego dokładnie cechy modelu klubowego."""
     M, D = P.Pamiec(), P.Dodatki(); n = len(P.NAZWY); X = np.zeros((len(W), len(P.WSZYSTKIE)), 'float32')
-    for i, b in enumerate(W): t = P.dzien(b['d']); X[i, :n] = M.cechy(t, b['l'], b['hi'], b['ai']); X[i, n:] = D.cechy(b['d'], b['l'], b['hi'], b['ai']); M.dodaj(t, b); D.dodaj(b['d'], b)
-    M.D = D; return M, X
+    D.kr.csv(kadry_csv())
+    for i, b in enumerate(W): t = P.dzien(b['d']); X[i, :n] = M.cechy(t, b['l'], b['hi'], b['ai']); X[i, n:] = D.cechy(b['d'], b['l'], b['hi'], b['ai'], [b['h'], b['a'], b.get('v')]); M.dodaj(t, b); D.dodaj(b['d'], b)
+    M.D = D; return M, X if kadry else X[:, :len(P.KLUBY)]
 
 
 def cele(W):
@@ -192,7 +207,7 @@ def tempo_stan(W, X, nx, lam):
 def main():
     if len(sys.argv) > 1: zbierz(float(sys.argv[1]))
     W = mecze(); print('meczów', len(W), 'z relacją', sum(1 for b in W if b.get('s') and b['s'][0][0] is not None), 'z kursem', sum(1 for b in W if b.get('k')), W[0]['d'], W[-1]['d'], flush=True)
-    M, X = macierz(W); Y = cele(W); nx = X[:, P.NAZWY.index('nx')]; t = np.array([P.dzien(b['d']) for b in W]); kon = t.max(); ok = nx >= 5
+    M, XK = macierz(W, kadry=True); X = XK[:, :len(P.KLUBY)]; kr = np.isfinite(XK[:, P.WSZYSTKIE.index('kr_gosp')]); Y = cele(W); nx = X[:, P.NAZWY.index('nx')]; t = np.array([P.dzien(b['d']) for b in W]); kon = t.max(); ok = nx >= 5
     tr, va, te = ok & (t < kon - SPR - 120), ok & (t >= kon - SPR - 120) & (t < kon - SPR), ok & (t >= kon - SPR); print('nauka', tr.sum(), 'dobór', va.sum(), 'sprawdzian', te.sum(), flush=True); w4 = os.cpu_count() or 2
     ile = {}
     for c, o in CELE.items():
@@ -201,17 +216,19 @@ def main():
     plik = os.path.join(P.DANE, 'modele.json.gz'); info = os.path.join(P.DANE, 'info.json'); stary = None
     try:
         I = json.load(open(info)); ost = I['uczony_do']                                       # uczciwie: stary model tylko na meczach, których nie widział
-        if I.get('nazwy') == P.WSZYSTKIE: k = te & (t > ost); stary = {c: (strata(c, licz(wczytaj_modele(plik), X[k])[c], Y[c][k]), strata(c, licz(N1, X[k])[c], Y[c][k])) for c in ('1', '2', 'BTTS', 'O25')} if k.sum() > 300 else None
+        if I.get('nazwy') == P.KLUBY: k = te & (t > ost); stary = {c: (strata(c, licz(wczytaj_modele(plik), X[k])[c], Y[c][k]), strata(c, licz(N1, X[k])[c], Y[c][k])) for c in ('1', '2', 'BTTS', 'O25')} if k.sum() > 300 else None
     except Exception as e: print('brak starego modelu', e)
     print({c: (ile[c], round(1e5 * (zero[c] - nowe[c]))) for c in CELE}, 'stary/nowy', stary, flush=True)
     lepszy = stary is None or np.mean([a - b for a, b in stary.values()]) > -5e-4
     lam = licz(N1, X); tm, sn, nk = tempo_stan(W, X, nx, np.column_stack([lam['gh'], lam['ga']]))
+    k = kr[te]; NK = ucz_model(XK, Y, tr | va, ile, watki=w4, t=t); pk = licz(NK, XK[te][k]); print('reprezentacje w sprawdzianie', int(k.sum()), 'zysk osobnego modelu', {c: round(1e5 * (strata(c, pn[c][k], Y[c][te][k]) - strata(c, pk[c], Y[c][te][k]))) for c in CELE}, flush=True)
+    zapisz_modele(ucz_model(XK, Y, ok, ile, watki=w4, t=t), os.path.join(P.DANE, 'modele_kadry.json.gz'))
     if lepszy:
         ost = ucz_model(X, Y, ok, ile, watki=w4, t=t); zapisz_modele(ost, plik)                    # wersja końcowa uczona na wszystkim
-        json.dump(dict(uczony=str(dt.date.today()), uczony_do=float(kon), do=W[-1]['d'], meczow=len(W), relacji=int(sum(1 for b in W if b.get('s'))), nauka=int(ok.sum()), wiedza={c: round(1e5 * (zero[c] - nowe[c])) for c in CELE}, tempo=tm, stan=sn, nazwy=P.WSZYSTKIE), open(info, 'w'), ensure_ascii=False)
+        json.dump(dict(uczony=str(dt.date.today()), uczony_do=float(kon), do=W[-1]['d'], meczow=len(W), relacji=int(sum(1 for b in W if b.get('s'))), nauka=int(ok.sum()), wiedza={c: round(1e5 * (zero[c] - nowe[c])) for c in CELE}, tempo=tm, stan=sn, nazwy=P.KLUBY), open(info, 'w'), ensure_ascii=False)
     M.zapisz(os.path.join(P.DANE, 'stan.json.gz'), od=kon - 400)
     M.D.zapisz(os.path.join(P.DANE, 'dodatki.json.gz'), {k for k, q in M.T.items() if q['n'][0] >= 5 and (q['w'][11] or 0) > kon - 400}, kon - 60)
-    J = json.load(open(info)); J['stan_do'] = W[-1]['d']; json.dump(J, open(info, 'w'), ensure_ascii=False); print('zapisano; nowy model:', lepszy)
+    J = json.load(open(info)); J['stan_do'] = W[-1]['d']; J['nazwy_kadry'] = P.WSZYSTKIE; json.dump(J, open(info, 'w'), ensure_ascii=False); print('zapisano; nowy model:', lepszy)
 
 
 if __name__ == '__main__': main()

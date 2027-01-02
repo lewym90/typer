@@ -1,6 +1,6 @@
 """Wersja 129 – PRZEBIEG MECZÓW: czytnik relacji ESPN, pamięć stylu gry drużyn, symulator minuta po minucie.
 Rekord meczu: {id,d,l,hi,ai,h,a,gh,ga,p:[[minuta,±1]],s:[[gosp,gość]×CECHY]} – gole z 90 minut, s z relacji tekstowej i statystyk (None = brak)."""
-import os, re, json, gzip, math, time, datetime as dt
+import os, re, json, gzip, math, time, unicodedata, datetime as dt
 import numpy as np
 
 TU = os.path.dirname(os.path.abspath(__file__)); DANE = os.path.join(TU, 'przebieg_dane'); OUT = os.path.join(TU, '..', 'docs', 'data')
@@ -197,18 +197,93 @@ class Pamiec:
 
 def dzien(t): return (dt.datetime.fromisoformat(t[:16]) - dt.datetime(2010, 1, 1)).total_seconds() / 86400
 
+# ---------------------------------------------------------------- reprezentacje (2.01.2027, lab/uczenie/reprezentacje.py): kto naprawdę jest gospodarzem i wieloletnia siła kadr
+ALIAS = {'china pr': 'china', 'usa': 'united states', 'usmnt': 'united states', 'ireland': 'republic of ireland', 'rep of ireland': 'republic of ireland', 'czechia': 'czech republic', 'turkiye': 'turkey', 'bosnia herzegovina': 'bosnia and herzegovina', 'bosnia': 'bosnia and herzegovina', 'korea republic': 'south korea', 'korea dpr': 'north korea', 'congo dr': 'dr congo',
+         'democratic republic of congo': 'dr congo', 'dr of congo': 'dr congo', 'congo brazzaville': 'congo', 'republic of congo': 'congo', 'cote d ivoire': 'ivory coast', 'cape verde islands': 'cape verde', 'cabo verde': 'cape verde', 'macedonia': 'north macedonia', 'fyr macedonia': 'north macedonia', 'swaziland': 'eswatini', 'chinese taipei': 'taiwan', 'kyrgyz republic': 'kyrgyzstan', 'uae': 'united arab emirates',
+         'hong kong china': 'hong kong', 'timor leste': 'timor leste', 'east timor': 'timor leste', 'st kitts and nevis': 'saint kitts and nevis', 'st lucia': 'saint lucia', 'st vincent and the grenadines': 'saint vincent and the grenadines', 'st vincent and grenadines': 'saint vincent and the grenadines', 'st martin': 'saint martin', 'sint maarten': 'sint maarten', 'us virgin islands': 'united states virgin islands', 'sao tome e principe': 'sao tome and principe', 'guinea bissau': 'guinea bissau',
+         'the gambia': 'gambia', 'trinidad tobago': 'trinidad and tobago', 'antigua barbuda': 'antigua and barbuda', 'faeroe islands': 'faroe islands', 'palestinian territories': 'palestine', 'brunei darussalam': 'brunei', 'burma': 'myanmar', 'curacao': 'curacao', 'turks and caicos': 'turks and caicos islands', 'central african rep': 'central african republic', 'ir iran': 'iran'}
+def stadion(c):
+    """[miasto, kraj] stadionu z terminarza ESPN (pola bywają puste)."""
+    q = (c.get('venue') or {}).get('address') or {}; return [str(q.get('city') or ''), str(q.get('country') or '')]
+
+
+KADRY_URL = 'https://raw.githubusercontent.com/martj42/international_results/master/results.csv'          # CC0; od 1872 r., także sparingi
+DK = ['gosp', 'nie_neutr', 'elo_h', 'elo_a', 'elo_roz', 'elo_p', 'gole_h', 'gole_a', 'gole_suma', 'gole_roz', 'p1', 'p2', 'obie', 'n365_h', 'n365_a', 'dni_h', 'dni_a', 'forma_h', 'forma_a']
+
+
+def _nor(s): return ' '.join(''.join(c if c.isalnum() else ' ' for c in unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower().replace('&', ' and ')).split())
+
+
+class Kadry:
+    """Ocena reprezentacji: [elo, atak, strata obrony, ile meczów, ostatni dzień, forma wobec oczekiwań, dni ostatnich meczów]. Nauka: z CSV (mecze sprzed ≥ 2 dni); na żywo: stan z nauki + nowe wyniki z ESPN."""
+    def __init__(s): s.T, s.do, s.m, s.I, s.j, s.P, s._n, s.NZ = {}, None, {}, [], 0, {}, {}, {}
+
+    def kraj(s, x):
+        if x not in s._n: n = _nor(x or ''); s._n[x] = s.NZ.get(n) or s.NZ.get(ALIAS.get(n, ''))
+        return s._n[x]
+
+    def csv(s, tekst):
+        import csv, io
+        for r in csv.DictReader(io.StringIO(tekst)):
+            if r['home_score'].isdigit() and r['away_score'].isdigit(): s.I.append(((dt.date.fromisoformat(r['date'][:10]) - dt.date(2010, 1, 1)).days, r['home_team'], r['away_team'], int(r['home_score']), int(r['away_score']), r['neutral'].upper() != 'TRUE', r['tournament'] == 'Friendly')); s.m[_nor(r['city'])] = r['country'] if r['date'] >= '2005' else s.m.get(_nor(r['city']), r['country'])
+        s.I.sort(key=lambda r: r[0]); s.do = s.I[-1][0]; s.NZ = {_nor(x): x for r in s.I for x in r[1:3]}; s._n = {}
+        for r in s.I: s.P.setdefault(frozenset(r[1:3]), []).append(r)
+        return s
+
+    def dolicz(s, d):
+        while s.j < len(s.I) and s.I[s.j][0] <= d: s.dodaj(s.I[s.j]); s.j += 1
+
+    def t(s, k): return s.T.get(k) or [1500., 0., 0., 0, None, 0., []]
+
+    def ocz(s, H, A, g):
+        """g: 1 = pierwsza drużyna u siebie, 0 = boisko neutralne, −1 = u siebie gra druga."""
+        c = lambda x: math.exp(min(max(x, -2.5), 2)); return c(.2 + .23 * g + H[1] - A[2]), c(.2 - .23 * g + A[1] - H[2]), 1 / (1 + 10 ** (-(H[0] - A[0] + 100 * g) / 400))
+
+    def dodaj(s, r):
+        d, h, a, gh, ga, g, fr = r; H, A = s.T.setdefault(h, s.t(h)), s.T.setdefault(a, s.t(a)); lh, la, e = s.ocz(H, A, int(g)); w = .8 if fr else 1.; z = 1. if gh > ga else .5 if gh == ga else 0.
+        x = 30 * w * (1 + .5 * math.log1p(abs(gh - ga))) * (z - e); H[0] += x; A[0] -= x; c = lambda y: min(max(y, -3), 3); u, v = c(min(gh, 8) - lh), c(min(ga, 8) - la)
+        for q, i, j, f in ((H, u, v, z - e), (A, v, u, e - z)): b = max(.06, .15 / (1 + q[3] / 3)) * w * .6; q[1] += b * i; q[2] -= b * j; q[3] += 1; q[4] = d; q[5] += .2 * (f - q[5]); q[6] = [y for y in q[6] if d - y <= 365] + [d]
+
+    def gosp(s, h, a, d, v):
+        """Kto gra u siebie: ze zbioru CSV (nauka) albo z kraju stadionu (ESPN). Nieznany stadion = neutralnie, brak informacji = None."""
+        C = [r for r in s.P.get(frozenset((h, a)), []) if abs(r[0] - d) <= 1]
+        if len(C) == 1: return 0 if not C[0][5] else 1 if C[0][1] == h else -1
+        if not v: return None
+        k = s.kraj(v[1]) if v[1] else s.kraj(s.m.get(_nor(v[0] or ''), '')); return 1 if k == h else -1 if k == a else 0
+
+    def cechy(s, nh, na, d, v=None):
+        h, a = s.kraj(nh), s.kraj(na); d = math.floor(d)
+        if not h or not a: return [float('nan')] * len(DK)
+        g = s.gosp(h, a, d, v); s.dolicz(d - 2); H, A = s.t(h), s.t(a)
+        if g is None or H[3] < 10 or A[3] < 10: return [float('nan')] * len(DK)
+        lh, la, e = s.ocz(H, A, g); F = [np.array([m ** k * math.exp(-m) / math.factorial(k) for k in range(9)]) for m in (lh, la)]; M = np.outer(*F)
+        return [g, abs(g), H[0], A[0], H[0] - A[0], e, lh, la, lh + la, math.log(lh / la), np.tril(M, -1).sum(), np.triu(M, 1).sum(), (1 - math.exp(-lh)) * (1 - math.exp(-la)), sum(d - y <= 365 for y in H[6]), sum(d - y <= 365 for y in A[6]), min(d - H[4], 400), min(d - A[4], 400), H[5], A[5]]
+
+    def espn(s, d, r):
+        """Nowy wynik z ESPN – tylko mecze, których nie było jeszcze w CSV z ostatniej nauki."""
+        h, a = s.kraj(r.get('h')), s.kraj(r.get('a')); d = math.floor(d)
+        if h and a and s.do is not None and d > s.do: s.dodaj((d, h, a, r['gh'], r['ga'], s.gosp(h, a, d, r.get('v')) or 0, False))
+
+    def stan(s):
+        s.dolicz(10 ** 6); return dict(T={k: [round(x, 4) if isinstance(x, float) else x for x in q] for k, q in s.T.items()}, do=s.do, m=s.m)
+
+    def ze_stanu(s, d):
+        s.T, s.do, s.m = d.get('T', {}), d.get('do'), d.get('m', {}); s.NZ = {_nor(x): x for x in s.T}; s._n = {}; return s
+
+
 # ---------------------------------------------------------------- wersja 130: dodatkowa wiedza (każda grupa sprawdzona osobno – lab/uczenie/nowe.py, pog2.py, fifa.py)
 DOD = ['godz', 'dzien', 'mies', 'b_n', 'b_roz', 'b_gole', 'b_obie'] + ['t_pozh', 't_poza', 't_pkth', 't_pkta', 't_zost', 't_lidh', 't_lida', 't_spadh', 't_spada', 't_puch', 't_puca'] + \
       ['dh_gs', 'dh_ga', 'dh_w', 'dh_n', 'wa_gs', 'wa_ga', 'wa_w', 'wa_n'] + ['z5h', 'z9h', 'z30h', 'z5a', 'z9a', 'z30a', 'odph', 'odpa'] + ['km', 'dlug', 'szer'] + \
       [f'f{x}_{q}' for x in 'ha' for q in ('ogol', 'atak', 'pom', 'obr', 'wart', 'prest', 'wiek')] + ['f_roz', 'f_ah', 'f_aa'] + ['k_wh', 'k_gh', 'k_wa', 'k_ga', 'k_roz'] + ['npm_h', 'npm_a', 'npm_roz', 'npm_gory'] + \
-      ['r_eh', 'r_ea', 'r_roz', 'r_suma', 'r_p1', 'r_p2', 'r_btts', 'r_o25'] + [f'r{x}_{q}' for x in 'ha' for q in ('at', 'ob', 'n', 'dni', 'ruch', 'szcz')]      # r_ = siła drużyn według bukmacherów, z kursów na POPRZEDNIE mecze (30.12.2026, lab/uczenie/kursy.py); npm_ = wysokość miasta nad poziomem morza (27.12.2026, lab/uczenie/wysokosc.py); k_ = wartość kadry i udział trzech najdroższych
+      ['r_eh', 'r_ea', 'r_roz', 'r_suma', 'r_p1', 'r_p2', 'r_btts', 'r_o25'] + [f'r{x}_{q}' for x in 'ha' for q in ('at', 'ob', 'n', 'dni', 'ruch', 'szcz')] + [f'kr_{q}' for q in DK]      # kr_ = reprezentacje: gospodarz/boisko neutralne i siła kadr (2.01.2027, lab/uczenie/reprezentacje.py); r_ = siła drużyn według bukmacherów, z kursów na POPRZEDNIE mecze (30.12.2026, lab/uczenie/kursy.py); npm_ = wysokość miasta nad poziomem morza (27.12.2026, lab/uczenie/wysokosc.py); k_ = wartość kadry i udział trzech najdroższych
 WSZYSTKIE = NAZWY + DOD
+KLUBY = [k for k in WSZYSTKIE if not k.startswith('kr_')]          # mecze klubów liczy model BEZ cech kr_ (dołożone psuły je o ok. 0,2%); reprezentacje mają osobny model z nimi (modele_kadry.json.gz)
 _wcz = lambda n: json.load(open(os.path.join(DANE, n)))
 
 
 class Dodatki:
     """Mecze bezpośrednie, tabela i stawka meczu, forma u siebie/na wyjeździe, terminarz, podróż, oceny piłkarzy (EA FC/FIFA)."""
-    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os, s.rt, s.rl = {}, {}, {}, {}, {}, {}, {}; s.g, s.f, s.k, s.n = _wcz('miasta.json'), _wcz('oceny.json'), _wcz('kadry.json'), _wcz('wysokosc.json')
+    def __init__(s): s.h2, s.tb, s.dw, s.wy, s.os, s.rt, s.rl = {}, {}, {}, {}, {}, {}, {}; s.kr = Kadry(); s.g, s.f, s.k, s.n = _wcz('miasta.json'), _wcz('oceny.json'), _wcz('kadry.json'), _wcz('wysokosc.json')
 
     def _sezon(s, d, l):
         x = s.tb.get(l)
@@ -240,7 +315,8 @@ class Dodatki:
         a1, a2 = f(u), f(v); g[2] += 1; e = max(.004, .5 / (g[2] + 10)); g[0] += e * (x + y) / 2; g[1] += e * (x - y)
         for q, m, n, b, z in ((u, x, y, a1, w), (v, y, x, a2, -w)): q[0] += b * m; q[1] += b * n; q[2] += 1; q[3] = d; q[4] += .3 * (m - n - q[4]); q[5] += .15 * (c(z, 3) - q[5])
 
-    def cechy(s, tekst, l, h, a):
+    def cechy(s, tekst, l, h, a, kto=None):
+        """kto: [nazwa gosp., nazwa gościa, [miasto, kraj stadionu]] – potrzebne tylko reprezentacjom."""
         d = dzien(tekst); x = dt.datetime.fromisoformat(tekst[:16]); nan = float('nan'); o = [x.hour, x.weekday(), x.month]
         H = [z for z in s.h2.get('|'.join(sorted((h, a))), [])[-6:] if d - z[0] < 2200]; n = len(H)
         o += [n, sum((z[2] - z[3]) * (1 if z[1] == h else -1) for z in H) / n, sum(z[2] + z[3] for z in H) / n, sum(z[2] > 0 and z[3] > 0 for z in H) / n] if n else [0, nan, nan, nan]
@@ -259,10 +335,10 @@ class Dodatki:
         y = int(tekst[2:4]) + (1 if tekst[5:7] >= '10' else 0); oc = lambda i: next((s.f[i][str(z)] for z in (y, y - 1) if str(z) in s.f.get(i, {})), None); u, v = oc(h), oc(a); nn = lambda q: [nan if e is None else e for e in q] if q else [nan] * 7
         u, v = nn(u), nn(v); kh, ka = s._kadra(h, tekst), s._kadra(a, tekst); n1, n2 = s.n.get(h), s.n.get(a)
         npm = [n1, n2, n1 - n2, max(n1 - 1200, 0) - max(n2 - 1200, 0)] if n1 is not None and n2 is not None else [nan] * 4
-        return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]] + kh + ka + [kh[0] - ka[0]] + npm + s._cechy_rynku(d, l, h, a), float)
+        return np.array(o + u + v + [u[0] - v[0], u[1] - v[3], v[1] - u[3]] + kh + ka + [kh[0] - ka[0]] + npm + s._cechy_rynku(d, l, h, a) + (s.kr.cechy(kto[0], kto[1], d, kto[2]) if kto else [nan] * len(DK)), float)
 
     def dodaj(s, tekst, r):
-        d = dzien(tekst); s._dodaj_rynek(d, r); l, h, a, gh, ga = r['l'], r['hi'], r['ai'], r['gh'], r['ga']; k = '|'.join(sorted((h, a))); s.h2[k] = (s.h2.get(k, []) + [[round(d, 1), h, gh, ga]])[-6:]
+        d = dzien(tekst); s._dodaj_rynek(d, r); s.kr.espn(d, r); l, h, a, gh, ga = r['l'], r['hi'], r['ai'], r['gh'], r['ga']; k = '|'.join(sorted((h, a))); s.h2[k] = (s.h2.get(k, []) + [[round(d, 1), h, gh, ga]])[-6:]
         x = s._sezon(d, l)
         for i, f, g in ((h, gh, ga), (a, ga, gh)): q = x['p'].setdefault(i, [0, 0, 0]); q[0] += 3 if f > g else 1 if f == g else 0; q[1] += f - g; q[2] += 1
         x['ost'] = d
@@ -271,11 +347,11 @@ class Dodatki:
 
     def zapisz(s, plik, druzyny, od):
         z = lambda q: [round(x, 3) for x in q]; k = lambda v: {i: z(q) for i, q in v.items() if i in druzyny}
-        with gzip.open(plik, 'wt', encoding='utf-8') as f: json.dump(dict(h2={i: q for i, q in s.h2.items() if i.split('|')[0] in druzyny and i.split('|')[1] in druzyny and q[-1][0] > od - 1500}, tb={l: x for l, x in s.tb.items() if x['ost'] > od}, dw=k(s.dw), wy=k(s.wy), os=k(s.os), rt={i: [round(x, 4) for x in q] for i, q in s.rt.items() if i in druzyny}, rl={i: [round(x, 5) for x in q] for i, q in s.rl.items()}), f, separators=(',', ':'))
+        with gzip.open(plik, 'wt', encoding='utf-8') as f: json.dump(dict(h2={i: q for i, q in s.h2.items() if i.split('|')[0] in druzyny and i.split('|')[1] in druzyny and q[-1][0] > od - 1500}, tb={l: x for l, x in s.tb.items() if x['ost'] > od}, dw=k(s.dw), wy=k(s.wy), os=k(s.os), rt={i: [round(x, 4) for x in q] for i, q in s.rt.items() if i in druzyny}, rl={i: [round(x, 5) for x in q] for i, q in s.rl.items()}, kr=s.kr.stan()), f, separators=(',', ':'))
 
     def wczytaj(s, plik):
         with gzip.open(plik, 'rt', encoding='utf-8') as f: d = json.load(f)
-        s.h2, s.tb, s.dw, s.wy, s.os = d['h2'], d['tb'], d['dw'], d['wy'], d['os']; s.rt, s.rl = d.get('rt', {}), d.get('rl', {}); return s
+        s.h2, s.tb, s.dw, s.wy, s.os = d['h2'], d['tb'], d['dw'], d['wy'], d['os']; s.rt, s.rl = d.get('rt', {}), d.get('rl', {}); s.kr.ze_stanu(d.get('kr') or {}); return s
 
 
 
@@ -352,7 +428,7 @@ def dolicz(rek, dni, dzis, nauka, model, blad=print):
             t = pd.Timestamp(r['t']); m = model(r)
             if r.get('start') or r.get('koniec') or t <= teraz or not (m.get('H o0.5') and m.get('A o0.5')): continue
             c = None; hi, ai = str(r.get('h_id') or ''), str(r.get('a_id') or '')
-            if hi in M.T and ai in M.T: tt = t.strftime('%Y-%m-%dT%H:%M'); c = np.concatenate([M.cechy(dzien(tt), str(r.get('lid') or ''), hi, ai), DD.cechy(tt, str(r.get('lid') or ''), hi, ai)])
+            if hi in M.T and ai in M.T: tt = t.strftime('%Y-%m-%dT%H:%M'); c = np.concatenate([M.cechy(dzien(tt), str(r.get('lid') or ''), hi, ai), DD.cechy(tt, str(r.get('lid') or ''), hi, ai, [r.get('h'), r.get('a'), r.get('stad') or ['', '']])])
             Q.append((d, r, m, c))
     if Q:
         ik = NAZWY.index('nx'); C = [i for i, q in enumerate(Q) if q[3] is not None and q[3][ik] >= 5]
@@ -361,6 +437,10 @@ def dolicz(rek, dni, dzis, nauka, model, blad=print):
             kol = [WSZYSTKIE.index(k) for k in info['nazwy']]                                      # tylko cechy, które zna zapisany model (nowa grupa działa dopiero po nauce)
             p = NP.licz(mod, np.array([Q[i][3] for i in C])[:, kol])
             for j, i in enumerate(C): LM[i] = p['gh'][j], p['ga'][j]; ms[i] = {k: float(p[k][j]) for k in p}
+            plik_k = os.path.join(DANE, 'modele_kadry.json.gz'); K = [i for i in C if np.isfinite(Q[i][3][WSZYSTKIE.index('kr_gosp')])] if info.get('nazwy_kadry') and os.path.exists(plik_k) else []
+            if K:                                                                                       # reprezentacje: osobny model
+                p = NP.licz(NP.wczytaj_modele(plik_k), np.array([Q[i][3] for i in K])[:, [WSZYSTKIE.index(k) for k in info['nazwy_kadry']]]); STANP['kadry'] = len(K)
+                for j, i in enumerate(K): LM[i] = p['gh'][j], p['ga'][j]; ms[i] = {k: float(p[k][j]) for k in p}
         L = np.exp((1 - WAGA_L) * np.log(LR) + WAGA_L * np.log(LM)); R, RM = symuluj(L, info['tempo'], info['stan']), symuluj(LM, info['tempo'], info['stan'])
         for i, (d, r, m, c) in enumerate(Q):
             r['przeb'] = prognoza(R, i, c); STANP['prognoz'] += 1

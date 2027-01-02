@@ -123,7 +123,7 @@ def _espn_dzien(ymd):
                         bez_dogrywki = 'PEN' in nz and re.search(BEZ_DOGRYWKI, liga_, re.I)
                         wynik = f'{wynik} (karne)' if bez_dogrywki else f'remis po 90 min (dogrywka), końcowo {wynik}'
                 out.append(dict(mid='e' + str(e.get('id')), kraj='', liga=str(c.get('altGameNote') or '').split(',')[0], liga_id=(e.get('season') or {}).get('slug'), lid=(str(e.get('uid') or '').split('~l:') + [''])[1].split('~')[0],
-                                ranga=999, h=h, a=a_, h_id=(dr['home'].get('team') or {}).get('id'), a_id=(dr['away'].get('team') or {}).get('id'), t=t,
+                                ranga=999, h=h, a=a_, h_id=(dr['home'].get('team') or {}).get('id'), a_id=(dr['away'].get('team') or {}).get('id'), t=t, stad=[str(((c.get('venue') or {}).get('address') or {}).get(k) or '') for k in ('city', 'country')],
                                 koniec=koniec, anul=any(x in nz for x in ('POSTPONED', 'CANCEL', 'ABANDON', 'SUSPENDED')),
                                 start=st.get('state') in ('in', 'post') and not any(x in nz for x in ('POSTPONED', 'CANCEL')), wynik=wynik, powod=st.get('shortDetail')))
             except Exception: continue
@@ -572,7 +572,7 @@ def main():
             r = rek[d].get(m['mid'])
             if r:      # aktualizacja statusu/wyniku, kursów przed meczem
                 r.update(koniec=m['koniec'], anul=m['anul'], start=m['start'], wynik=m['wynik'])
-                if m.get('lid'): r['lid'] = m['lid']; r['h_id'] = m.get('h_id'); r['a_id'] = m.get('a_id')
+                if m.get('lid'): r['lid'] = m['lid']; r['h_id'] = m.get('h_id'); r['a_id'] = m.get('a_id'); r['stad'] = m.get('stad')
             elif not m['start'] and not m['koniec'] and m['t'] > pd.Timestamp.now(tz='UTC'):
                 rn = _dopasuj(m, pin)
                 if not rn: continue                       # bez kursów Pinnacle – mecz poza ofertą
