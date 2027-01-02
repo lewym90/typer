@@ -81,7 +81,7 @@ def wiadomosc_rano(dzien, kupon, najp, wyzsze, niesp, kupon2=None):
         if not lista: continue
         L.append(f"*{nazwa}*")
         L += [f"• {y['godz']} {y['h']} – {y['a']}: {y['opis']} @ {_k(y['kurs'])} ({y.get('buk') or ''}) – {_p(y['szansa'])}"
-              + (f", graj od {_k(y['min_kurs'])}" if y.get('rodzaj') in ('okazja', 'przewaga', 'nauka') and y.get('min_kurs') else '') for y in lista[:n]]
+              + (f", graj od {_k(y['min_kurs'])}" if y.get('rodzaj') in ('okazja', 'przewaga', 'nauka', 'skaner', 'staty') and y.get('min_kurs') else '') for y in lista[:n]]
         L.append("")
     return '\n'.join(L).strip()
 

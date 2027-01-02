@@ -226,6 +226,8 @@ def main():
     if lepszy:
         ost = ucz_model(X, Y, ok, ile, watki=w4, t=t); zapisz_modele(ost, plik)                    # wersja końcowa uczona na wszystkim
         json.dump(dict(uczony=str(dt.date.today()), uczony_do=float(kon), do=W[-1]['d'], meczow=len(W), relacji=int(sum(1 for b in W if b.get('s'))), nauka=int(ok.sum()), wiedza={c: round(1e5 * (zero[c] - nowe[c])) for c in CELE}, tempo=tm, stan=sn, nazwy=P.KLUBY), open(info, 'w'), ensure_ascii=False)
+    import staty as ST                                                  # wersja 132: rożne, strzały, celne, faule, kartki
+    XS = ST.macierz(X, [b.get('k') for b in W]); ST.zapisz(ST.ucz(W, XS, ok & (t > kon - 365 * 11), watki=w4)); print('model statystyk zapisany', flush=True)
     M.zapisz(os.path.join(P.DANE, 'stan.json.gz'), od=kon - 400)
     M.D.zapisz(os.path.join(P.DANE, 'dodatki.json.gz'), {k for k, q in M.T.items() if q['n'][0] >= 5 and (q['w'][11] or 0) > kon - 400}, kon - 60)
     J = json.load(open(info)); J['stan_do'] = W[-1]['d']; J['nazwy_kadry'] = P.WSZYSTKIE; json.dump(J, open(info, 'w'), ensure_ascii=False); print('zapisano; nowy model:', lepszy)

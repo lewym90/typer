@@ -150,6 +150,7 @@ def _bez_marzy(k):
 
 import przewaga as PR
 import archiwum as _AR
+import skaner as SKA, lowca as LO
 
 
 def pinnacle_mecze():
@@ -170,6 +171,9 @@ def pinnacle_mecze():
             pm = PR.bez_marzy_moc([r['ml|0'][k] for k in ('home', 'draw', 'away')])          # wersja 127
             for kl, v in PR.rozklad({'1': pm[0], 'X': pm[1], '2': pm[2]}, tl).items(): rn['M:' + kl] = v
         except Exception as e: _blad(f'rozkład: {e}')
+        try:          # wersja 132: rozkład wszystkich wyników (do wyceny każdego zakładu z oferty)
+            for i_, x_ in enumerate(SKA.dopasuj(r) or []): rn[f'S:{i_}'] = x_
+        except Exception as e: _blad(f'siatka: {e}')
         out.append((h, a, pd.Timestamp(t), rn))
     return out
 
@@ -182,11 +186,16 @@ def superbet_1x2():
     except Exception as e: _blad(f'Superbet: {e}'); return []
 
 
+OFERTY_SB = {}
+OFERTY = {}          # mid → {bukmacher: (zakłady na gole i wynik, statystyki)} z tego liczenia
+
+
 def superbet_mecz(ses, eid, h=None, a=None):
     """Wersja 124: świeże kursy jednego meczu z Superbetu (wszystkie nasze rynki: mecz, podwójna szansa, gole, obie strzelą)."""
     import kursy_pl as K
-    r = {}
-    for o in K.rynki_meczu(ses, eid) or []:
+    r = {}; odds_ = K.rynki_meczu(ses, eid) or []
+    if h and a: OFERTY_SB[str(eid)] = LO.oferta_superbetu(odds_, h, a)          # wersja 132: cała oferta (gole, wynik, statystyki)
+    for o in odds_:
         try: c = round(float(o.get('price') or 0), 2)
         except Exception: continue
         mn = str(o.get('marketName') or '')
@@ -229,6 +238,7 @@ def kursy_z_plikow():
         naj = out.setdefault(buk, {})
         for m in d.get('mecze') or []:
             if m.get('sp') != 'pilka': continue
+            if 'superbet' in str(buk) and any(str(n_).lower().startswith(('liczba fauli', 'liczba strzałów', 'liczba celnych')) for n_, _ in m.get('r') or [] if ';' not in str(n_)): LO_MECZE_ST.add((m['h'], m['a']))
             k = m.get('k') if isinstance(m.get('k'), dict) else dict({x: v for x, v in _AR.sb_klucze(m.get('r'), m['h'], m['a']).items() if x in KLUCZE_PL}, **_sb_r(m.get('r')))
             k = {x: v for x, v in (k or {}).items() if x in KLUCZE_PL and isinstance(v, (int, float)) and v > 1.01}
             if not k: continue
@@ -238,6 +248,9 @@ def kursy_z_plikow():
             except Exception: k['_t'] = 0
             naj[(m['h'], m['a'], m['t'])] = (m['h'], m['a'], tt, k)       # nowszy plik nadpisuje starszy
     return {b: list(v.values()) for b, v in out.items()}
+
+
+LO_MECZE_ST = set()          # (gospodarz, gość) – mecze z kursami na faule/strzały w ostatnich plikach Superbetu
 
 
 def typy_z_internetu():
@@ -436,6 +449,7 @@ def analiza(m, liga_wyn=None):
 def rynek_typu(rn, k):
     if not rn: return None
     if k in rn: return rn[k]
+    if str(k).startswith('SK|'): return SKA.szansa([rn[f'S:{i}'] for i in range(3)], k) if rn.get('S:0') is not None else None      # wersja 132
     if 'M:' + k in rn: return rn['M:' + k]          # wersja 126: szansa z rozkładu wyników (obie strzelą, gole drużyny)
     if k == '1X' and '1' in rn: return rn['1'] + rn['X']
     if k == 'X2' and '2' in rn: return rn['2'] + rn['X']
@@ -444,6 +458,13 @@ def rynek_typu(rn, k):
 
 
 def trafiony(k, wynik):
+    if str(k).startswith('ST|'): return None               # statystyki rozlicza _traf (potrzebna relacja z meczu)
+    if str(k).startswith('SK|'):                            # wersja 132: każdy zakład z oferty; po dogrywce tylko, gdy każdy możliwy remis po 90 min daje to samo
+        try:
+            if str(wynik).startswith('remis po 90'):
+                g1, g2 = [int(x) for x in re.findall(r'\d+', str(wynik).split('końcowo')[1])[:2]]; w = {SKA.trafiony(k, d, d) for d in range(min(g1, g2) + 1)}; return w.pop() if len(w) == 1 else None
+            g1, g2 = [int(x) for x in re.findall(r'\d+', str(wynik))[:2]]; return SKA.trafiony(k, g1, g2)
+        except Exception: return None
     if str(wynik).startswith('remis po 90'):       # wersja 120: dogrywka/karne – w regulaminowym czasie remis, liczba goli nieznana
         w = {'1': False, '2': False, 'X': True, '1X': True, 'X2': True, '12': False}.get(k)
         if w is not None: return w
@@ -459,6 +480,15 @@ def trafiony(k, wynik):
     s = g1 + g2
     return {'1': g1 > g2, 'X': g1 == g2, '2': g2 > g1, '1X': g1 >= g2, 'X2': g2 >= g1, '12': g1 != g2, 'Over 2.5': s > 2, 'Under 2.5': s < 3,
             'Over 1.5': s > 1, 'Under 3.5': s < 4, 'Over 3.5': s > 3, 'Under 1.5': s < 2, 'H o0.5': g1 > 0, 'H o1.5': g1 > 1, 'A o0.5': g2 > 0, 'A o1.5': g2 > 1, 'BTTS Tak': g1 > 0 and g2 > 0, 'BTTS Nie': g1 == 0 or g2 == 0}.get(k)
+
+
+def _traf(y, r):
+    """Wersja 132: rozliczenie opublikowanego typu (także statystyki – z relacji ESPN, pobieranej raz po meczu)."""
+    if not str(y['typ']).startswith('ST|'): return trafiony(y['typ'], r.get('wynik'))
+    if r.get('st_wynik') is None:
+        x = LO.wynik_statystyk(r['mid'])
+        if x is not None: r['st_wynik'] = x; y['st_wynik'] = x
+    return LO.trafiony_st(y['typ'], r.get('st_wynik'))
 
 
 # ------------------------------------------------------------------ pliki
@@ -516,9 +546,12 @@ def dolacz_oferte(rek, dni, pin, sb, pliki, do_sb=None):
         if mid not in rek[d] and _dopasuj(dict(h=h, a=a, t=t), znane): continue          # jest na zwykłej liście
         c = {x: k[x] for x in ('1', 'X', '2')}
         wst = PR.nauka(dict(rynek=rn, model=_model(dict(rynek=rn))), 1.75, 2.7, 0.96, {'superbet': plik[(h, a)]}) if buk == 'superbet' and (h, a) in plik else None
-        if mid not in rek[d] and not wst and not PR.warto_sledzic(rn, c): continue
+        ev_ = max(c[x] * (rn.get(x) or 0) for x in ('1', 'X', '2')) if all(isinstance(c.get(x), (int, float)) for x in ('1', 'X', '2')) else 0
+        if mid not in rek[d] and not wst and not PR.warto_sledzic(rn, c) and not (0.97 <= ev_ < 1.45 and d == dni[1]): continue          # wersja 132: skaner całej oferty
+        nowy_ = mid not in rek[d] and not wst and not PR.warto_sledzic(rn, c)
         r = rek[d].setdefault(mid, dict(mid=mid, h=h, a=a, t=str(t), liga=liga, kraj='', ranga=999, koniec=False, anul=False, start=False, wynik=None))
         if r.get('start') or r.get('koniec'): continue
+        if nowy_: r['_nowy'] = 1
         if mid not in swieze: r['ceny'] = {}; swieze[mid] = 1
         r['rynek'] = rn; r['ceny'][buk] = c
         if buk == 'superbet' and k.get('_eid') and do_sb is not None: r['_wst'] = wst['e'] if wst else 0; do_sb.append((r, k['_eid'], h, a))
@@ -616,8 +649,16 @@ def main():
         wazne = {mid for k_ in ('najp', 'wyzsze', 'niesp') for mid in list(_Z.get(k_) or {}) + list(((_Z.get('czeka') or {}).get(k_)) or {})}
         wazne |= {y.get('mid') for kp in list((_Z.get('kupon') or {}).values()) + list((_Z.get('kupon2') or {}).values()) for y in (kp.get('typy') or [])}
         plik_ = {(h_, a_): k_ for h_, a_, t_, k_ in pliki.get('superbet') or []}
+        _dzis = {r['mid'] for r in rek[dni[1]].values()}
+        ze_stat = LO_MECZE_ST                                        # mecze, dla których Superbet ma dziś faule, strzały itd. (z porannego pliku)
+        sb_1x2 = {(k_.get('_h'), k_.get('_a')): k_ for _, _, _, k_ in sb}
         def _waga(x):
             r_ = x[0]; rn = r_.get('rynek') or {}
+            if r_['mid'] in wazne: return (0, r_['t'])
+            if r_['mid'] in _dzis:                                       # wersja 132: najpierw mecze ze statystykami, potem tam, gdzie kurs 1X2 jest najbliżej uczciwego
+                if (x[2], x[3]) in ze_stat and str(r_['mid']).startswith('e'): return (0.3, r_['t'])
+                k_ = sb_1x2.get((x[2], x[3])) or {}; ev_ = max([(k_.get(q) or 0) * (rn.get(q) or 0) for q in ('1', 'X', '2')])
+                if 0.97 <= ev_ < 1.45: return (0.4, f'{2 - ev_:.4f}')
             if r_['mid'] not in wazne and (x[2], x[3]) in plik_:        # wersja 126: najpierw mecze, w których ostatni pełny plik obiecuje dobry typ
                 w_ = PR.nauka(dict(rynek=rn, model=_model(r_)), 1.75, 2.7, 0.96, {'superbet': plik_[(x[2], x[3])]})
                 if w_: return (0.5, f"{9 - w_['e']:.4f}")
@@ -629,9 +670,10 @@ def main():
         kol = sorted([x for x in do_sb if _waga(x)[0] < 9], key=_waga)[:SB_NA_ZYWO_MAX]
         ses_ = _K._sesja(); t_sb = time.time(); n_sb = 0
         for r_, eid, h_, a_ in kol:
-            if time.time() - t_sb > 120: break
+            if time.time() - t_sb > 150: break
             try:
                 kk = superbet_mecz(ses_, eid, h_, a_)
+                if OFERTY_SB.get(str(eid)): OFERTY.setdefault(r_['mid'], {})['superbet'] = OFERTY_SB[str(eid)]
                 if kk: r_.setdefault('ceny', {})['superbet'] = kk; n_sb += 1
             except Exception: pass
             time.sleep(0.08)
@@ -703,10 +745,51 @@ def main():
         PB.dolicz(rek, dni[1:], dni[1], PR.nauka, _model, _blad); STAN['przebieg'] = PB.STANP
     except Exception as e:
         _blad(f'przebieg: {type(e).__name__} {e}')
+    try: lowca_typow(rek, dni)
+    except Exception as e: _blad(f'łowca: {type(e).__name__} {e}')
     for d in dni: zapisz(d, rek[d])
     try: STAN['przebieg_trafnosc'] = __import__('przebieg').sprawdz(ARCH)
     except Exception as e: _blad(f'przebieg – trafność: {type(e).__name__} {e}')
     eksport(rek, dni)
+
+
+def _sledzone():
+    """{mid: {typy}} i {mid: (lista, dzień)} – typy opublikowane na przyszłe mecze i czekające na drugie sprawdzenie."""
+    try: Z = json.load(open(os.path.join(OUT, 'typy_dnia.json')))
+    except Exception: Z = {}
+    T, L = {}, {}
+    for l in ('najp', 'wyzsze', 'niesp'):
+        for mid, y in (Z.get(l) or {}).items():
+            if y.get('trafiony') is None: T.setdefault(mid, set()).add(y['typ'])
+            L[mid] = (l, y.get('data'))
+    return T, L, Z
+
+
+def lowca_typow(rek, dni):
+    """Wersja 132: typy z całej oferty (lowca.py). Dokłada kursy STS, Fortuny i Betclic z polskiego serwera, jeśli są świeże."""
+    T, L, Z = _sledzone(); teraz_s = time.time(); M = [r for d in dni[1:] for r in rek[d].values() if not r.get('start') and not r.get('koniec') and not r.get('anul')]
+    for l, c in (Z.get('czeka') or {}).items():
+        for mid, x in c.items(): T.setdefault(mid, set()).add(x.get('typ'))
+    vps = [(str(v.get('nazwa') or '').split(' - '), b, v) for e in KURSY_VPS.values() if isinstance(e, dict) for b, v in e.items() if isinstance(v, dict) and v.get('kursy') and teraz_s - (v.get('t') or KURSY_VPS_T or 0) <= KURS_WIEK_MAX * 60]
+    for r in M:
+        for b, v in (KURSY_VPS.get('md_' + str(r['mid'])) or {}).items():
+            if isinstance(v, dict) and v.get('kursy') and teraz_s - (v.get('t') or KURSY_VPS_T or 0) <= KURS_WIEK_MAX * 60: OFERTY.setdefault(r['mid'], {}).setdefault(b, ([(*q, c) for x, c in v['kursy'].items() if isinstance(c, (int, float)) for q in [SKA.z_serwera(x)] if q], {}))
+        for nz, b, v in vps:
+            if len(nz) == 2 and b not in (OFERTY.get(r['mid']) or {}) and A._podobne(r['h'], nz[0].strip()) >= .8 and A._podobne(r['a'], nz[1].strip()) >= .8:
+                OFERTY.setdefault(r['mid'], {})[b] = ([(*q, c) for x, c in v['kursy'].items() if isinstance(c, (int, float)) for q in [SKA.z_serwera(x)] if q], {})
+    LO.skanuj(M, OFERTY, T, PR.zwrot)
+    for d in dni[1:]:          # mecze dołożone tylko do sprawdzenia oferty, bez żadnego typu – nie zostają w archiwum
+        for mid in [m for m, r in rek[d].items() if r.get('_nowy') and not r.get('_kand') and m not in T and m not in L]: rek[d].pop(mid)
+        for r in rek[d].values(): r.pop('_nowy', None)
+    STAN['lowca'] = dict(LO.STAN)
+
+
+def _ze_skanera(r, lista):
+    """Typ z łowcy na daną listę (wersja 132)."""
+    w = (r.get('_kand') or {}).get(lista)
+    if not w: return None
+    t = _typ_dict(r, w['typ'], w['p'], rynek_typu(r.get('rynek') or {}, w['typ']), w['kurs'], BUK_N.get(w['buk'], w['buk']))
+    t.update(min_kurs=round(1 / w['p'] + .005, 2), rodzaj=w['rodzaj'], przewaga=round(w['e'] - 1, 3)); return _domknij(r, t)
 
 
 BUK_N = {'superbet': 'Superbet', 'fortuna': 'Fortuna', 'sts': 'STS', 'betclic': 'Betclic'}
@@ -818,7 +901,7 @@ def _typ_dict(r, k, p, pm, kurs, buk):
 
 def _domknij(r, best):
     if best:
-        best['opis'] = (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
+        best['opis'] = LO.opis(best['typ'], r['h'], r['a']) if best.get('rodzaj') in ('skaner', 'staty') or str(best['typ'])[:3] in ('SK|', 'ST|') else (TYPY.get(best['typ'], best['typ']) or '').replace('gospodarz', r['h']).replace('gość', r['a'])
         best['trafiony'] = trafiony(best['typ'], r.get('wynik')) if r.get('koniec') else None
         best['ocena_pelna'] = bool(_ocena(r))
         rz = OC.rozklad(r.get('teczka'), r['h'], r['a'], r.get('rynek') or {}, best['typ']) if best['ocena_pelna'] else None
@@ -851,6 +934,7 @@ def _pewny(r):
 OPCJE_WYZSZE = ('1', '2', 'X', '12', 'Over 2.5', 'Under 2.5', 'BTTS Tak', 'BTTS Nie')
 WYZSZE_KURS_MIN, WYZSZE_P_MIN = 1.75, 0.45
 WYZSZE_MIN = 5
+KUPON_KURS, KUPON2_KURS = (4.5, 7.5), (8.0, 15.0)          # wersja 132: kurs łączny kuponów
 
 
 def _z_przewaga(r, w):
@@ -986,7 +1070,7 @@ def _karta(r):
                 pewnosc=a.get('pewnosc'), skrot=a.get('w_skrocie'), powody=a.get('powody'), ryzyka=a.get('ryzyka'), wynik_ai=a.get('wynik'),
                 szanse_ai=a.get('szanse_wlasne'), teczka=r.get('teczka'), przeb=r.get('przeb'), trafiony=trafiony(k, r.get('wynik')) if k and r.get('koniec') else None,
                 buk=buk, ceny_typu=ceny_typu[:5], warto=warto, stawka=stawka, clv=clv, typerzy=r.get('typerzy'),
-                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_pewny(r), wyzszy=_wyzszy(r), niesp=_nowa_niesp(r) if ZRODLO == 'espn' else _niespodzianka(r), boisko=BO.szanse(r.get('teczka'), r['h'], r['a']), boisko_gole=BO.szansa_gole(r.get('teczka'), r['h'], r['a']),
+                typerzy_typu=(r.get('typerzy') or {}).get(k) if k else None, pewny=_ze_skanera(r, 'najp'), wyzszy=_ze_skanera(r, 'wyzsze'), niesp=_ze_skanera(r, 'niesp'), boisko=BO.szanse(r.get('teczka'), r['h'], r['a']), boisko_gole=BO.szansa_gole(r.get('teczka'), r['h'], r['a']),
                 boisko_powody=BO.powody(r.get('teczka'), r['h'], r['a']))
 
 
@@ -1005,6 +1089,10 @@ def eksport(rek, dni):
              if not r.get('anul') and pd.Timestamp(r['t']).tz_convert('Europe/Warsaw').strftime('%Y-%m-%d') in dni[1:]]
     karty = list({x['mid']: x for x in karty}.values())
     karty.sort(key=lambda x: (x['data'], x['godz']))
+    _, zaj_, Z_ = _sledzone()                  # wersja 132: jeden mecz = najwyżej jedna lista
+    for l_, c_ in (Z_.get('czeka') or {}).items():
+        for m_ in c_: zaj_.setdefault(m_, (l_, teraz.strftime('%Y-%m-%d')))
+    LO.przydziel(karty, zaj_)
     # rozliczenie z archiwum (ostatnie 30 dni)
     roz = []
     for f in sorted(os.listdir(ARCH))[-30:] if os.path.isdir(ARCH) else []:
@@ -1061,8 +1149,8 @@ def eksport(rek, dni):
                and pd.Timestamp(f"{k['data']} {k['godz']}").tz_localize('Europe/Warsaw') > teraz_u
                and not (k.get('pewny') and k['pewny'].get('typ') == k['wyzszy']['typ'])]
     # wersja 110: najpierw typy z najmocniejszą analizą boiska (powody za minus przeciw), potem szansa
-    _pz = lambda y: y.get('rodzaj') in ('przewaga', 'nauka')
-    wolne_w.sort(key=lambda k: (0 if k['wyzszy'].get('rodzaj') == 'nauka' else 1 if _pz(k['wyzszy']) else 2, -k['wyzszy'].get('przewaga', 0) if k['wyzszy'].get('rodzaj') == 'nauka' else 0, -k['wyzszy']['szansa'] - (0.15 if k['wyzszy'].get('zgoda') else 0)))
+    _pz = lambda y: y.get('rodzaj') in ('przewaga', 'nauka', 'skaner', 'staty')
+    wolne_w.sort(key=lambda k: (0 if k['wyzszy'].get('rodzaj') in ('nauka', 'skaner', 'staty') else 1 if _pz(k['wyzszy']) else 2, -k['wyzszy'].get('przewaga', 0) if k['wyzszy'].get('rodzaj') in ('nauka', 'skaner', 'staty') else 0, -k['wyzszy']['szansa'] - (0.15 if k['wyzszy'].get('zgoda') else 0)))
     # wersja 125: typy starą regułą (bez przewagi) tylko dopełniają listę do WYZSZE_MIN na dzień
     _il = {}
     for k in wolne_w:
@@ -1132,7 +1220,7 @@ def eksport(rek, dni):
         for x in lista:
             if x['mid'] in Z[klucz] or not (x.get('ocena_pelna') or ZRODLO == 'espn'): continue
             il_ = sum(1 for y in Z[klucz].values() if y['data'] == x['data'])
-            if il_ >= limit or (klucz == 'wyzsze' and x.get('rodzaj') != 'nauka' and il_ >= WYZSZE_MIN): continue
+            if il_ >= limit or (klucz == 'wyzsze' and x.get('rodzaj') not in ('nauka', 'skaner', 'staty') and il_ >= WYZSZE_MIN): continue
             c = cz.get(x['mid'])
             # wersja 118 (właściciel: „albo typ jest dobry i jest w aplikacji i w porannym powiadomieniu, albo nie ma go wcale”):
             # typy publikowane tylko na bieżący dzień – poranna paczka od 8:00 (razem z WhatsAppem), wcześniej tylko mecze przed 8:30.
@@ -1155,6 +1243,7 @@ def eksport(rek, dni):
         for y in Z[klucz].values(): y.pop('spr', None)
     kart = {k['mid']: k for k in karty}
     rek_mid = {r['mid']: r for d in dni[1:] for r in rek[d].values()}
+    rek_dni = {r['mid']: r for d in dni for r in rek[d].values()}
     for klucz in ('najp', 'wyzsze'):          # wersja 113: dopisanie wyjaśnienia do już opublikowanych typów (typ i procent bez zmian)
         for mid, y in Z[klucz].items():
             r = rek_mid.get(mid)
@@ -1164,9 +1253,9 @@ def eksport(rek, dni):
     def _start(y): return pd.Timestamp(f"{y['data']} {y['godz']}").tz_localize('Europe/Warsaw')
     for klucz in ('najp', 'wyzsze', 'niesp'):
         for mid, y in Z[klucz].items():
-            k = kart.get(mid)
+            k = kart.get(mid) or rek_dni.get(mid)           # wersja 132: także mecze z wczoraj, które skończyły się po północy
             if k and k.get('koniec') and y.get('trafiony') is None:
-                y['trafiony'] = trafiony(y['typ'], k.get('wynik')); y['wynik'] = k.get('wynik')
+                y['trafiony'] = _traf(y, rek_dni.get(mid) or k); y['wynik'] = k.get('wynik')
     # wersja 122: rozliczenie Kuponu dnia (każdy typ osobno + cały kupon: wszedł / nie wszedł)
     rek_wsz = {r['mid']: r for d in dni for r in rek[d].values()}
     for kp in list(Z['kupon'].values()) + list((Z.get('kupon2') or {}).values()):
@@ -1174,7 +1263,7 @@ def eksport(rek, dni):
             for y in kp.get('typy') or []:
                 r = rek_wsz.get(y['mid'])
                 if r and r.get('koniec') and y.get('trafiony') is None:
-                    y['trafiony'] = trafiony(y['typ'], r.get('wynik')); y['wynik'] = r.get('wynik')
+                    y['trafiony'] = _traf(y, r); y['wynik'] = r.get('wynik')
             st_ = [y.get('trafiony') for y in kp.get('typy') or []]
             kp['wszedl'] = False if any(x is False for x in st_) else (True if st_ and all(x is True for x in st_) else None)
         except Exception as e: _blad(f'kupon: {e}')
@@ -1183,36 +1272,22 @@ def eksport(rek, dni):
     # Z historii: typy do ok. 2,2 kosztują najmniej marży, remisy −8,5%, kursy 4–8 −17…−20% na każdym typie. Wybór: najmniej marży
     # (iloczyn kurs × szansa), przy remisie większa szansa. Szansa kuponu = iloczyn szans (uczciwie, zwykle 10–18%).
     import itertools
-    # wersja 126: DWA KUPONY z wyższym kursem, każdy u jednego bukmachera i tylko z kursów odczytanych w tym liczeniu; wybór = największa szansa.
-    # „Kupon dnia”: 2 typy, kurs 4–7 (test dokładnie tak układany: 16 z 51 dni, śr. 4,6; realnie 25–28%). „Większy kupon”: 3 typy, kurs 8–14 (5–6 z 46 dni = 11–13%, śr. 11,2).
-    # Do 11:00 tylko z typów nowej metody (nauka), później z najlepszych dostępnych.
+    # wersja 132: DWA KUPONY z typów dnia (lowca.kupon), każdy u jednego bukmachera, z kursów odczytanych w tym liczeniu. Podatek 12% jest potrącany
+    # raz od całego kuponu, a przewaga każdego typu się mnoży – dlatego 2–4 typy z przewagą opłacają się bardziej niż pojedyncze.
+    # Większy kupon ma zawsze INNE mecze niż Kupon dnia (od 23.12 w 6 z 10 dni miały wspólne i padały razem); gdy ich brakuje, tego dnia go nie ma.
     Z.setdefault('kupon2', {})
-    for klucz_k, ile_t, kmin, kmax in (('kupon', 2, 4.0, 7.0), ('kupon2', 3, 8.0, 14.0)):
+    for klucz_k, ile_t, kmin, kmax in (('kupon', (2, 4), *KUPON_KURS), ('kupon2', (3, 5), *KUPON2_KURS)):
         if teraz.hour < 8 or dzis_w in Z[klucz_k]: continue
-        pula = {}
+        pula = []
         for klucz in ('wyzsze', 'niesp', 'najp'):
             for y in Z[klucz].values():
-                if y['data'] != dzis_w or not y.get('buk') or _start(y) <= teraz_u + pd.Timedelta(minutes=20) or y.get('trafiony') is not None: continue
+                if y['data'] != dzis_w or not y.get('buk') or _start(y) <= teraz_u + pd.Timedelta(minutes=20) or y.get('trafiony') is not None or y.get('rodzaj') not in ('skaner', 'staty'): continue
                 if y.get('kurs_czas') == teraz.strftime('%H:%M') and y.get('kurs_teraz'): y = dict(y, kurs=y['kurs_teraz'], buk=y.get('buk_teraz') or y['buk'])
                 elif y.get('opublikowano') != czas_pub: continue
-                else: y = dict(y)
-                if not (1.5 <= y['kurs'] <= 3.5): continue
-                pula.setdefault(y['buk'], {}).setdefault(y['mid'], y)
-        best = None
-        zajete = {y['mid'] for y in ((Z['kupon'].get(dzis_w) or {}).get('typy') or [])} if klucz_k == 'kupon2' else set()
-        # większy kupon najpierw z INNYCH meczów niż Kupon dnia (jeden pechowy mecz nie psuje obu), dopiero potem z dowolnych
-        for tylko, omin in ((True, zajete), (True, set()), (False, zajete), (False, set())):
-            if not tylko and teraz.hour < 11: break
-            for buk, q in pula.items():
-                q = {m_: y for m_, y in q.items() if m_ not in omin}
-                L_ = sorted([y for y in q.values() if y.get('rodzaj') == 'nauka' or not tylko], key=lambda y: -y['kurs'] * y['szansa'])[:16]
-                for komb in itertools.combinations(L_, ile_t):
-                    kurs = sz = 1.0
-                    for y in komb: kurs *= y['kurs']; sz *= y['szansa']
-                    if kmin <= kurs <= kmax and (best is None or sz > best[0]):
-                        best = (sz, dict(typy=list(komb), buk=buk, kurs=round(kurs, 2), szansa=round(sz, 3), data=dzis_w, na_reke=round(100 * kurs * PR.zwrot(buk)), kurs_czas=teraz.strftime('%H:%M')))
-            if best: break
-        if best: Z[klucz_k][dzis_w] = best[1]
+                if not (1.33 <= y['kurs'] <= 3.5) or y['kurs'] * y['szansa'] < 1.01: continue
+                pula.append(dict(y))
+        b_ = LO.kupon(pula, ile_t, kmin, kmax, {y['mid'] for y in ((Z['kupon'].get(dzis_w) or {}).get('typy') or [])} if klucz_k == 'kupon2' else ())
+        if b_: Z[klucz_k][dzis_w] = dict(typy=b_[3], buk=b_[2], kurs=round(b_[1], 2), szansa=round(b_[0], 3), data=dzis_w, na_reke=round(100 * b_[1] * PR.zwrot(b_[2])), kurs_czas=teraz.strftime('%H:%M'))
     granica = (teraz - pd.Timedelta(days=35)).strftime('%Y-%m-%d')
     for klucz in ('najp', 'wyzsze', 'niesp'): Z[klucz] = {m: y for m, y in Z[klucz].items() if y['data'] >= granica}
     Z['kupon'] = {d_: v for d_, v in Z['kupon'].items() if d_ >= granica}; Z['kupon2'] = {d_: v for d_, v in Z['kupon2'].items() if d_ >= granica}

@@ -441,9 +441,17 @@ def dolicz(rek, dni, dzis, nauka, model, blad=print):
             if K:                                                                                       # reprezentacje: osobny model
                 p = NP.licz(NP.wczytaj_modele(plik_k), np.array([Q[i][3] for i in K])[:, [WSZYSTKIE.index(k) for k in info['nazwy_kadry']]]); STANP['kadry'] = len(K)
                 for j, i in enumerate(K): LM[i] = p['gh'][j], p['ga'][j]; ms[i] = {k: float(p[k][j]) for k in p}
+        try:          # wersja 132: statystyki meczu (rożne, strzały, celne, faule, żółte kartki) – model + gole oczekiwane przez rynek
+            import staty as ST
+            if C and os.path.exists(ST.PLIK):
+                XS = ST.macierz(np.array([Q[i][3] for i in C]), [[float(np.log(max(LR[i][0], .05))), float(np.log(max(LR[i][1], .05)))] for i in C]); mu = ST.licz(ST.wczytaj(), XS)
+                for j, i in enumerate(C): Q[i][1]['stat'] = {k: [round(float(v[j][0]), 2), round(float(v[j][1]), 2)] for k, v in mu.items()}
+                STANP['ze_statystykami'] = len(C)
+        except Exception as e: blad(f'statystyki: {type(e).__name__} {e}')
         L = np.exp((1 - WAGA_L) * np.log(LR) + WAGA_L * np.log(LM)); R, RM = symuluj(L, info['tempo'], info['stan']), symuluj(LM, info['tempo'], info['stan'])
         for i, (d, r, m, c) in enumerate(Q):
             r['przeb'] = prognoza(R, i, c); STANP['prognoz'] += 1
+            if r.get('stat'): r['przeb']['st'] = r['stat']
             if i not in ms: continue
             STANP['z_relacja'] += 1; z = rozklady(RM, i); z.update({'1': ms[i]['1'], '2': ms[i]['2'], 'BTTS Tak': ms[i]['BTTS'], 'BTTS Nie': 1 - ms[i]['BTTS'], 'Over 2.5': ms[i]['O25'], 'Under 2.5': 1 - ms[i]['O25']})
             m2 = {k: _sg(_lg(v) + WAGA_T * (_lg(z[k]) - _lg(v))) if k in ('BTTS Tak', 'BTTS Nie') else v for k, v in m.items()}      # tylko „obie strzelą”: przy 1, 2 i golach model nic nie dokłada do Pinnacle (lab/uczenie/pin.py)

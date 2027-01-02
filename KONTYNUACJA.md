@@ -271,6 +271,19 @@ Wniosek „nic więcej się nie da” był za wczesny: w małych ligach historia
 - Do sprawdzenia: kontuzje (Kaggle xfkzujqjvx97n/football-datasets, 144 tys.), wartości piłkarzy, zmiana trenera, sędziowie, siła składów z relacji (Kaggle excel4soccer lineup), liczba mieszkańców, starsze lata 2012 i wcześniej, ligi z relacją spoza ligi.json (część meczów np. FRA.2, ESP.2 ma statystyki bez opisu strzałów).
 - Sprawdzian wobec Pinnacle (`lab/uczenie/pin.py`, model uczony do 3.10.2026, 2109 meczów 5.10–21.12): mieszanka 25% modelu – 1: z −0,6; 2: 0,0; ponad 2,5: −0,1; BTTS: +1,9 (z). Ciche typy `por.przebieg` używają modelu tylko do BTTS. To jest właściwa miara postępu: `pin.py`, nie sama „wiedza”.
 
+## Wersja 132 (2.01.2027) – ŁOWCA: typy z własnego modelu statystyk i ze skanera całej oferty
+Właściciel 2.01: typy i kupony nie wchodzą od dni, „koniec z półśrodkami”. Stan przed zmianą (25.12–1.01): Najpewniejsze 55 z 74 (śr. kurs 1,29 – żeby wyjść na zero trzeba 78%), Wyższe 28 z 57 (2,07), Kupon dnia 2 z 13, Większy kupon 1 z 8.
+Stare reguły (`_pewny`, `_wyzszy`, `_nowa_niesp`) NIE dają już typów; zostały tylko w cichych porównaniach.
+- **`staty.py` – model statystyk**: faule, rzuty rożne, strzały, strzały celne, żółte kartki każdej drużyny (LightGBM Poisson na cechach modelu przebiegu + gole z kursów na ten mecz; rozkład ujemny dwumianowy). Uczony w `nauka_przebieg.main` → `przebieg_dane/modele_staty.json.gz`. `staty_mix.json` = waga modelu obok bukmachera (z `lab/uczenie/statystyki.py`, wariant „z kursem na mecz”).
+- Sprawdzian: nauka do 30.09.2026, 2065 meczów z kursami Superbetu 4.10–1.01, łączenie po nazwach i godzinie. Model wie więcej niż bukmacher w KAŻDYM z tych rynków (waga 0,43–0,89; zysk log-wiarygodności 4–29). Pieniądze przed podatkiem: EV ≥ 1,10: 679 zakładów, zwrot 1,134 ± 0,048; same faule EV ≥ 1,06: 347, weszło 60,5% przy 1,83, zwrot 1,10 ± 0,05. To nadal próba z 3 miesięcy.
+- Obiecane szanse były za wysokie (64% → 60%), dlatego `lowca.PRAWDA` (0,4–0,7) ścina przewagę; po poprawce obiecane = było (61,6% / 60,9% na 494 typach, kurs 1,75, zwrot 1,055 ± 0,038).
+- KUPONY (`lowca.kupon`): podatek 12% jest potrącany raz od kuponu, a przewagi się mnożą. Symulacja dzień po dniu: kurs 4,5–7,5 weszło 12 z 38 dni (32%), zwrot 1,49 ± 0,36; kurs 8–15: 25–34%, obiecane 18% (czyli część to szczęście). Mniej niż 3 dobre typy = nie ma kuponu. Większy kupon zawsze z innych meczów.
+- **Kartki NIE są typem**: w ESPN są tylko żółte; z czerwonymi „poniżej” spada z 1,028 do 0,929, a zasad rozliczania Superbetu nie znamy. W prognozie pokazujemy.
+- **`skaner.py`**: z pełnych kursów Pinnacle (1X2, gole, handicapy, gole drużyn) rozkład wyników (`S:0..2` w `rynek`) i cena ok. 50 rodzajów zakładów. Na 3,8 mln kursów obiecane = było w każdym rynku.
+- **PUŁAPKA CZASU (ważne)**: kurs Superbetu zestawiony z PÓŹNIEJSZĄ ceną Pinnacle dawał +18…+30% – to złudzenie. Pinnacle o 3 h starszy: 0,95. Uczciwie (ta sama godzina, 2385 meczów, historia wersji plików w git): EV ≥ 1,03: 56 typów, 1,21 ± 0,19; EV ≥ 1,06: 27, 1,38 ± 0,31. Odtworzenie 795 migawek `mecze/` z grudnia: w samych 18 podstawowych rynkach okazji prawie nie ma (EV ≥ 1,03: 0,6 dziennie od 20.12). Dlatego skaner daje 0–3 typy dziennie.
+- `lowca.przydziel`: jeden mecz = najwyżej jedna lista. Statystyki rozlicza `_traf` (ESPN summary, jedno zapytanie na mecz; po dogrywce bez rozliczenia).
+- NA DALEJ: kursy na statystyki u innych bukmacherów (Betclic bez podatku – w odczycie serwera ich nie ma); sędzia przy faulach (ESPN go nie podaje); po ok. 200 typach sprawdzić `PRAWDA` na żywo; zasady rozliczania kartek w Superbecie.
+
 ## Nocne badania (zaplanowane zadanie, od 25.12.2026)
 Każdej nocy jedna nowa kategoria danych: znaleźć, połączyć PO ID, sprawdzić krocząco (te same mecze, z ≥ 2 i zysk w większości pytań), wynik dopisać poniżej. Typów właściciela nie zmieniać bez jego zgody.
 
